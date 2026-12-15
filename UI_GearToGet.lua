@@ -652,7 +652,7 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
     local specLabel = (specCfg and specCfg.label) or specKey
 
     if panel.bisToggleBtn then
-        panel.bisToggleBtn.label:SetText(gearToGetBiSMode and "All Items (BiS)" or "Upgrades Only")
+        panel.bisToggleBtn.label:SetText(gearToGetBiSMode and "All (By Score)" or "Upgrades Only")
         if gearToGetBiSMode then
             UI.StyleBox(panel.bisToggleBtn, GSF.COLORS.TAB_ACTIVE_BG, GSF.COLORS.ACCENT, nil, true)
         else
@@ -1579,8 +1579,8 @@ function UI.BuildGearToGetTab(f, sidebar)
     bisToggleBtn:SetPoint("TOPRIGHT", -16, -118)
     bisToggleBtn:HookScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:AddLine("Upgrades Only vs. All Items (BiS)", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
-        GameTooltip:AddLine("• Upgrades Only: Show only items stronger than what you currently wear.\n• All Items (BiS): Rank the best items in the selected level band by raw score (ideal for Pre-BiS & PvP planning).", 0.86, 0.90, 0.94, true)
+        GameTooltip:AddLine("Upgrades Only vs. All (By Score)", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
+        GameTooltip:AddLine("• Upgrades Only: Show only items stronger than what you currently wear.\n• All (By Score): Rank all items in the selected level band by raw score, including items you already outgear.", 0.86, 0.90, 0.94, true)
         GameTooltip:Show()
     end)
     bisToggleBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)

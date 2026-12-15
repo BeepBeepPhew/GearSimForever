@@ -8,6 +8,8 @@ All notable changes to **GearSim Forever** are documented here.
 - **Upgrade Sell Guard (Default ON):** Taint-free merchant protection that instantly buys back and prompts for confirmation if you accidentally try to vendor a main-spec, higher-level, or tracked off-spec bag upgrade. Toggleable in Settings.
 - **Off-Spec / Secondary-Spec Bag Tracking:** Choose a secondary spec (or PvP / Any Other Spec) per character in Settings to highlight off-spec bag upgrades with a subtle violet border & arrow and protect them with Sell Guard.
 - **What's New / Changelog Modal:** Non-invasive, theme-aware version history viewer accessible anytime via the sidebar `What's New` button (with a subtle `NEW` indicator after updates), the Guide tab, or `/gsf whatsnew`.
+- **Passive Vendor Price / Honor / BG Mark Scanner & Background Sync (`VendorSync.lua`):** Automatically records real gold, Honor, and BG Mark costs whenever you open a merchant (normalizing for Reputation & PvP Rank discounts), displays them in `Gear to Get`, and silently shares discoveries with guild/party/raid peers (toggleable in Settings).
+- **13 Opt-In Niche & Fun Build Profiles:** Added curated `[Fun]` specs across all 9 classes (Fury-Prot DW Tank, 2H Glass Cannon, Shockadin, AoE Prot Farm, Shaman Tank, Spellhance, Smite DPS, AoE Blizzard Farm, PoM Pyro Burst, Drain Tank, Melee Survival, Hemo/Burst PvP, and HotW Hybrid) — never auto-selected, 1-click selectable from the Spec dropdown.
 
 ### Improved
 - **Player Set-Bonus Break Warnings:** Equipped 2pc+ set-bonus breaks now show a `[breaks set]` tag right on the tooltip verdict line (matching PartySync) and a subtle yellow `!` corner pip on bag upgrade icons.

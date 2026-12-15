@@ -86,6 +86,20 @@ local SPEC_ICONS = {
     -- Shaman
     ELEMENTAL     = "Interface\\Icons\\Spell_Nature_Lightning",
     ENHANCEMENT   = "Interface\\Icons\\Spell_Nature_LightningShield",
+    -- Opt-in Niche / Fun Builds
+    FURY_PROT     = "Interface\\Icons\\Ability_Warrior_DefensiveStance",
+    GLASS_2H      = "Interface\\Icons\\Ability_Warrior_Rampage",
+    SHOCKADIN     = "Interface\\Icons\\Spell_Holy_SearingLight",
+    PROT_AOE_FARM = "Interface\\Icons\\Spell_Holy_InnerFire",
+    SHAMAN_TANK   = "Interface\\Icons\\Spell_Nature_RockBiter",
+    SPELLHANCE    = "Interface\\Icons\\Spell_Nature_ChainLightning",
+    SMITE_DPS     = "Interface\\Icons\\Spell_Holy_HolySmite",
+    AOE_BLIZZARD  = "Interface\\Icons\\Spell_Frost_IceStorm",
+    POM_PYRO      = "Interface\\Icons\\Spell_Fire_Fireball02",
+    DRAIN_TANK    = "Interface\\Icons\\Spell_Shadow_LifeDrain02",
+    MELEE_SURV    = "Interface\\Icons\\Ability_Hunter_SwiftStrike",
+    HEMO_BURST    = "Interface\\Icons\\Spell_Shadow_LifeDrain",
+    HOTW_HYBRID   = "Interface\\Icons\\Spell_Holy_BlessingOfAgility",
 }
 
 local function GetSpecIcon(classFile, specKey)
@@ -129,7 +143,7 @@ local function ShowHeaderDropdown(anchorBtn, items, activeKey, onPick)
     headerMenuFrame._anchor = anchorBtn
     for _, r in ipairs(headerMenuFrame.rows) do r:Hide() end
 
-    local width = math.max(168, (anchorBtn:GetWidth() or 150) + 12)
+    local width = math.max(214, (anchorBtn:GetWidth() or 150) + 20)
     headerMenuFrame:SetSize(width, (#items * 26) + 8)
     headerMenuFrame:ClearAllPoints()
     headerMenuFrame:SetPoint("TOPLEFT", anchorBtn, "BOTTOMLEFT", 0, -2)
@@ -195,13 +209,22 @@ local function OpenSpecDropdown(anchorBtn)
             table.insert(items, { key = spKey, label = classData.specs[spKey].label, icon = GetSpecIcon(classFile, spKey) })
         end
     end
-    -- Include any extra specs not in tabToSpec (e.g. FERAL_TANK for Druid)
+    -- Include any extra specs not in tabToSpec (standard extras like FERAL_TANK first, then niche/fun builds)
+    local extraStd, extraNiche = {}, {}
     for spKey, spCfg in pairs(classData.specs) do
         if not seen[spKey] then
             seen[spKey] = true
-            table.insert(items, { key = spKey, label = spCfg.label, icon = GetSpecIcon(classFile, spKey) })
+            if spCfg.niche then
+                table.insert(extraNiche, { key = spKey, label = spCfg.label .. " [Fun]", icon = GetSpecIcon(classFile, spKey) })
+            else
+                table.insert(extraStd, { key = spKey, label = spCfg.label, icon = GetSpecIcon(classFile, spKey) })
+            end
         end
     end
+    table.sort(extraStd, function(a, b) return a.label < b.label end)
+    table.sort(extraNiche, function(a, b) return a.label < b.label end)
+    for _, it in ipairs(extraStd) do table.insert(items, it) end
+    for _, it in ipairs(extraNiche) do table.insert(items, it) end
 
     local current = (GearSimForeverCharDB and GearSimForeverCharDB.specOverride) or "AUTO"
     ShowHeaderDropdown(anchorBtn, items, current, function(key)

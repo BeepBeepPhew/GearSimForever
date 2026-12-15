@@ -821,6 +821,13 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
         table.insert(lines, " ")
         table.insert(lines, srcTypeTag .. GSF.ColorText(rec.source, GSF.COLORS.WHITE_HEX))
         table.insert(lines, GSF.ColorText("  " .. lvlNote, GSF.COLORS.MUTED_HEX))
+        local iid = rec.item and rec.item.itemID
+        local vCost = iid and GSF.VendorSync and GSF.VendorSync.FormatCost(iid, true)
+        if vCost then
+            local vEntry = GSF.VendorSync.GetEntry(iid)
+            local syncTag = (vEntry and vEntry.s) and GSF.ColorText(" [Synced]", GSF.COLORS.MUTED_HEX) or ""
+            table.insert(lines, GSF.ColorText("  Vendor Cost: ", GSF.COLORS.MUTED_HEX) .. GSF.ColorText(vCost, GSF.COLORS.YELLOW_HEX) .. syncTag)
+        end
         if isTrashOrWorld then
             table.insert(lines, GSF.ColorText("  ! Very low drop rate (Trash / World Drop)", GSF.COLORS.YELLOW_HEX))
         elseif rec.category == "QUEST" then
@@ -1008,7 +1015,13 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
         else
             lvlTag = " • Lvl " .. rec.recLevel
         end
-        row.src:SetText(GSF.ColorText(rec.source .. lvlTag, GSF.COLORS.MUTED_HEX) .. kindBadge .. reqBadge .. craftBadge .. chainBadge)
+        local costBadge = ""
+        local rIid = rec.item and rec.item.itemID
+        local shortCost = rIid and GSF.VendorSync and GSF.VendorSync.FormatCost(rIid, false)
+        if shortCost then
+            costBadge = GSF.ColorText(" [" .. shortCost .. "]", GSF.COLORS.YELLOW_HEX)
+        end
+        row.src:SetText(GSF.ColorText(rec.source .. lvlTag, GSF.COLORS.MUTED_HEX) .. costBadge .. kindBadge .. reqBadge .. craftBadge .. chainBadge)
         if rec.isBiS and rec.rawScore then
             row.delta:SetText(GSF.ColorText(string.format("%.1f", rec.rawScore), GSF.COLORS.ACCENT_HEX))
         else

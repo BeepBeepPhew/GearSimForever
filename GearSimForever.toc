@@ -17,6 +17,7 @@ StatExtractor.lua
 Scorer.lua
 Readiness.lua
 PartySync.lua
+VendorSync.lua
 GearDB.lua
 EnchantDB.lua
 SimBridge.lua

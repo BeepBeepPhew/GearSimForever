@@ -18,6 +18,8 @@ GSF.CHANGELOG = {
                     "Upgrade Sell Guard (Default ON): Taint-free merchant protection that instantly buys back and asks for confirmation if you accidentally try to vendor a main-spec, higher-level, or tracked off-spec bag upgrade. Toggleable in Settings.",
                     "Off-Spec / Secondary-Spec Bag Tracking: Pick a secondary spec (or PvP / Any Other Spec) per character in Settings to highlight off-spec bag upgrades with a subtle violet border & arrow.",
                     "What's New Viewer: Non-invasive in-game changelog accessible anytime via the sidebar button, Guide tab, or /gsf whatsnew.",
+                    "Passive Vendor Price / Honor / BG Mark Scanner & Background Sync: Automatically records real merchant gold, Honor, and BG Mark costs (normalized for Reputation & PvP Rank discounts), displays them in Gear to Get, and silently syncs with guild/party/raid peers.",
+                    "13 Opt-In Niche & Fun Build Profiles: Curated [Fun] specs across all 9 classes (Fury-Prot, 2H Glass Cannon, Shockadin, AoE Prot Farm, Shaman Tank, Spellhance, Smite DPS, AoE Blizzard Farm, PoM Pyro, Drain Tank, Melee Survival, Hemo PvP, HotW Hybrid) selectable from the Spec dropdown.",
                 },
             },
             {

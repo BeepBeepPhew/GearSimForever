@@ -26,7 +26,7 @@ function UI.BuildSettingsTab(f, sidebar)
     scroll:SetClipsChildren(true)
 
     local child = CreateFrame("Frame", nil, scroll)
-    child:SetSize(640, 500)
+    child:SetSize(640, 524)
     scroll:SetScrollChild(child)
     scroll:SetScript("OnMouseWheel", function(self, delta)
         local cur = self:GetVerticalScroll()
@@ -131,7 +131,7 @@ function UI.BuildSettingsTab(f, sidebar)
     -- =========================================================================
     local leftCard = CreateFrame("Frame", nil, child, "BackdropTemplate")
     leftCard:SetPoint("TOPLEFT", 0, -130)
-    leftCard:SetSize(310, 356)
+    leftCard:SetSize(310, 380)
     UI.StyleBox(leftCard, nil, nil, "PANEL")
 
     leftCard.hdr = leftCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -236,7 +236,7 @@ function UI.BuildSettingsTab(f, sidebar)
     -- =========================================================================
     local rightCard = CreateFrame("Frame", nil, child, "BackdropTemplate")
     rightCard:SetPoint("TOPLEFT", leftCard, "TOPRIGHT", 12, 0)
-    rightCard:SetSize(310, 356)
+    rightCard:SetSize(310, 380)
     UI.StyleBox(rightCard, nil, nil, "PANEL")
 
     rightCard.hdr = rightCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -285,9 +285,17 @@ function UI.BuildSettingsTab(f, sidebar)
             f.RefreshSettingsTab()
         end)
 
+    settingsPanel.rowVendorSync = CreateToggleRow(rightCard, -218, "Background Vendor Price Sync",
+        "Passive Vendor Price & BG Mark Sync", "Silently shares discount-normalized vendor gold, Honor, and BG Mark prices with guild/party/raid peers to enrich 'Gear to Get'.",
+        function()
+            GearSimForeverDB.vendorSync = not (GearSimForeverDB.vendorSync ~= false)
+            GSF.FireCallback("SETTINGS_CHANGED")
+            f.RefreshSettingsTab()
+        end)
+
     -- Default Gear-to-Get Level Filter block at bottom of Right Card
     local defLbl = rightCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    defLbl:SetPoint("TOPLEFT", 14, -226)
+    defLbl:SetPoint("TOPLEFT", 14, -262)
     defLbl:SetText(GSF.ColorText("Default Gear-to-Get Filter & My Level Range", GSF.COLORS.MUTED_HEX))
 
     local defPresetBtn = UI.CreateButton(rightCard, 138, 24, "My Level (-/+)", function()
@@ -304,7 +312,7 @@ function UI.BuildSettingsTab(f, sidebar)
         UI.InvalidateGearQueryCache()
         f.RefreshSettingsTab()
     end)
-    defPresetBtn:SetPoint("TOPLEFT", 12, -250)
+    defPresetBtn:SetPoint("TOPLEFT", 12, -286)
     defPresetBtn:HookScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:AddLine("Default Gear-to-Get Level Filter", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
@@ -316,7 +324,7 @@ function UI.BuildSettingsTab(f, sidebar)
 
     local setAboveBox = CreateFrame("EditBox", nil, rightCard, "BackdropTemplate")
     setAboveBox:SetSize(30, 24)
-    setAboveBox:SetPoint("TOPRIGHT", -12, -250)
+    setAboveBox:SetPoint("TOPRIGHT", -12, -286)
     setAboveBox:SetAutoFocus(false); setAboveBox:SetNumeric(true); setAboveBox:SetMaxLetters(2)
     setAboveBox:SetFontObject(GameFontHighlightSmall); setAboveBox:SetJustifyH("CENTER")
     UI.StyleBox(setAboveBox, nil, nil, "DARK")
@@ -337,7 +345,7 @@ function UI.BuildSettingsTab(f, sidebar)
     minusLbl:SetText(GSF.ColorText("-", GSF.COLORS.YELLOW_HEX))
 
     local rangeHint = rightCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    rangeHint:SetPoint("TOPLEFT", 14, -282)
+    rangeHint:SetPoint("TOPLEFT", 14, -318)
     rangeHint:SetWidth(282); rangeHint:SetJustifyH("LEFT")
     rangeHint:SetText(GSF.ColorText("Tip: Hover any option above for details.", GSF.COLORS.MUTED_HEX))
 
@@ -411,6 +419,7 @@ function UI.BuildSettingsTab(f, sidebar)
         SetToggleLabel(settingsPanel.rowBagArrows,      GearSimForeverDB.showBagArrows ~= false)
         SetToggleLabel(settingsPanel.rowQuestLoot,      GearSimForeverDB.showQuestLootHighlights ~= false)
         SetToggleLabel(settingsPanel.rowMyProf,         GearSimForeverDB.onlyMyProfessions == true)
+        SetToggleLabel(settingsPanel.rowVendorSync,     GearSimForeverDB.vendorSync ~= false)
 
         if not settingsPanel.setBelowBox:HasFocus() then settingsPanel.setBelowBox:SetText(tostring(GearSimForeverDB.myLvlBelow or 6)) end
         if not settingsPanel.setAboveBox:HasFocus() then settingsPanel.setAboveBox:SetText(tostring(GearSimForeverDB.myLvlAbove or 6)) end

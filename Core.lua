@@ -410,6 +410,8 @@ local ACCOUNT_DEFAULTS = {
     minimapAngle = 215,
     showBagArrows = true,
     sellGuard = true,
+    vendorSync = true,
+    vendorPrices = {}, -- [itemID] = { g = baseCopper, a = {{id/c, n}}, npc, t, s }
     showEnchantBadges = true,
     showQuestLootHighlights = true,
     hideUnreleased = true,

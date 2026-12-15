@@ -256,6 +256,19 @@ local function BroadcastHello(channel)
     EnqueueSyncMessage("H|" .. tostring(VS.GetCount()), channel)
 end
 
+local function FetchMerchantItemInfo(index)
+    if C_MerchantFrame and C_MerchantFrame.GetItemInfo then
+        local info = C_MerchantFrame.GetItemInfo(index)
+        if info then
+            return info.price or 0, info.stackCount or 1, info.hasExtendedCost == true
+        end
+    elseif GetMerchantItemInfo then
+        local _, _, price, quantity, _, _, extendedCost = GetMerchantItemInfo(index)
+        return price or 0, quantity or 1, extendedCost == true
+    end
+    return 0, 1, false
+end
+
 -- =============================================================================
 -- PASSIVE MERCHANT SCANNER
 -- =============================================================================
@@ -275,7 +288,7 @@ function VS.ScanMerchant()
         local link = GetMerchantItemLink and GetMerchantItemLink(i)
         local itemID = link and GSF.StatExtractor and GSF.StatExtractor.GetItemIDFromLink(link)
         if itemID and itemID > 0 then
-            local _, _, price, quantity, _, _, extendedCost = GetMerchantItemInfo(i)
+            local price, quantity, extendedCost = FetchMerchantItemInfo(i)
             -- Only store equippable gear or items tracked in GearDB (avoid cluttering DB with food/reagents)
             local isEquip = false
             if GSF.API and GSF.API.GetItemInfoInstant then

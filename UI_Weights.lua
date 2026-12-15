@@ -1,0 +1,569 @@
+-- GearSimForever: Tab 3 (2-Column Stat Weights Editor with Stepper Controls, Raid Resists & WoWSims Bridge)
+local _, GSF = ...
+
+GSF.UI = GSF.UI or {}
+local UI = GSF.UI
+
+local ROLE_LABELS = {
+    CASTER           = "Caster / Healer",
+    RANGED_STATSTICK = "Ranged + Stat-Stick",
+    MELEE_DW         = "Dual-Wield Melee",
+    MELEE_2H         = "Two-Handed Melee",
+    MELEE_SLOW_MH    = "Melee (Slow MH)",
+    TANK_1H_SHIELD   = "1H + Shield Tank",
+    FERAL_CAT        = "Feral Cat (Paw DPS)",
+    FERAL_BEAR       = "Feral Bear Tank",
+}
+
+local MODE_LABELS = {
+    ST       = "Single Target",
+    AOE      = "AoE / Cleave",
+    LEVELING = "Leveling",
+    PVP      = "PvP / Twink",
+}
+
+-- Complete list of all scorable stat keys exposed when "Show 0-weight stats" is enabled
+local ALL_WEIGHT_STATS = {
+    "STR", "AGI", "STA", "INT", "SPI",
+    "AP", "RAP", "SP", "HEAL",
+    "HIT", "CRIT", "HASTE", "MP5",
+    "WEAPON_DPS", "WEAPON_SPEED", "RANGED_DPS", "RANGED_SPEED",
+    "ARMOR", "DEFENSE", "DODGE", "PARRY", "BLOCK_CHANCE", "BLOCK_VALUE",
+    "FIRE_RES", "NATURE_RES", "FROST_RES", "SHADOW_RES", "ARCANE_RES",
+}
+
+local showAllStats = false
+
+local function GetWeightStep(val)
+    if val >= 5 then return 0.50 end
+    if val >= 1 then return 0.25 end
+    return 0.10
+end
+
+local function HasCustomWeightsForActive(classFile, specKey, mode)
+    local cw = GearSimForeverCharDB and GearSimForeverCharDB.customWeights
+    if not cw then return false end
+    local key = GSF.GetProfileKey(classFile, specKey, mode)
+    local bucket = cw[key]
+    if not bucket then return false end
+    local specCfg = GSF.GetSpecConfig(classFile, specKey)
+    local base = (specCfg and specCfg.modes and (specCfg.modes[mode] or specCfg.modes.ST)) or {}
+    for stat, val in pairs(bucket) do
+        if math.abs((val or 0) - (base[stat] or 0)) > 0.001 then
+            return true
+        end
+    end
+    return false
+end
+
+local presetMenuFrame = nil
+local activePresetName = nil
+
+if StaticPopupDialogs and not StaticPopupDialogs["GEARSIMFOREVER_SAVE_PRESET"] then
+    StaticPopupDialogs["GEARSIMFOREVER_SAVE_PRESET"] = {
+        text = "Enter a name for this Stat Weight preset (enter an existing name to overwrite it):",
+        button1 = "Save",
+        button2 = "Cancel",
+        hasEditBox = true,
+        maxLetters = 24,
+        OnShow = function(self)
+            local eb = self.editBox or self.EditBox
+            if eb then
+                eb:SetText(activePresetName or "")
+                eb:HighlightText()
+                eb:SetFocus()
+            end
+        end,
+        OnAccept = function(self)
+            local eb = self.editBox or self.EditBox
+            local txt = eb and eb:GetText() or ""
+            if txt and txt:match("%S") then
+                activePresetName = txt:match("^%s*(.-)%s*$")
+                GSF.SaveWeightPreset(activePresetName)
+            end
+        end,
+        EditBoxOnEnterPressed = function(self)
+            local p = self:GetParent()
+            local txt = self:GetText() or ""
+            if txt and txt:match("%S") then
+                activePresetName = txt:match("^%s*(.-)%s*$")
+                GSF.SaveWeightPreset(activePresetName)
+            end
+            p:Hide()
+        end,
+        timeout = 0,
+        whileDead = true,
+        hideOnEscape = true,
+        preferredIndex = 3,
+    }
+end
+
+function UI.RefreshWeightsTab()
+    local f = UI.mainFrame
+    if not f or not f.weightsPanel then return end
+    local panel = f.weightsPanel
+
+    for _, row in ipairs(panel.rows) do row:Hide() end
+
+    local classFile = GSF.GetPlayerClass()
+    local specKey = GSF.GetActiveSpec()
+    local mode = GSF.GetActiveMode()
+    local weights = GSF.GetWeights(classFile, specKey, mode)
+    local specCfg = GSF.GetSpecConfig(classFile, specKey)
+
+    local specLabel = (specCfg and specCfg.label) or specKey
+    local modeLabel = MODE_LABELS[mode] or mode
+    local roleKey = (specCfg and specCfg.weaponRole) or "CASTER"
+    local roleLabel = ROLE_LABELS[roleKey] or roleKey
+    local hitCap = GSF.Scorer.GetEffectiveHitCap(specCfg, mode)
+    local isCustom = HasCustomWeightsForActive(classFile, specKey, mode)
+
+    panel.subTitle:SetText(GSF.ColorText(
+        string.format("%s • %s  —  Use - / + or type an exact value to customize", specLabel, modeLabel),
+        GSF.COLORS.MUTED_HEX
+    ))
+
+    -- Update Right Column Card 1: Active Profile
+    if panel.profileCard then
+        panel.profileCard.hdr:SetText(GSF.ColorText("Active Profile", GSF.COLORS.ACCENT_HEX))
+        panel.profileCard.customTag:SetShown(isCustom)
+        panel.profileCard.specVal:SetText(GSF.ColorText(specLabel, GSF.COLORS.WHITE_HEX))
+        panel.profileCard.modeVal:SetText(GSF.ColorText(modeLabel, GSF.COLORS.WHITE_HEX))
+        panel.profileCard.roleVal:SetText(GSF.ColorText(roleLabel, GSF.COLORS.WHITE_HEX))
+        panel.profileCard.capVal:SetText(GSF.ColorText(hitCap > 0 and (tostring(hitCap) .. "%") or "None", GSF.COLORS.ACCENT_HEX))
+        if isCustom then
+            panel.profileCard.resetBtn.label:SetText(GSF.ColorText("Reset to Defaults", GSF.COLORS.YELLOW_HEX))
+        else
+            panel.profileCard.resetBtn.label:SetText(GSF.ColorText("Reset to Defaults", GSF.COLORS.MUTED_HEX))
+        end
+        if panel.profileCard.presetBtn then
+            local presets = GearSimForeverCharDB and GearSimForeverCharDB.savedWeightPresets or {}
+            local cnt = 0
+            for _ in pairs(presets) do cnt = cnt + 1 end
+            if activePresetName and not presets[activePresetName] then
+                activePresetName = nil
+            end
+            local lbl = activePresetName or (cnt > 0 and ("Presets (" .. cnt .. ")") or "Saved Presets")
+            panel.profileCard.presetBtn.label:SetText(lbl)
+        end
+    end
+
+    -- Update Right Column Card 2: Raid Resist Preset active highlights
+    if panel.resistCard then
+        panel.resistCard.hdr:SetText(GSF.ColorText("Raid Resist Presets", GSF.COLORS.ACCENT_HEX))
+        for _, rb in ipairs(panel.resistBtns or {}) do
+            local active = rb._stat and ((weights[rb._stat] or 0) > 0.05)
+            rb._activeHighlight = active
+            if active then
+                UI.StyleBox(rb, GSF.COLORS.TAB_ACTIVE_BG, GSF.COLORS.ACCENT, nil, true)
+            else
+                UI.StyleBox(rb, GSF.COLORS.BG_ELEVATED, GSF.COLORS.BORDER, nil, true)
+            end
+        end
+    end
+    if panel.bridgeCard then
+        panel.bridgeCard.hdr:SetText(GSF.ColorText("WoWSims & Sharing", GSF.COLORS.ACCENT_HEX))
+    end
+
+    -- Build sorted weight list & compute max weight for proportional visual bar
+    local list = {}
+    local seen = {}
+    local maxW = 0.01
+    for stat, w in pairs(weights) do
+        seen[stat] = true
+        if w > maxW then maxW = w end
+        table.insert(list, { stat = stat, weight = w, label = GSF.STAT_LABELS[stat] or stat })
+    end
+    if showAllStats then
+        for _, stat in ipairs(ALL_WEIGHT_STATS) do
+            if not seen[stat] then
+                seen[stat] = true
+                table.insert(list, { stat = stat, weight = 0, label = GSF.STAT_LABELS[stat] or stat })
+            end
+        end
+    end
+    table.sort(list, function(a, b)
+        if math.abs(a.weight - b.weight) > 0.001 then return a.weight > b.weight end
+        return a.label < b.label
+    end)
+
+    local acc = GSF.COLORS.ACCENT
+    local yOffset = 0
+    for idx, entry in ipairs(list) do
+        local row = panel.rows[idx]
+        if not row then
+            row = CreateFrame("Frame", nil, panel.scrollChild, "BackdropTemplate")
+            row:SetSize(394, 28)
+            UI.StyleBox(row, nil, nil, "ELEVATED")
+
+            row.bar = row:CreateTexture(nil, "ARTWORK")
+            row.bar:SetPoint("TOPLEFT", 2, -2)
+            row.bar:SetPoint("BOTTOMLEFT", 2, 2)
+            row.bar:SetWidth(10)
+
+            row.name = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            row.name:SetPoint("LEFT", 10, 0)
+            row.name:SetWidth(250); row.name:SetJustifyH("LEFT"); row.name:SetWordWrap(false)
+
+            -- Inline stepper controls: [-] [ 16.00 ] [+]
+            row.plusBtn = UI.CreateButton(row, 20, 20, "+", function(self)
+                local p = self:GetParent()
+                if p._stat then
+                    activePresetName = nil
+                    local cur = p._val or 0
+                    local nextVal = math.max(0, cur + GetWeightStep(cur))
+                    GSF.SetCustomWeight(p._stat, math.floor(nextVal * 100 + 0.5) / 100)
+                end
+            end)
+            row.plusBtn:SetPoint("RIGHT", -6, 0)
+
+            row.edit = CreateFrame("EditBox", nil, row, "BackdropTemplate")
+            row.edit:SetSize(56, 20)
+            row.edit:SetPoint("RIGHT", row.plusBtn, "LEFT", -3, 0)
+            row.edit:SetAutoFocus(false)
+            row.edit:SetFontObject(GameFontHighlightSmall)
+            row.edit:SetJustifyH("CENTER")
+            UI.StyleBox(row.edit, nil, nil, "DARK")
+
+            local function CommitEdit(self)
+                local num = tonumber(self:GetText())
+                if num and num >= 0 and self._stat and math.abs(num - (self._lastCommitted or -1)) > 0.001 then
+                    activePresetName = nil
+                    self._lastCommitted = num
+                    GSF.SetCustomWeight(self._stat, num)
+                end
+            end
+            row.edit:SetScript("OnEnterPressed", function(self) CommitEdit(self); self:ClearFocus() end)
+            row.edit:SetScript("OnEditFocusLost", CommitEdit)
+            row.edit:SetScript("OnEscapePressed", function(self)
+                self:SetText(string.format("%.2f", self._lastCommitted or 0))
+                self:ClearFocus()
+            end)
+
+            row.minusBtn = UI.CreateButton(row, 20, 20, "-", function(self)
+                local p = self:GetParent()
+                if p._stat then
+                    activePresetName = nil
+                    local cur = p._val or 0
+                    local nextVal = math.max(0, cur - GetWeightStep(cur))
+                    GSF.SetCustomWeight(p._stat, math.floor(nextVal * 100 + 0.5) / 100)
+                end
+            end)
+            row.minusBtn:SetPoint("RIGHT", row.edit, "LEFT", -3, 0)
+
+            panel.rows[idx] = row
+        end
+
+        row:ClearAllPoints()
+        row:SetPoint("TOPLEFT", 0, -yOffset)
+        row._stat = entry.stat
+        row._val = entry.weight
+        local isZero = (entry.weight or 0) <= 0.0001
+        local nameHex = isZero and GSF.COLORS.MUTED_HEX or GSF.COLORS.WHITE_HEX
+        row.name:SetText(GSF.ColorText(entry.label, nameHex) .. GSF.ColorText("  " .. entry.stat, GSF.COLORS.MUTED_HEX))
+
+        if isZero then
+            row.bar:Hide()
+        else
+            local frac = math.max(0.02, math.min(1.0, entry.weight / maxW))
+            row.bar:SetWidth(math.max(4, math.floor(268 * frac)))
+            row.bar:SetColorTexture(acc[1], acc[2], acc[3], 0.16)
+            row.bar:Show()
+        end
+
+        row.edit._stat = entry.stat
+        row.edit._lastCommitted = entry.weight
+        if not row.edit:HasFocus() then
+            row.edit:SetText(string.format("%.2f", entry.weight))
+        end
+        row:Show()
+        yOffset = yOffset + 32
+    end
+
+    local prevScroll = panel.scroll:GetVerticalScroll() or 0
+    local contentH = math.max(120, yOffset + 6)
+    panel.scrollChild:SetHeight(contentH)
+    local maxScroll = math.max(0, contentH - (panel.scroll:GetHeight() or 0))
+    panel.scroll:SetVerticalScroll(math.max(0, math.min(maxScroll, prevScroll)))
+end
+
+function UI.BuildWeightsTab(f, sidebar)
+    local weightsPanel = CreateFrame("Frame", nil, f)
+    weightsPanel:SetPoint("TOPLEFT", sidebar, "TOPRIGHT", 0, 0)
+    weightsPanel:SetPoint("BOTTOMRIGHT", 0, 0)
+    weightsPanel:Hide()
+
+    local title = weightsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    title:SetPoint("TOPLEFT", 16, -14)
+    title:SetText(GSF.ColorText("Stat Weights", GSF.COLORS.WHITE_HEX))
+
+    local subTitle = weightsPanel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    subTitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -3)
+    weightsPanel.subTitle = subTitle
+
+    -- Toggle switch: expose all 0.00 stats (Block Value, Spell Power, Armor, Resists, etc.)
+    local showAllChk = CreateFrame("CheckButton", nil, weightsPanel, "UICheckButtonTemplate")
+    showAllChk:SetSize(22, 22)
+    showAllChk:SetPoint("TOPRIGHT", -138, -16)
+    showAllChk:SetChecked(showAllStats)
+    local showAllLbl = showAllChk:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    showAllLbl:SetPoint("LEFT", showAllChk, "RIGHT", 2, 0)
+    showAllLbl:SetText(GSF.ColorText("Show 0-weight stats", GSF.COLORS.MUTED_HEX))
+    showAllChk:SetScript("OnClick", function(self)
+        showAllStats = self:GetChecked() and true or false
+        showAllLbl:SetText(GSF.ColorText("Show 0-weight stats", showAllStats and GSF.COLORS.WHITE_HEX or GSF.COLORS.MUTED_HEX))
+        UI.RefreshWeightsTab()
+    end)
+    showAllChk:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
+        GameTooltip:AddLine("Show All Stats (incl. 0.00)", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
+        GameTooltip:AddLine("Unhide every scorable stat (Spell Power, Block Value, Armor, Resists, etc.) so you can assign custom weights even to stats that default to 0 for your spec.", 0.85, 0.85, 0.85, true)
+        GameTooltip:Show()
+    end)
+    showAllChk:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    weightsPanel.showAllChk = showAllChk
+
+    -- Left Column: Framed Scrollable Stat Weights Card
+    local listCard = CreateFrame("Frame", nil, weightsPanel, "BackdropTemplate")
+    listCard:SetPoint("TOPLEFT", 16, -54)
+    listCard:SetPoint("BOTTOMLEFT", 16, 14)
+    listCard:SetWidth(416)
+    listCard:SetClipsChildren(true)
+    UI.StyleBox(listCard, nil, nil, "PANEL")
+
+    local scroll = CreateFrame("ScrollFrame", nil, listCard)
+    scroll:SetPoint("TOPLEFT", 10, -10)
+    scroll:SetPoint("BOTTOMRIGHT", -10, 10)
+    scroll:EnableMouseWheel(true)
+    scroll:SetClipsChildren(true)
+
+    local child = CreateFrame("Frame", nil, scroll)
+    child:SetSize(396, 360)
+    scroll:SetScrollChild(child)
+    scroll:SetScript("OnMouseWheel", function(self, delta)
+        local cur = self:GetVerticalScroll()
+        local maxS = math.max(0, (child:GetHeight() or 0) - self:GetHeight())
+        self:SetVerticalScroll(math.max(0, math.min(maxS, cur - (delta * 32))))
+    end)
+    UI.AttachScrollbar(scroll, child, 6)
+    weightsPanel.scroll = scroll
+    weightsPanel.scrollChild = child
+    weightsPanel.rows = {}
+
+    -- Right Column Card 1: Active Profile Summary, Saved Presets & Reset
+    local profileCard = CreateFrame("Frame", nil, weightsPanel, "BackdropTemplate")
+    profileCard:SetPoint("TOPRIGHT", -16, -54)
+    profileCard:SetSize(236, 174)
+    UI.StyleBox(profileCard, nil, nil, "PANEL")
+
+    profileCard.hdr = profileCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    profileCard.hdr:SetPoint("TOPLEFT", 12, -10)
+    profileCard.hdr:SetText(GSF.ColorText("Active Profile", GSF.COLORS.ACCENT_HEX))
+
+    profileCard.customTag = profileCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    profileCard.customTag:SetPoint("TOPRIGHT", -12, -11)
+    profileCard.customTag:SetText(GSF.ColorText("Customized", GSF.COLORS.YELLOW_HEX))
+    profileCard.customTag:Hide()
+
+    local function AddInfoLine(y, label)
+        local l = profileCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        l:SetPoint("TOPLEFT", 12, y)
+        l:SetText(GSF.ColorText(label, GSF.COLORS.MUTED_HEX))
+        local v = profileCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        v:SetPoint("TOPRIGHT", -12, y)
+        return v
+    end
+    profileCard.specVal = AddInfoLine(-32, "Spec:")
+    profileCard.modeVal = AddInfoLine(-50, "Mode:")
+    profileCard.roleVal = AddInfoLine(-68, "Role:")
+    profileCard.capVal  = AddInfoLine(-86, "Hit Cap:")
+
+    -- Named Custom Presets row: [Saved Presets v] [Save]
+    local function TogglePresetMenu(anchorBtn)
+        if presetMenuFrame and presetMenuFrame:IsShown() then
+            presetMenuFrame:Hide()
+            return
+        end
+        local presets = GearSimForeverCharDB and GearSimForeverCharDB.savedWeightPresets or {}
+        local names = {}
+        for k in pairs(presets) do table.insert(names, k) end
+        table.sort(names)
+
+        if not presetMenuFrame then
+            local pm = CreateFrame("Frame", nil, weightsPanel, "BackdropTemplate")
+            pm:SetFrameStrata("DIALOG")
+            pm:SetWidth(212)
+            UI.StyleBox(pm, nil, nil, "DARK")
+            pm.rows = {}
+            local er = CreateFrame("Button", nil, pm)
+            er:SetSize(204, 22)
+            er:SetPoint("TOPLEFT", 4, -4)
+            er.txt = er:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            er.txt:SetPoint("LEFT", 8, 0)
+            er.txt:SetText(GSF.ColorText("No saved presets yet — click Save!", GSF.COLORS.MUTED_HEX))
+            er:SetScript("OnClick", function() pm:Hide() end)
+            er:Hide()
+            pm.emptyRow = er
+            presetMenuFrame = pm
+        end
+        for _, r in ipairs(presetMenuFrame.rows) do r:Hide() end
+        presetMenuFrame.emptyRow:Hide()
+
+        if #names == 0 then
+            presetMenuFrame.emptyRow:Show()
+            presetMenuFrame:SetHeight(30)
+        else
+            for idx, pName in ipairs(names) do
+                local row = presetMenuFrame.rows[idx]
+                if not row then
+                    row = CreateFrame("Button", nil, presetMenuFrame, "BackdropTemplate")
+                    row:SetSize(204, 22)
+                    row.txt = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+                    row.txt:SetPoint("LEFT", 8, 0); row.txt:SetWidth(164); row.txt:SetJustifyH("LEFT"); row.txt:SetWordWrap(false)
+                    row.delBtn = CreateFrame("Button", nil, row)
+                    row.delBtn:SetSize(20, 20); row.delBtn:SetPoint("RIGHT", -2, 0)
+                    local dTxt = row.delBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+                    dTxt:SetPoint("CENTER"); dTxt:SetText(GSF.ColorText("x", GSF.COLORS.RED_HEX))
+                    row:SetScript("OnEnter", function(self)
+                        self:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8" })
+                        self:SetBackdropColor(GSF.COLORS.TAB_ACTIVE_BG[1], GSF.COLORS.TAB_ACTIVE_BG[2], GSF.COLORS.TAB_ACTIVE_BG[3], 0.9)
+                    end)
+                    row:SetScript("OnLeave", function(self) self:SetBackdrop(nil) end)
+                    presetMenuFrame.rows[idx] = row
+                end
+                row:ClearAllPoints(); row:SetPoint("TOPLEFT", 4, -4 - ((idx - 1) * 24))
+                local hex = (pName == activePresetName) and GSF.COLORS.ACCENT_HEX or GSF.COLORS.WHITE_HEX
+                row.txt:SetText(GSF.ColorText(pName, hex))
+                row:SetScript("OnClick", function()
+                    activePresetName = pName
+                    presetMenuFrame:Hide()
+                    GSF.LoadWeightPreset(pName)
+                end)
+                row.delBtn:SetScript("OnClick", function()
+                    if activePresetName == pName then activePresetName = nil end
+                    GSF.DeleteWeightPreset(pName)
+                    presetMenuFrame:Hide()
+                end)
+                row.delBtn:Show()
+                row:Show()
+            end
+            presetMenuFrame:SetHeight((#names * 24) + 8)
+        end
+        presetMenuFrame:ClearAllPoints()
+        presetMenuFrame:SetPoint("TOPLEFT", anchorBtn, "BOTTOMLEFT", 0, -2)
+        presetMenuFrame:Show()
+    end
+
+    local presetBtn = UI.CreateButton(profileCard, 152, 22, "Saved Presets", function(self) TogglePresetMenu(self) end)
+    presetBtn:SetPoint("TOPLEFT", 12, -110)
+    local pArrow = presetBtn:CreateTexture(nil, "OVERLAY")
+    pArrow:SetSize(11, 11); pArrow:SetPoint("RIGHT", -5, -1)
+    pArrow:SetTexture("Interface\\Buttons\\Arrow-Down-Up")
+    pArrow:SetVertexColor(GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3], 0.95)
+    presetBtn.label:ClearAllPoints()
+    presetBtn.label:SetPoint("LEFT", 8, 0); presetBtn.label:SetPoint("RIGHT", -18, 0)
+    presetBtn.label:SetJustifyH("LEFT"); presetBtn.label:SetWordWrap(false)
+    profileCard.presetBtn = presetBtn
+
+    local savePresetBtn = UI.CreateButton(profileCard, 54, 22, "Save", function()
+        if presetMenuFrame then presetMenuFrame:Hide() end
+        if StaticPopup_Show then
+            StaticPopup_Show("GEARSIMFOREVER_SAVE_PRESET")
+        end
+    end)
+    savePresetBtn:SetPoint("LEFT", presetBtn, "RIGHT", 6, 0)
+
+    profileCard.resetBtn = UI.CreateButton(profileCard, 212, 22, "Reset to Defaults", function()
+        activePresetName = nil
+        GSF.ResetCustomWeights()
+    end)
+    profileCard.resetBtn:SetPoint("BOTTOM", 0, 10)
+    weightsPanel.profileCard = profileCard
+
+    -- Right Column Card 2: Raid Resist Presets (2x2 Grid + Clear)
+    local resistCard = CreateFrame("Frame", nil, weightsPanel, "BackdropTemplate")
+    resistCard:SetPoint("TOPLEFT", profileCard, "BOTTOMLEFT", 0, -8)
+    resistCard:SetSize(236, 138)
+    UI.StyleBox(resistCard, nil, nil, "PANEL")
+
+    resistCard.hdr = resistCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    resistCard.hdr:SetPoint("TOPLEFT", 12, -10)
+    resistCard.hdr:SetText(GSF.ColorText("Raid Resist Presets", GSF.COLORS.ACCENT_HEX))
+
+    local resSub = resistCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    resSub:SetPoint("TOPLEFT", 12, -28)
+    resSub:SetText(GSF.ColorText("1-click resist boost for boss fights", GSF.COLORS.MUTED_HEX))
+
+    local ALL_RES = { "FIRE_RES", "NATURE_RES", "FROST_RES", "SHADOW_RES", "ARCANE_RES" }
+    local function ApplyResistPreset(statKey, weightVal, label)
+        activePresetName = nil
+        local updates = statKey and { [statKey] = weightVal } or nil
+        GSF.SetCustomWeightsBatch(updates, ALL_RES)
+        GSF.Print(statKey and ("Applied " .. label .. " preset (" .. statKey .. "=" .. weightVal .. ").") or "Cleared raid resistance weights.")
+    end
+
+    local resPresets = {
+        { label = "MC Fire",    stat = "FIRE_RES",   w = 2.8, col = 0, row = 0 },
+        { label = "AQ Nature",  stat = "NATURE_RES", w = 2.8, col = 1, row = 0 },
+        { label = "Naxx Frost", stat = "FROST_RES",  w = 2.8, col = 0, row = 1 },
+        { label = "Shadow",     stat = "SHADOW_RES", w = 2.5, col = 1, row = 1 },
+    }
+    weightsPanel.resistBtns = {}
+    for _, rp in ipairs(resPresets) do
+        local rb = UI.CreateButton(resistCard, 102, 24, rp.label, function()
+            ApplyResistPreset(rp.stat, rp.w, rp.label)
+        end, true)
+        rb._stat = rp.stat
+        rb:SetPoint("TOPLEFT", 12 + (rp.col * 110), -48 - (rp.row * 30))
+        table.insert(weightsPanel.resistBtns, rb)
+    end
+
+    local clearResBtn = UI.CreateButton(resistCard, 212, 22, "Clear Resists", function()
+        ApplyResistPreset(nil, 0, "Clear")
+    end)
+    clearResBtn:SetPoint("BOTTOM", 0, 10)
+    weightsPanel.resistCard = resistCard
+
+    -- Right Column Card 3: WoWSims & Sharing
+    local bridgeCard = CreateFrame("Frame", nil, weightsPanel, "BackdropTemplate")
+    bridgeCard:SetPoint("TOPLEFT", resistCard, "BOTTOMLEFT", 0, -8)
+    bridgeCard:SetPoint("BOTTOMRIGHT", -16, 14)
+    UI.StyleBox(bridgeCard, nil, nil, "PANEL")
+
+    bridgeCard.hdr = bridgeCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    bridgeCard.hdr:SetPoint("TOPLEFT", 12, -10)
+    bridgeCard.hdr:SetText(GSF.ColorText("WoWSims & Sharing", GSF.COLORS.ACCENT_HEX))
+
+    local importBtn = UI.CreateButton(bridgeCard, 212, 24, "Import Weights (Pawn / Sim)", function()
+        UI.ShowTextModal(
+            "Import Stat Weights (WoWSims / Pawn)",
+            "Paste a Pawn string or key=value weights (e.g. SP=1.0, HIT=14.0, CRIT=9.5) to apply to your active Spec & Mode.",
+            "",
+            true
+        )
+    end)
+    importBtn:SetPoint("TOPLEFT", 12, -32)
+
+    local exportWeightsBtn = UI.CreateButton(bridgeCard, 212, 24, "Copy Active Weights", function()
+        UI.ShowTextModal(
+            "Share / Backup Stat Weights",
+            "Press Ctrl+C to copy your active Spec & Mode weights.",
+            GSF.SimBridge.ExportWeightsString(),
+            false
+        )
+    end)
+    exportWeightsBtn:SetPoint("TOPLEFT", 12, -62)
+
+    local exportSimBtn = UI.CreateButton(bridgeCard, 212, 24, "Export Character to WoWSims", function()
+        UI.ShowTextModal(
+            "Export Character to WoWSims Forever",
+            "Press Ctrl+C to copy your live character gear JSON for wowsims.com/forever or tools/calibrate_wowsim.py.",
+            GSF.SimBridge.ExportCharacterJSON(),
+            false
+        )
+    end)
+    exportSimBtn:SetPoint("TOPLEFT", 12, -92)
+    weightsPanel.bridgeCard = bridgeCard
+
+    f.weightsPanel = weightsPanel
+end

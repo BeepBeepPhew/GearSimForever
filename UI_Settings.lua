@@ -1,0 +1,374 @@
+-- GearSimForever: Tab 4 (Uniform 6-Theme Gallery + 2-Column Scrollable Settings Cards)
+local _, GSF = ...
+
+GSF.UI = GSF.UI or {}
+local UI = GSF.UI
+
+function UI.BuildSettingsTab(f, sidebar)
+    local settingsPanel = CreateFrame("Frame", nil, f)
+    settingsPanel:SetPoint("TOPLEFT", sidebar, "TOPRIGHT", 0, 0)
+    settingsPanel:SetPoint("BOTTOMRIGHT", 0, 0)
+    settingsPanel:Hide()
+
+    local stTitle = settingsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    stTitle:SetPoint("TOPLEFT", 18, -14)
+    stTitle:SetText(GSF.ColorText("Settings & Appearance", GSF.COLORS.WHITE_HEX))
+
+    local stSub = settingsPanel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    stSub:SetPoint("TOPLEFT", stTitle, "BOTTOMLEFT", 0, -3)
+    stSub:SetText(GSF.ColorText("Choose a live UI theme and customize tooltips, overlays, and filters.", GSF.COLORS.MUTED_HEX))
+
+    -- Smooth scrollable body (future-proof against any UI scale or added options)
+    local scroll = CreateFrame("ScrollFrame", nil, settingsPanel)
+    scroll:SetPoint("TOPLEFT", 18, -52)
+    scroll:SetPoint("BOTTOMRIGHT", -16, 12)
+    scroll:EnableMouseWheel(true)
+    scroll:SetClipsChildren(true)
+
+    local child = CreateFrame("Frame", nil, scroll)
+    child:SetSize(640, 476)
+    scroll:SetScrollChild(child)
+    scroll:SetScript("OnMouseWheel", function(self, delta)
+        local cur = self:GetVerticalScroll()
+        local maxS = math.max(0, (child:GetHeight() or 0) - self:GetHeight())
+        self:SetVerticalScroll(math.max(0, math.min(maxS, cur - (delta * 32))))
+    end)
+    UI.AttachScrollbar(scroll, child, 10)
+
+    local themeHeader = child:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    themeHeader:SetPoint("TOPLEFT", 0, -2)
+    themeHeader:SetText(GSF.ColorText("UI Theme", GSF.COLORS.ACCENT_HEX))
+    settingsPanel.themeHeader = themeHeader
+
+    -- 6 uniform-bordered visual Theme Picker cards (5 curated + dynamic Class Theme)
+    settingsPanel.themeCards = {}
+    for idx, tKey in ipairs(GSF.THEME_ORDER) do
+        local theme = GSF.ResolveTheme(tKey)
+        local card = CreateFrame("Button", nil, child, "BackdropTemplate")
+        card._skipThemeRegistry = true
+        card:SetSize(100, 94)
+        card:SetPoint("TOPLEFT", ((idx - 1) * 106), -22)
+        -- Uniform crisp 1px outer frame across ALL 6 cards so the gallery aligns cleanly!
+        card:SetBackdrop({
+            bgFile   = theme.BG_FILE,
+            edgeFile = "Interface\\Buttons\\WHITE8x8",
+            tile     = theme.TILE == true,
+            tileSize = theme.TILE_SIZE or 0,
+            edgeSize = 1,
+            insets   = { left = 1, right = 1, top = 1, bottom = 1 },
+        })
+        card:SetBackdropColor(theme.BG_PANEL[1], theme.BG_PANEL[2], theme.BG_PANEL[3], 0.98)
+        card:SetBackdropBorderColor(theme.BORDER[1], theme.BORDER[2], theme.BORDER[3], 0.95)
+
+        local swatch = card:CreateTexture(nil, "ARTWORK")
+        swatch:SetSize(84, 3)
+        swatch:SetPoint("TOP", 0, -7)
+        swatch:SetColorTexture(theme.ACCENT[1], theme.ACCENT[2], theme.ACCENT[3], 1)
+
+        if theme.CREST_ICON then
+            local cIcon = card:CreateTexture(nil, "ARTWORK")
+            cIcon:SetSize(20, 20)
+            cIcon:SetPoint("TOPLEFT", 8, -16)
+            cIcon:SetTexture(theme.CREST_ICON)
+            if theme.CREST_ICON:find("UI%-PVP%-") then
+                cIcon:SetTexCoord(0.05, 0.58, 0.04, 0.58)
+            else
+                cIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+            end
+        end
+
+        local cTitle = card:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        cTitle:SetPoint("TOPLEFT", 32, -19)
+        cTitle:SetWidth(62); cTitle:SetJustifyH("LEFT"); cTitle:SetWordWrap(true)
+        cTitle:SetText(GSF.ColorText(theme.label, GSF.COLORS.WHITE_HEX))
+
+        local cDesc = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        cDesc:SetPoint("TOPLEFT", 8, -44)
+        cDesc:SetWidth(84); cDesc:SetJustifyH("LEFT")
+        cDesc:SetText(GSF.ColorText(theme.desc, GSF.COLORS.MUTED_HEX))
+
+        card.badge = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        card.badge:SetPoint("BOTTOMRIGHT", -7, 6)
+
+        card:SetScript("OnClick", function() GSF.SetTheme(tKey) end)
+        settingsPanel.themeCards[tKey] = card
+    end
+
+    -- Helper to create a clean 1-to-1 toggle row inside a category card (with rich hover tooltip)
+    local function CreateToggleRow(parent, y, label, tipTitle, tipDesc, onClick)
+        local row = CreateFrame("Frame", nil, parent)
+        row:SetPoint("TOPLEFT", 12, y)
+        row:SetPoint("TOPRIGHT", -12, y)
+        row:SetHeight(32)
+        row:EnableMouse(true)
+
+        local l = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        l:SetPoint("LEFT", 2, 0)
+        l:SetWidth(214); l:SetJustifyH("LEFT"); l:SetWordWrap(false)
+        l:SetText(GSF.ColorText(label, GSF.COLORS.WHITE_HEX))
+
+        local btn = UI.CreateButton(row, 62, 22, "ON", onClick)
+        btn:SetPoint("RIGHT", 0, 0)
+        row.btn = btn
+
+        local div = row:CreateTexture(nil, "ARTWORK")
+        div:SetHeight(1)
+        div:SetPoint("BOTTOMLEFT", 0, 0); div:SetPoint("BOTTOMRIGHT", 0, 0)
+        div:SetColorTexture(1, 1, 1, 0.06)
+
+        row:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:AddLine(tipTitle, GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
+            GameTooltip:AddLine(tipDesc, 0.86, 0.90, 0.94, true)
+            GameTooltip:Show()
+        end)
+        row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        return row
+    end
+
+    -- =========================================================================
+    -- LEFT CARD: Tooltips & Scoring (6 dedicated 1-to-1 toggles)
+    -- =========================================================================
+    local leftCard = CreateFrame("Frame", nil, child, "BackdropTemplate")
+    leftCard:SetPoint("TOPLEFT", 0, -130)
+    leftCard:SetSize(310, 324)
+    UI.StyleBox(leftCard, nil, nil, "PANEL")
+
+    leftCard.hdr = leftCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    leftCard.hdr:SetPoint("TOPLEFT", 12, -12)
+    leftCard.hdr:SetText(GSF.ColorText("Tooltips & Scoring", GSF.COLORS.ACCENT_HEX))
+    settingsPanel.leftCard = leftCard
+
+    settingsPanel.rowTooltip = CreateToggleRow(leftCard, -38, "Native Item Tooltips",
+        "Native Item Tooltips", "Display upgrade verdicts and exact 'Why?' stat breakdowns when hovering any item.",
+        function()
+            GearSimForeverDB.showTooltip = not (GearSimForeverDB.showTooltip ~= false)
+            GSF.FireCallback("SETTINGS_CHANGED")
+            f.RefreshSettingsTab()
+        end)
+
+    settingsPanel.rowBothModes = CreateToggleRow(leftCard, -74, "Show ST + AoE in Tooltip",
+        "Dual ST / AoE Tooltip Line", "Show the secondary Single Target or AoE score delta right alongside your active mode.",
+        function()
+            GearSimForeverDB.showBothModesInTooltip = not (GearSimForeverDB.showBothModesInTooltip ~= false)
+            GSF.FireCallback("SETTINGS_CHANGED")
+            f.RefreshSettingsTab()
+        end)
+
+    settingsPanel.rowStrip = CreateToggleRow(leftCard, -110, "Base Stats Only (Strip Enchants)",
+        "Base Stats Only", "Ignore enchants when comparing items so unenchanted drops evaluate fairly against enchanted gear.",
+        function()
+            GearSimForeverDB.stripEnchants = not (GearSimForeverDB.stripEnchants ~= false)
+            GSF.FireCallback("PROFILE_CHANGED")
+            f.RefreshSettingsTab()
+        end)
+
+    settingsPanel.rowParty = CreateToggleRow(leftCard, -146, "Party Upgrades in Tooltips",
+        "Party Sync Upgrades", "Show '>> Party Upgrades <<' for nearby 5-man teammates on hovered drops, chat links, and loot rolls.",
+        function()
+            GearSimForeverDB.showPartyUpgrades = not (GearSimForeverDB.showPartyUpgrades ~= false)
+            GSF.FireCallback("SETTINGS_CHANGED")
+            f.RefreshSettingsTab()
+        end)
+
+    settingsPanel.rowUnreleasedGear = CreateToggleRow(leftCard, -182, "Hide Unreleased Gear",
+        "Hide Future-Phase Gear", "Exclude raid/ZG gear from future phases not yet open on WoW Forever from 'Gear to Get'.",
+        function()
+            GearSimForeverDB.hideUnreleased = not (GearSimForeverDB.hideUnreleased ~= false)
+            UI.InvalidateGearQueryCache()
+            GSF.FireCallback("SETTINGS_CHANGED")
+            f.RefreshSettingsTab()
+        end)
+
+    settingsPanel.rowUnreleasedEnch = CreateToggleRow(leftCard, -218, "Hide Unreleased Enchants",
+        "Hide Future-Phase Enchants", "Exclude future-phase enchants (ZG Idols, Naxx Scourge shoulder enchants) from slot recommendations.",
+        function()
+            GearSimForeverDB.hideUnreleasedEnchants = not (GearSimForeverDB.hideUnreleasedEnchants ~= false)
+            GSF.FireCallback("SETTINGS_CHANGED")
+            if UI.Refresh then UI.Refresh(false) end
+            f.RefreshSettingsTab()
+        end)
+
+    -- =========================================================================
+    -- RIGHT CARD: Overlays & Gear Browser (5 toggles + Default Level Filter)
+    -- =========================================================================
+    local rightCard = CreateFrame("Frame", nil, child, "BackdropTemplate")
+    rightCard:SetPoint("TOPLEFT", leftCard, "TOPRIGHT", 12, 0)
+    rightCard:SetSize(310, 324)
+    UI.StyleBox(rightCard, nil, nil, "PANEL")
+
+    rightCard.hdr = rightCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    rightCard.hdr:SetPoint("TOPLEFT", 12, -12)
+    rightCard.hdr:SetText(GSF.ColorText("Overlays & Gear Browser", GSF.COLORS.ACCENT_HEX))
+    settingsPanel.rightCard = rightCard
+
+    settingsPanel.rowCharBtn = CreateToggleRow(rightCard, -38, "Character Sheet Side Tab",
+        "Character Sheet Side Tab", "Attach the native GearSim quick-launch tab below your Character Sheet mode tabs.",
+        function()
+            GearSimForeverDB.showCharButton = not (GearSimForeverDB.showCharButton ~= false)
+            if UI.charSheetBtn then UI.charSheetBtn:SetShown(GearSimForeverDB.showCharButton) end
+            f.RefreshSettingsTab()
+        end)
+
+    settingsPanel.rowMinimap = CreateToggleRow(rightCard, -74, "Minimap Button",
+        "Draggable Minimap Button", "Show a draggable GearSim icon around your Minimap (Right-Click cycles modes).",
+        function()
+            GearSimForeverDB.showMinimapButton = not (GearSimForeverDB.showMinimapButton ~= false)
+            if GSF.Overlays and GSF.Overlays.RefreshMinimapButton then GSF.Overlays.RefreshMinimapButton() end
+            f.RefreshSettingsTab()
+        end)
+
+    settingsPanel.rowBagArrows = CreateToggleRow(rightCard, -110, "Bag Upgrade Arrows",
+        "Bag Upgrade Borders & Arrows", "Show emerald borders on equippable bag upgrades and amber/gold borders on higher-level upgrades.",
+        function()
+            GearSimForeverDB.showBagArrows = not (GearSimForeverDB.showBagArrows ~= false)
+            if GSF.Overlays and GSF.Overlays.RefreshBagArrows then GSF.Overlays.RefreshBagArrows() end
+            f.RefreshSettingsTab()
+        end)
+
+    settingsPanel.rowQuestLoot = CreateToggleRow(rightCard, -146, "Quest & Loot Roll Badges",
+        "Quest Rewards & Group Loot", "Highlight the best upgrade + highest vendor sell value on quests, and show Need/Greed upgrade pills.",
+        function()
+            GearSimForeverDB.showQuestLootHighlights = not (GearSimForeverDB.showQuestLootHighlights ~= false)
+            if GSF.Overlays and GSF.Overlays.RefreshLootRolls then GSF.Overlays.RefreshLootRolls() end
+            f.RefreshSettingsTab()
+        end)
+
+    settingsPanel.rowMyProf = CreateToggleRow(rightCard, -182, "Only My Crafted Professions",
+        "Limit Crafted Gear to Learned Professions", "When ON, 'Gear to Get' & 'Where to Go?' only show crafted items from professions you know (BoP items are always gated).",
+        function()
+            GearSimForeverDB.onlyMyProfessions = not (GearSimForeverDB.onlyMyProfessions == true)
+            UI.InvalidateGearQueryCache()
+            GSF.FireCallback("SETTINGS_CHANGED")
+            f.RefreshSettingsTab()
+        end)
+
+    -- Default Gear-to-Get Level Filter block at bottom of Right Card
+    local defLbl = rightCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    defLbl:SetPoint("TOPLEFT", 14, -226)
+    defLbl:SetText(GSF.ColorText("Default Gear-to-Get Filter & My Level Range", GSF.COLORS.MUTED_HEX))
+
+    local defPresetBtn = UI.CreateButton(rightCard, 138, 24, "My Level (-/+)", function()
+        local cur = GearSimForeverDB.defaultGearPreset or "MYLVL"
+        local nextKey = "MYLVL"
+        for i, opt in ipairs(UI.DEFAULT_PRESET_OPTIONS) do
+            if opt.key == cur then
+                nextKey = UI.DEFAULT_PRESET_OPTIONS[(i % #UI.DEFAULT_PRESET_OPTIONS) + 1].key
+                break
+            end
+        end
+        GearSimForeverDB.defaultGearPreset = nextKey
+        UI.ApplyPresetBounds(nextKey)
+        UI.InvalidateGearQueryCache()
+        f.RefreshSettingsTab()
+    end)
+    defPresetBtn:SetPoint("TOPLEFT", 12, -250)
+    defPresetBtn:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine("Default Gear-to-Get Level Filter", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
+        GameTooltip:AddLine("Sets the initial level band when opening Gear to Get. The - / + boxes control your custom My Level offset (default -6 / +6).\n\nNote: Below Level 10, My Level automatically extends up to Level 15 so starter characters still see their first upcoming crafted & dungeon upgrades.", 0.86, 0.90, 0.94, true)
+        GameTooltip:Show()
+    end)
+    defPresetBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    settingsPanel.defPresetBtn = defPresetBtn
+
+    local setAboveBox = CreateFrame("EditBox", nil, rightCard, "BackdropTemplate")
+    setAboveBox:SetSize(30, 24)
+    setAboveBox:SetPoint("TOPRIGHT", -12, -250)
+    setAboveBox:SetAutoFocus(false); setAboveBox:SetNumeric(true); setAboveBox:SetMaxLetters(2)
+    setAboveBox:SetFontObject(GameFontHighlightSmall); setAboveBox:SetJustifyH("CENTER")
+    UI.StyleBox(setAboveBox, nil, nil, "DARK")
+
+    local plusLbl = rightCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    plusLbl:SetPoint("RIGHT", setAboveBox, "LEFT", -4, 0)
+    plusLbl:SetText(GSF.ColorText("+", GSF.COLORS.YELLOW_HEX))
+
+    local setBelowBox = CreateFrame("EditBox", nil, rightCard, "BackdropTemplate")
+    setBelowBox:SetSize(30, 24)
+    setBelowBox:SetPoint("RIGHT", plusLbl, "LEFT", -10, 0)
+    setBelowBox:SetAutoFocus(false); setBelowBox:SetNumeric(true); setBelowBox:SetMaxLetters(2)
+    setBelowBox:SetFontObject(GameFontHighlightSmall); setBelowBox:SetJustifyH("CENTER")
+    UI.StyleBox(setBelowBox, nil, nil, "DARK")
+
+    local minusLbl = rightCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    minusLbl:SetPoint("RIGHT", setBelowBox, "LEFT", -4, 0)
+    minusLbl:SetText(GSF.ColorText("-", GSF.COLORS.YELLOW_HEX))
+
+    local rangeHint = rightCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    rangeHint:SetPoint("TOPLEFT", 14, -282)
+    rangeHint:SetWidth(282); rangeHint:SetJustifyH("LEFT")
+    rangeHint:SetText(GSF.ColorText("Tip: Hover any option above for details.", GSF.COLORS.MUTED_HEX))
+
+    local function SaveMyLvlOffsets()
+        local b = tonumber(setBelowBox:GetText())
+        local a = tonumber(setAboveBox:GetText())
+        local changed = false
+        if b then
+            local nb = math.max(0, math.min(59, b))
+            if nb ~= GearSimForeverDB.myLvlBelow then GearSimForeverDB.myLvlBelow = nb; changed = true end
+        end
+        if a then
+            local na = math.max(0, math.min(59, a))
+            if na ~= GearSimForeverDB.myLvlAbove then GearSimForeverDB.myLvlAbove = na; changed = true end
+        end
+        if changed and UI.GetGearToGetPreset() == "MYLVL" then
+            UI.ApplyPresetBounds("MYLVL")
+            UI.InvalidateGearQueryCache()
+        end
+    end
+
+    setBelowBox:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    setBelowBox:SetScript("OnEditFocusLost", SaveMyLvlOffsets)
+    setBelowBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    setAboveBox:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    setAboveBox:SetScript("OnEditFocusLost", SaveMyLvlOffsets)
+    setAboveBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    settingsPanel.setBelowBox = setBelowBox
+    settingsPanel.setAboveBox = setAboveBox
+
+    function f.RefreshSettingsTab()
+        local activeKey = (GearSimForeverDB and GearSimForeverDB.theme) or "SLATE"
+        for k, card in pairs(settingsPanel.themeCards) do
+            local t = GSF.ResolveTheme(k)
+            if k == activeKey then
+                card:SetBackdropBorderColor(t.ACCENT[1], t.ACCENT[2], t.ACCENT[3], 1)
+                card.badge:SetText(GSF.ColorText("ACTIVE", t.ACCENT_HEX))
+            else
+                card:SetBackdropBorderColor(t.BORDER[1], t.BORDER[2], t.BORDER[3], 0.85)
+                card.badge:SetText("")
+            end
+        end
+        settingsPanel.themeHeader:SetText(GSF.ColorText("UI Theme", GSF.COLORS.ACCENT_HEX))
+        settingsPanel.leftCard.hdr:SetText(GSF.ColorText("Tooltips & Scoring", GSF.COLORS.ACCENT_HEX))
+        settingsPanel.rightCard.hdr:SetText(GSF.ColorText("Overlays & Gear Browser", GSF.COLORS.ACCENT_HEX))
+
+        local function SetToggleLabel(row, on)
+            row.btn.label:SetText(on and GSF.ColorText("ON", GSF.COLORS.GREEN_HEX) or GSF.ColorText("OFF", GSF.COLORS.RED_HEX))
+        end
+
+        SetToggleLabel(settingsPanel.rowTooltip,        GearSimForeverDB.showTooltip ~= false)
+        SetToggleLabel(settingsPanel.rowBothModes,      GearSimForeverDB.showBothModesInTooltip ~= false)
+        SetToggleLabel(settingsPanel.rowStrip,          GearSimForeverDB.stripEnchants ~= false)
+        SetToggleLabel(settingsPanel.rowParty,          GearSimForeverDB.showPartyUpgrades ~= false)
+        SetToggleLabel(settingsPanel.rowUnreleasedGear, GearSimForeverDB.hideUnreleased ~= false)
+        SetToggleLabel(settingsPanel.rowUnreleasedEnch, GearSimForeverDB.hideUnreleasedEnchants ~= false)
+
+        SetToggleLabel(settingsPanel.rowCharBtn,        GearSimForeverDB.showCharButton ~= false)
+        SetToggleLabel(settingsPanel.rowMinimap,        GearSimForeverDB.showMinimapButton ~= false)
+        SetToggleLabel(settingsPanel.rowBagArrows,      GearSimForeverDB.showBagArrows ~= false)
+        SetToggleLabel(settingsPanel.rowQuestLoot,      GearSimForeverDB.showQuestLootHighlights ~= false)
+        SetToggleLabel(settingsPanel.rowMyProf,         GearSimForeverDB.onlyMyProfessions == true)
+
+        if not settingsPanel.setBelowBox:HasFocus() then settingsPanel.setBelowBox:SetText(tostring(GearSimForeverDB.myLvlBelow or 6)) end
+        if not settingsPanel.setAboveBox:HasFocus() then settingsPanel.setAboveBox:SetText(tostring(GearSimForeverDB.myLvlAbove or 6)) end
+
+        local curDef = GearSimForeverDB.defaultGearPreset or "MYLVL"
+        local defLbl = "My Level (-/+)"
+        for _, opt in ipairs(UI.DEFAULT_PRESET_OPTIONS) do
+            if opt.key == curDef then defLbl = opt.label break end
+        end
+        settingsPanel.defPresetBtn.label:SetText(GSF.ColorText(defLbl, GSF.COLORS.ACCENT_HEX))
+    end
+
+    f.settingsPanel = settingsPanel
+end

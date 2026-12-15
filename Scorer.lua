@@ -1,0 +1,905 @@
+-- GearSimForever: Cap-aware scoring engine, "Why?" explainer, and 1H+OH/DW vs 2H bag solver
+local _, GSF = ...
+
+GSF.Scorer = {}
+local Scorer = GSF.Scorer
+
+-- Standard slot mapping from equipLoc -> inventory slot IDs
+local EQUIP_LOC_TO_SLOTS = {
+    INVTYPE_HEAD           = { 1 },
+    INVTYPE_NECK           = { 2 },
+    INVTYPE_SHOULDER       = { 3 },
+    INVTYPE_CLOAK          = { 15 },
+    INVTYPE_CHEST          = { 5 },
+    INVTYPE_ROBE           = { 5 },
+    INVTYPE_WRIST          = { 9 },
+    INVTYPE_HAND           = { 10 },
+    INVTYPE_WAIST          = { 6 },
+    INVTYPE_LEGS           = { 7 },
+    INVTYPE_FEET           = { 8 },
+    INVTYPE_FINGER         = { 11, 12 },
+    INVTYPE_TRINKET        = { 13, 14 },
+    INVTYPE_RANGED         = { 18 },
+    INVTYPE_RANGEDRIGHT    = { 18 },
+    INVTYPE_THROWN         = { 18 },
+    INVTYPE_RELIC          = { 18 },
+    INVTYPE_WEAPON         = { 16, 17 },
+    INVTYPE_WEAPONMAINHAND = { 16 },
+    INVTYPE_WEAPONOFFHAND  = { 17 },
+    INVTYPE_2HWEAPON       = { 16 },
+    INVTYPE_HOLDABLE       = { 17 },
+    INVTYPE_SHIELD         = { 17 },
+}
+
+local WEAPON_EQUIP_LOCS = {
+    INVTYPE_WEAPON         = true,
+    INVTYPE_WEAPONMAINHAND = true,
+    INVTYPE_WEAPONOFFHAND  = true,
+    INVTYPE_2HWEAPON       = true,
+    INVTYPE_HOLDABLE       = true,
+    INVTYPE_SHIELD         = true,
+}
+
+Scorer.EQUIP_LOC_TO_SLOTS = EQUIP_LOC_TO_SLOTS
+Scorer.WEAPON_EQUIP_LOCS = WEAPON_EQUIP_LOCS
+
+-- Cached bag items as immutable { item, bag, slot } wrappers (never mutate shared itemCache!)
+local bagCache = {
+    all = {},
+}
+
+function Scorer.RefreshBagCache()
+    wipe(bagCache.all)
+
+    for bag = 0, (NUM_BAG_SLOTS or 4) do
+        local numSlots = GSF.API.GetContainerNumSlots(bag) or 0
+        for slot = 1, numSlots do
+            local link = GSF.API.GetContainerItemLink(bag, slot)
+            if link then
+                local item = GSF.StatExtractor.Extract(link)
+                if item and item.equipLoc and EQUIP_LOC_TO_SLOTS[item.equipLoc] then
+                    table.insert(bagCache.all, {
+                        item = item,
+                        bag  = bag,
+                        slot = slot,
+                    })
+                end
+            end
+        end
+    end
+end
+
+function Scorer.GetBagItems()
+    return bagCache.all
+end
+
+-- Read player's live Hit % safely on WoW Forever (12.0 secret-value safe, respects 0% Hit!)
+local lastKnownHitPct = 0
+
+function Scorer.GetPlayerHitPercent(specCfg)
+    local isCaster = specCfg and specCfg.weaponRole == "CASTER"
+    local gotValidNumber = false
+    local best = 0
+
+    local function CheckAPI(fn, arg)
+        if not fn then return end
+        local ok, val = pcall(fn, arg)
+        local n = ok and GSF.SafeNumber(val) or nil
+        if n ~= nil then
+            gotValidNumber = true
+            if n > best then best = n end
+        end
+    end
+
+    if isCaster then
+        CheckAPI(GetSpellHitModifier)
+        if CR_HIT_SPELL then CheckAPI(GetCombatRatingBonus, CR_HIT_SPELL) end
+        if CR_HIT_MELEE then CheckAPI(GetCombatRatingBonus, CR_HIT_MELEE) end
+    else
+        CheckAPI(GetHitModifier)
+        if CR_HIT_MELEE then CheckAPI(GetCombatRatingBonus, CR_HIT_MELEE) end
+    end
+
+    if gotValidNumber then
+        lastKnownHitPct = best
+        return best
+    end
+
+    -- Only fall back to equipped gear sum / cache if API returned secret values during combat
+    local sum = 0
+    for slot = 1, 18 do
+        if slot ~= 4 then
+            local link = GetInventoryItemLink("player", slot)
+            if link then
+                local item = GSF.StatExtractor.Extract(link)
+                if item and item.stats.HIT then
+                    sum = sum + item.stats.HIT
+                end
+            end
+        end
+    end
+    return (sum > 0) and sum or lastKnownHitPct
+end
+
+-- Effective Hit cap for the active spec and character level
+function Scorer.GetEffectiveHitCap(specCfg, mode)
+    if not specCfg or not specCfg.hitCap or specCfg.hitCap <= 0 then
+        return 0
+    end
+    if mode == "PVP" then
+        -- Equal-level PvP hit cap: 3% spell / 5% melee & ranged
+        local isCaster = (specCfg.weaponRole == "CASTER")
+        return math.min(specCfg.hitCap, isCaster and 3 or 5)
+    end
+    if mode == "LEVELING" or GSF.GetPlayerLevel() < 60 then
+        -- Against same-level / +1 leveling mobs, hit cap is ~5%
+        return math.min(specCfg.hitCap, 5)
+    end
+    return specCfg.hitCap
+end
+
+-- Spec-aware school spell damage multipliers (applied against weights.SP; wrong schools score 0)
+local SCHOOL_SP_STATS = {
+    SHADOW_SP = true, FIRE_SP = true, FROST_SP = true,
+    ARCANE_SP = true, NATURE_SP = true, HOLY_SP = true,
+}
+
+local SPEC_SCHOOL_MULT = {
+    MAGE_FIRE           = { FIRE_SP = 1.00 },
+    MAGE_FROST          = { FROST_SP = 1.00 },
+    MAGE_ARCANE         = { ARCANE_SP = 1.00, FROST_SP = 0.25 },
+    WARLOCK_AFFLICTION  = { SHADOW_SP = 1.00, FIRE_SP = 0.20 },
+    WARLOCK_DEMONOLOGY  = { SHADOW_SP = 0.90, FIRE_SP = 0.40 },
+    WARLOCK_DESTRUCTION = { FIRE_SP = 0.85, SHADOW_SP = 0.85 },
+    PRIEST_SHADOW       = { SHADOW_SP = 1.00 },
+    PRIEST_DISCIPLINE   = { HOLY_SP = 0.80, SHADOW_SP = 0.35 },
+    PRIEST_HOLY         = { HOLY_SP = 0.80, SHADOW_SP = 0.35 },
+    DRUID_BALANCE       = { ARCANE_SP = 0.65, NATURE_SP = 0.65 },
+    SHAMAN_ELEMENTAL    = { NATURE_SP = 0.85, FIRE_SP = 0.35 },
+    SHAMAN_ENHANCEMENT  = { NATURE_SP = 0.45, FIRE_SP = 0.35 },
+    PALADIN_RETRIBUTION = { HOLY_SP = 0.70 },
+    PALADIN_PROTECTION  = { HOLY_SP = 0.85 },
+}
+
+-- Score a single item in a given slotRole ("NORMAL", "MH", "OH", "TWOHAND")
+-- Returns: totalScore, statBreakdownTable ({ [stat] = points })
+function Scorer.ScoreItem(item, weights, specCfg, slotRole, specKey, classFile)
+    if not item then return 0, {} end
+    slotRole = slotRole or "NORMAL"
+    local role = (specCfg and specCfg.weaponRole) or "CASTER"
+    local cf = classFile or GSF.GetPlayerClass()
+    local sk = specKey or GSF.GetActiveSpec()
+    local schoolMap = SPEC_SCHOOL_MULT[(cf or "") .. "_" .. (sk or "")]
+    local pts = {}
+    local total = 0
+
+    for stat, val in pairs(item.stats) do
+        if type(val) == "number" and val ~= 0 then
+            local w = weights[stat] or 0
+            local contribution = 0
+
+            if SCHOOL_SP_STATS[stat] then
+                local mult = (schoolMap and schoolMap[stat]) or 0
+                contribution = val * (weights.SP or 0) * mult
+            elseif stat == "SPELL_HIT" then
+                if role == "CASTER" then
+                    contribution = val * (weights.HIT or 0)
+                end
+            elseif stat == "SPELL_CRIT" then
+                if role == "CASTER" then
+                    contribution = val * (weights.CRIT or 0)
+                end
+            elseif stat == "FERAL_AP" then
+                if role == "FERAL_CAT" or role == "FERAL_BEAR" then
+                    contribution = val * (weights.AP or 0)
+                end
+            elseif stat == "WEAPON_DPS" then
+                if role == "CASTER" or role == "RANGED_STATSTICK" or role == "FERAL_CAT" or role == "FERAL_BEAR" then
+                    contribution = 0
+                elseif slotRole == "OH" then
+                    local ohMult = (role == "MELEE_2H") and 0.45 or 0.55
+                    contribution = val * w * ohMult
+                elseif slotRole == "TWOHAND" then
+                    local thMult = (role == "MELEE_DW") and 1.15 or 1.00
+                    if role == "TANK_1H_SHIELD" then thMult = 0.70 end
+                    contribution = val * w * thMult
+                else -- MH
+                    local mhMult = (role == "MELEE_2H") and 0.90 or 1.00
+                    contribution = val * w * mhMult
+                end
+            elseif stat == "WEAPON_SPEED" then
+                if role == "CASTER" or role == "RANGED_STATSTICK" or role == "TANK_1H_SHIELD" or role == "FERAL_CAT" or role == "FERAL_BEAR" then
+                    contribution = 0
+                elseif slotRole == "TWOHAND" then
+                    -- Slow 2H bonus relative to 2.6 baseline
+                    contribution = math.max(0, val - 2.6) * w
+                elseif slotRole == "MH" then
+                    -- Slow MH bonus relative to 2.0 baseline
+                    contribution = math.max(0, val - 2.0) * w
+                elseif slotRole == "OH" then
+                    -- Fast OH bonus for DW/Rogue procs relative to 2.2 baseline (respects WEAPON_SPEED > 0)
+                    if w > 0 then
+                        local fastScale = (role == "MELEE_SLOW_MH") and 2.5 or 1.0
+                        contribution = math.max(0, 2.2 - val) * fastScale
+                    end
+                end
+            elseif stat == "RANGED_SPEED" then
+                -- Slow ranged weapon bonus (Aimed Shot / Multi-Shot) relative to 2.4 baseline
+                contribution = math.max(0, val - 2.4) * w
+            else
+                contribution = val * w
+            end
+
+            if contribution ~= 0 then
+                pts[stat] = (pts[stat] or 0) + contribution
+                total = total + contribution
+            end
+        end
+    end
+
+    -- Add curated ProcDB bonus if applicable (and not already covered by parsed Use: stats)
+    if GSF.ProcDB and GSF.ProcDB.GetBonus and item.itemID then
+        local procPts = GSF.ProcDB.GetBonus(item.itemID, specKey or GSF.GetActiveSpec())
+        if procPts and procPts > 0 and #(item.evaluatedEffects or {}) == 0 then
+            pts.PROC_BONUS = (pts.PROC_BONUS or 0) + procPts
+            total = total + procPts
+        end
+    end
+
+    return total, pts
+end
+
+-- Helper to check if two items violate Unique-Equipped or are literally the same bag slot
+local function CanPairItems(itemA, itemB, bagA, slotA, bagB, slotB)
+    if not itemA or not itemB then return true end
+    if bagA and bagB and bagA == bagB and slotA == slotB then
+        return false
+    end
+    if (itemA.isUnique or itemB.isUnique) and itemA.itemID == itemB.itemID then
+        return false
+    end
+    return true
+end
+
+-- Helper: can an item go into Off-Hand?
+local function IsValidOffHand(item, canDW)
+    if not item then return false end
+    local loc = item.equipLoc
+    if loc == "INVTYPE_HOLDABLE" or loc == "INVTYPE_SHIELD" then
+        return true
+    end
+    if canDW and (loc == "INVTYPE_WEAPON" or loc == "INVTYPE_WEAPONOFFHAND") then
+        return true
+    end
+    return false
+end
+
+-- Helper: can an item go into Main-Hand as a 1H?
+local function IsValidMainHand1H(item)
+    if not item then return false end
+    return item.equipLoc == "INVTYPE_WEAPON" or item.equipLoc == "INVTYPE_WEAPONMAINHAND"
+end
+
+-- Build a unified comparison result between oldSetup and newSetup
+local function BuildComparison(oldSetup, newSetup, mode, specKey, summaryLabel, pairedItem, pairedBag, pairedSlot)
+    local classFile = GSF.GetPlayerClass()
+    specKey = specKey or GSF.GetActiveSpec()
+    mode = mode or GSF.GetActiveMode()
+
+    local specCfg = GSF.GetSpecConfig(classFile, specKey)
+    local weights = GSF.GetWeights(classFile, specKey, mode)
+
+    local oldStats, newStats = {}, {}
+    local oldPts, newPts = {}, {}
+    local oldTotal, newTotal = 0, 0
+    local replacedItems, specialNotes = {}, {}
+
+    for _, entry in ipairs(oldSetup) do
+        if entry.item then
+            table.insert(replacedItems, entry.item)
+            local s, p = Scorer.ScoreItem(entry.item, weights, specCfg, entry.role, specKey)
+            oldTotal = oldTotal + s
+            for k, v in pairs(entry.item.stats) do oldStats[k] = (oldStats[k] or 0) + v end
+            for k, v in pairs(p) do oldPts[k] = (oldPts[k] or 0) + v end
+            if GSF.ProcDB and entry.item.itemID and #(entry.item.evaluatedEffects or {}) == 0 then
+                local pp, plbl = GSF.ProcDB.GetBonus(entry.item.itemID, specKey)
+                if pp > 0 and plbl then table.insert(specialNotes, "Losing [Est. Proc]: " .. plbl) end
+            end
+            for _, eff in ipairs(entry.item.specialEffects or {}) do
+                table.insert(specialNotes, "Losing: " .. eff)
+            end
+            for _, eff in ipairs(entry.item.evaluatedEffects or {}) do
+                table.insert(specialNotes, "Losing (" .. eff .. ")")
+            end
+        end
+    end
+
+    for _, entry in ipairs(newSetup) do
+        if entry.item then
+            local s, p = Scorer.ScoreItem(entry.item, weights, specCfg, entry.role, specKey)
+            newTotal = newTotal + s
+            for k, v in pairs(entry.item.stats) do newStats[k] = (newStats[k] or 0) + v end
+            for k, v in pairs(p) do newPts[k] = (newPts[k] or 0) + v end
+            if GSF.ProcDB and entry.item.itemID and #(entry.item.evaluatedEffects or {}) == 0 then
+                local pp, plbl = GSF.ProcDB.GetBonus(entry.item.itemID, specKey)
+                if pp > 0 and plbl then table.insert(specialNotes, "Included [Est. Proc]: " .. plbl) end
+            end
+            for _, eff in ipairs(entry.item.specialEffects or {}) do
+                table.insert(specialNotes, "Gaining: " .. eff)
+            end
+            for _, eff in ipairs(entry.item.evaluatedEffects or {}) do
+                table.insert(specialNotes, "Included (" .. eff .. ")")
+            end
+        end
+    end
+
+    -- Dynamic Hit cap adjustment!
+    local capAlerts = {}
+    local hitCap = Scorer.GetEffectiveHitCap(specCfg, mode)
+    local hitWeight = weights.HIT or 0
+    if hitCap > 0 and hitWeight > 0 then
+        local oldHit = oldStats.HIT or 0
+        local newHit = newStats.HIT or 0
+        local hitDelta = newHit - oldHit
+        if hitDelta ~= 0 then
+            local currentTotalHit = Scorer.GetPlayerHitPercent(specCfg)
+            local baseHitWithoutOld = math.max(0, currentTotalHit - oldHit)
+            local projectedHit = baseHitWithoutOld + newHit
+            local overflowMult = (specCfg and specCfg.hitOverflowFactor) or 0
+
+            -- Effective value of oldHit vs newHit given the player's actual cap position
+            local function EffectiveHitPoints(baseHit, addedHit)
+                local below = math.max(0, math.min(baseHit + addedHit, hitCap) - math.min(baseHit, hitCap))
+                local above = math.max(0, addedHit - below)
+                return (below * hitWeight) + (above * hitWeight * overflowMult)
+            end
+
+            local effOldHitPts = EffectiveHitPoints(baseHitWithoutOld, oldHit)
+            local effNewHitPts = EffectiveHitPoints(baseHitWithoutOld, newHit)
+
+            -- Adjust totals and HIT point delta to reflect true cap-aware value
+            oldTotal = oldTotal - (oldPts.HIT or 0) + effOldHitPts
+            newTotal = newTotal - (newPts.HIT or 0) + effNewHitPts
+            oldPts.HIT = effOldHitPts
+            newPts.HIT = effNewHitPts
+
+            if currentTotalHit >= hitCap and projectedHit < hitCap then
+                table.insert(capAlerts, string.format(
+                    "Drops Hit %.1f%% -> %.1f%% (below %.0f%% cap!)",
+                    currentTotalHit, projectedHit, hitCap
+                ))
+            elseif projectedHit > hitCap and hitDelta > 0 then
+                local wastedNote = (overflowMult == 0) and "excess Hit wasted" or string.format("excess Hit %.0f%% value", overflowMult * 100)
+                table.insert(capAlerts, string.format(
+                    "Over Hit cap: %.1f%% -> %.1f%% (%.0f%% cap, %s)",
+                    currentTotalHit, projectedHit, hitCap, wastedNote
+                ))
+            elseif currentTotalHit < hitCap and projectedHit >= hitCap then
+                table.insert(capAlerts, string.format(
+                    "Reaches %.0f%% Hit cap! (%.1f%% -> %.1f%%)",
+                    hitCap, currentTotalHit, projectedHit
+                ))
+            end
+        end
+    end
+
+    -- Tank Defense Cap Alert (440 Defense at Level 60 = uncrittable vs raid bosses)
+    local defCap = specCfg and specCfg.defenseCap
+    if defCap and defCap > 0 and GSF.GetPlayerLevel() >= 58 then
+        local oldDef = oldStats.DEFENSE or 0
+        local newDef = newStats.DEFENSE or 0
+        if newDef ~= oldDef and UnitDefense then
+            local ok, baseDef, armorDef = pcall(UnitDefense, "player")
+            local bd = ok and GSF.SafeNumber(baseDef) or nil
+            local ad = ok and GSF.SafeNumber(armorDef, 0) or 0
+            if bd then
+                local curDef = bd + ad
+                local projDef = curDef - oldDef + newDef
+                if curDef >= defCap and projDef < defCap then
+                    table.insert(capAlerts, string.format("Drops Defense %d -> %d (below %d uncrittable cap!)", curDef, projDef, defCap))
+                elseif curDef < defCap and projDef >= defCap then
+                    table.insert(capAlerts, string.format("Reaches %d Defense cap! (%d -> %d)", defCap, curDef, projDef))
+                end
+            end
+        end
+    end
+
+    -- Active Set-Bonus Break Warning (works dynamically for all Classic / WoW Forever item sets!)
+    local newSetNames = {}
+    for _, entry in ipairs(newSetup) do
+        if entry.item and entry.item.setName then
+            newSetNames[entry.item.setName] = true
+        end
+    end
+    local warnedSets = {}
+    for _, entry in ipairs(oldSetup) do
+        local it = entry.item
+        if it and it.setName and (it.setEquipped or 0) >= 2 and not newSetNames[it.setName] and not warnedSets[it.setName] then
+            warnedSets[it.setName] = true
+            table.insert(capAlerts, string.format("May break set bonus: %s (%d/%d equipped)", it.setName, it.setEquipped, it.setTotal or it.setEquipped))
+        end
+    end
+
+    local delta = newTotal - oldTotal
+    local pct = (oldTotal > 0.01) and ((delta / oldTotal) * 100) or nil
+
+    local verdict = "SIDEGRADE"
+    if delta > 0.25 then
+        verdict = "UPGRADE"
+    elseif delta < -0.25 then
+        verdict = "DOWNGRADE"
+    end
+
+    -- Collect stat diffs sorted by absolute point impact (biggest "Why?" drivers first)
+    local seen = {}
+    local statDiffs = {}
+    for k in pairs(oldStats) do seen[k] = true end
+    for k in pairs(newStats) do seen[k] = true end
+    for k in pairs(oldPts) do seen[k] = true end
+    for k in pairs(newPts) do seen[k] = true end
+
+    for stat in pairs(seen) do
+        local dVal = (newStats[stat] or 0) - (oldStats[stat] or 0)
+        local dPts = (newPts[stat] or 0) - (oldPts[stat] or 0)
+        if math.abs(dVal) > 0.001 or math.abs(dPts) > 0.05 then
+            table.insert(statDiffs, {
+                stat     = stat,
+                label    = GSF.STAT_LABELS[stat] or stat,
+                deltaVal = dVal,
+                deltaPts = dPts,
+                oldVal   = oldStats[stat] or 0,
+                newVal   = newStats[stat] or 0,
+            })
+        end
+    end
+
+    table.sort(statDiffs, function(a, b)
+        if math.abs(a.deltaPts) ~= math.abs(b.deltaPts) then
+            return math.abs(a.deltaPts) > math.abs(b.deltaPts)
+        end
+        return math.abs(a.deltaVal) > math.abs(b.deltaVal)
+    end)
+
+    return {
+        mode          = mode,
+        specKey       = specKey,
+        oldTotal      = oldTotal,
+        newTotal      = newTotal,
+        delta         = delta,
+        pct           = pct,
+        verdict       = verdict,
+        summaryLabel  = summaryLabel,
+        pairedItem    = pairedItem,
+        pairedBag     = pairedBag,
+        pairedSlot    = pairedSlot,
+        replacedItems = replacedItems,
+        statDiffs     = statDiffs,
+        capAlerts     = capAlerts,
+        specialNotes  = specialNotes,
+    }
+end
+
+-- Smart weapon solver: compares 1H+OH / Dual-Wield vs. 2H automatically using equipped + cached bag items
+local function CompareWeaponCandidate(candidate, mode, specKey, candBag, candSlot)
+    local classFile = GSF.GetPlayerClass()
+    specKey = specKey or GSF.GetActiveSpec()
+    mode = mode or GSF.GetActiveMode()
+
+    local specCfg = GSF.GetSpecConfig(classFile, specKey)
+    local weights = GSF.GetWeights(classFile, specKey, mode)
+    local canDW = GSF.CanDualWield()
+
+    local eqMHLink = GetInventoryItemLink("player", 16)
+    local eqOHLink = GetInventoryItemLink("player", 17)
+    local eqMH = eqMHLink and GSF.StatExtractor.Extract(eqMHLink) or nil
+    local eqOH = eqOHLink and GSF.StatExtractor.Extract(eqOHLink) or nil
+
+    local currentSetup = {}
+    if eqMH then
+        local mhRole = (eqMH.equipLoc == "INVTYPE_2HWEAPON") and "TWOHAND" or "MH"
+        table.insert(currentSetup, { item = eqMH, role = mhRole })
+    end
+    if eqOH then
+        table.insert(currentSetup, { item = eqOH, role = "OH" })
+    end
+
+    local function CurrentLabel()
+        if eqMH and eqOH then
+            return eqMH.name .. " + " .. eqOH.name
+        elseif eqMH then
+            return eqMH.name
+        elseif eqOH then
+            return eqOH.name
+        else
+            return "Empty Weapon Slot"
+        end
+    end
+
+    -- Case 1: Candidate is a Two-Handed weapon
+    if candidate.equipLoc == "INVTYPE_2HWEAPON" then
+        local newSetup = { { item = candidate, role = "TWOHAND" } }
+        local label = (eqMH and eqOH)
+            and ("2H vs " .. eqMH.name .. " + " .. eqOH.name)
+            or ("vs " .. CurrentLabel())
+        local res = BuildComparison(currentSetup, newSetup, mode, specKey, label, nil, nil, nil)
+        res.targetSlotID = 16
+        return res
+    end
+
+    -- Collect candidate partner pools (equipped + equippable bags)
+    local ohPool = {}
+    if eqOH and IsValidOffHand(eqOH, canDW) then
+        table.insert(ohPool, { item = eqOH, source = "Equipped" })
+    end
+    for _, bagEntry in ipairs(bagCache.all) do
+        local bagItem = bagEntry.item
+        if IsValidOffHand(bagItem, canDW) and GSF.StatExtractor.CanPlayerEquip(bagItem, false) then
+            table.insert(ohPool, { item = bagItem, source = "Bag", bag = bagEntry.bag, slot = bagEntry.slot })
+        end
+    end
+
+    local mhPool = {}
+    if eqMH and IsValidMainHand1H(eqMH) then
+        table.insert(mhPool, { item = eqMH, source = "Equipped" })
+    end
+    for _, bagEntry in ipairs(bagCache.all) do
+        local bagItem = bagEntry.item
+        if IsValidMainHand1H(bagItem) and GSF.StatExtractor.CanPlayerEquip(bagItem, false) then
+            table.insert(mhPool, { item = bagItem, source = "Bag", bag = bagEntry.bag, slot = bagEntry.slot })
+        end
+    end
+
+    local bestSetup, bestScore, bestLabel, bestPartner, bestPartnerBag, bestPartnerSlot = nil, -1e9, nil, nil, nil, nil
+    local bestCandSlotID, bestPartnerSlotID = 16, nil
+
+    local function TrySetup(setup, label, partner, pBag, pSlot, candSlotID, partnerSlotID)
+        local score = 0
+        for _, e in ipairs(setup) do
+            score = score + (Scorer.ScoreItem(e.item, weights, specCfg, e.role, specKey))
+        end
+        if score > bestScore then
+            bestScore = score
+            bestSetup = setup
+            bestLabel = label
+            bestPartner = partner
+            bestPartnerBag = pBag
+            bestPartnerSlot = pSlot
+            bestCandSlotID = candSlotID
+            bestPartnerSlotID = partnerSlotID
+        end
+    end
+
+    -- Case 2: Candidate can go in Main Hand (1H or MH-only)
+    if IsValidMainHand1H(candidate) then
+        TrySetup({ { item = candidate, role = "MH" } }, "vs " .. CurrentLabel(), nil, nil, nil, 16, nil)
+        for _, p in ipairs(ohPool) do
+            if CanPairItems(candidate, p.item, candBag, candSlot, p.bag, p.slot) then
+                local lbl = string.format("MH + %s (%s) vs %s", p.item.name, p.source, CurrentLabel())
+                TrySetup({ { item = candidate, role = "MH" }, { item = p.item, role = "OH" } }, lbl, p.item, p.bag, p.slot, 16, 17)
+            end
+        end
+    end
+
+    -- Case 3: Candidate can go in Off Hand (OH-only, Holdable, Shield, or 1H if DW)
+    if IsValidOffHand(candidate, canDW) then
+        TrySetup({ { item = candidate, role = "OH" } }, "vs " .. CurrentLabel(), nil, nil, nil, 17, nil)
+        for _, p in ipairs(mhPool) do
+            if CanPairItems(p.item, candidate, p.bag, p.slot, candBag, candSlot) then
+                local lbl = string.format("%s (%s) + OH vs %s", p.item.name, p.source, CurrentLabel())
+                TrySetup({ { item = p.item, role = "MH" }, { item = candidate, role = "OH" } }, lbl, p.item, p.bag, p.slot, 17, 16)
+            end
+        end
+    end
+
+    if not bestSetup then
+        bestSetup = { { item = candidate, role = "MH" } }
+        bestLabel = "vs " .. CurrentLabel()
+        bestCandSlotID = 16
+        bestPartnerSlotID = nil
+    end
+
+    local res = BuildComparison(currentSetup, bestSetup, mode, specKey, bestLabel, bestPartner, bestPartnerBag, bestPartnerSlot)
+    res.targetSlotID = bestCandSlotID
+    res.pairedTargetSlotID = bestPartnerSlotID
+    return res
+end
+
+-- Public entry point: compare any candidate item link against current equipment
+function Scorer.CompareItem(link, mode, specKey, allowHigherLevel, candBag, candSlot)
+    local candidate = GSF.StatExtractor.Extract(link)
+    if not candidate or not candidate.equipLoc then return nil end
+
+    -- Skip items the player's class cannot equip (e.g., Shields/Plate on Priest)
+    local canEquip = GSF.StatExtractor.CanPlayerEquip(candidate, allowHigherLevel ~= false)
+    if not canEquip then return nil end
+
+    local slots = EQUIP_LOC_TO_SLOTS[candidate.equipLoc]
+    if not slots then return nil end
+
+    mode = mode or GSF.GetActiveMode()
+    specKey = specKey or GSF.GetActiveSpec()
+
+    -- Weapons / Off-hands / Shields use the smart 1H+OH/DW vs 2H solver
+    if WEAPON_EQUIP_LOCS[candidate.equipLoc] then
+        return CompareWeaponCandidate(candidate, mode, specKey, candBag, candSlot)
+    end
+
+    -- 2-slot items (Rings / Trinkets): compare against the WORSE equipped slot, respecting Unique
+    if #slots == 2 then
+        local eq1Link = GetInventoryItemLink("player", slots[1])
+        local eq2Link = GetInventoryItemLink("player", slots[2])
+        local eq1 = eq1Link and GSF.StatExtractor.Extract(eq1Link) or nil
+        local eq2 = eq2Link and GSF.StatExtractor.Extract(eq2Link) or nil
+
+        local targetSlotItem = nil
+        local targetSlotID = slots[1]
+        if candidate.isUnique and eq1 and eq1.itemID == candidate.itemID then
+            targetSlotItem = eq1
+            targetSlotID = slots[1]
+        elseif candidate.isUnique and eq2 and eq2.itemID == candidate.itemID then
+            targetSlotItem = eq2
+            targetSlotID = slots[2]
+        elseif not eq1 then
+            targetSlotItem = nil
+            targetSlotID = slots[1]
+        elseif not eq2 then
+            targetSlotItem = nil
+            targetSlotID = slots[2]
+        else
+            local specCfg = GSF.GetSpecConfig(GSF.GetPlayerClass(), specKey)
+            local weights = GSF.GetWeights(GSF.GetPlayerClass(), specKey, mode)
+            local s1 = Scorer.ScoreItem(eq1, weights, specCfg, "NORMAL", specKey)
+            local s2 = Scorer.ScoreItem(eq2, weights, specCfg, "NORMAL", specKey)
+            if s1 <= s2 then
+                targetSlotItem = eq1
+                targetSlotID = slots[1]
+            else
+                targetSlotItem = eq2
+                targetSlotID = slots[2]
+            end
+        end
+
+        local oldSetup = targetSlotItem and { { item = targetSlotItem, role = "NORMAL" } } or {}
+        local newSetup = { { item = candidate, role = "NORMAL" } }
+        local label = targetSlotItem and ("vs " .. targetSlotItem.name) or "vs Empty Slot"
+        local res = BuildComparison(oldSetup, newSetup, mode, specKey, label, nil, nil, nil)
+        res.targetSlotID = targetSlotID
+        return res
+    end
+
+    -- Standard 1-slot armor / ranged item
+    local eqLink = GetInventoryItemLink("player", slots[1])
+    local eqItem = eqLink and GSF.StatExtractor.Extract(eqLink) or nil
+    local oldSetup = eqItem and { { item = eqItem, role = "NORMAL" } } or {}
+    local newSetup = { { item = candidate, role = "NORMAL" } }
+    local label = eqItem and ("vs " .. eqItem.name) or "vs Empty Slot"
+    local res = BuildComparison(oldSetup, newSetup, mode, specKey, label, nil, nil, nil)
+    res.targetSlotID = slots[1]
+    return res
+end
+
+-- Find all upgrades currently sitting in the player's bags (must be equippable at current level & class)
+function Scorer.FindBagUpgrades(mode, specKey)
+    mode = mode or GSF.GetActiveMode()
+    specKey = specKey or GSF.GetActiveSpec()
+
+    local upgrades = {}
+    for _, bagEntry in ipairs(bagCache.all) do
+        local bagItem = bagEntry.item
+        if GSF.StatExtractor.CanPlayerEquip(bagItem, false) then
+            local cmp = Scorer.CompareItem(bagItem.link, mode, specKey, false, bagEntry.bag, bagEntry.slot)
+            if cmp and cmp.verdict == "UPGRADE" then
+                table.insert(upgrades, {
+                    item       = bagItem,
+                    bag        = bagEntry.bag,
+                    slot       = bagEntry.slot,
+                    comparison = cmp,
+                })
+            end
+        end
+    end
+
+    table.sort(upgrades, function(a, b)
+        return a.comparison.delta > b.comparison.delta
+    end)
+
+    return upgrades
+end
+
+-- Find all equippable bag items that fit a specific inventory slotID (including sidegrades/off-spec)
+function Scorer.FindBagItemsForSlot(slotID, mode, specKey)
+    mode = mode or GSF.GetActiveMode()
+    specKey = specKey or GSF.GetActiveSpec()
+    local matches = {}
+
+    for _, bagEntry in ipairs(bagCache.all) do
+        local bagItem = bagEntry.item
+        if GSF.StatExtractor.CanPlayerEquip(bagItem, false) then
+            local slots = EQUIP_LOC_TO_SLOTS[bagItem.equipLoc]
+            local fits = false
+            if slots then
+                for _, s in ipairs(slots) do
+                    if s == slotID then fits = true break end
+                end
+            end
+            if not fits and (slotID == 16 or slotID == 17) and WEAPON_EQUIP_LOCS[bagItem.equipLoc] then
+                fits = true
+            end
+            if fits then
+                local cmp = Scorer.CompareItem(bagItem.link, mode, specKey, false, bagEntry.bag, bagEntry.slot)
+                if cmp then
+                    table.insert(matches, { item = bagItem, bag = bagEntry.bag, slot = bagEntry.slot, comparison = cmp })
+                end
+            end
+        end
+    end
+
+    table.sort(matches, function(a, b)
+        return (a.comparison.delta or 0) > (b.comparison.delta or 0)
+    end)
+    return matches
+end
+
+-- Pawn-style cross-spec check: returns ONLY specs (other than activeSpec) where this item is an UPGRADE
+function Scorer.FindOtherSpecUpgrades(link, mode, activeSpecKey)
+    local classFile = GSF.GetPlayerClass()
+    local classData = GSF.Profiles[classFile]
+    if not classData or not classData.specs then return {} end
+
+    mode = mode or GSF.GetActiveMode()
+    activeSpecKey = activeSpecKey or GSF.GetActiveSpec()
+
+    local results = {}
+    for _, spKey in ipairs(classData.tabToSpec or {}) do
+        if spKey ~= activeSpecKey and classData.specs[spKey] then
+            local cmp = Scorer.CompareItem(link, mode, spKey, true)
+            if cmp and cmp.verdict == "UPGRADE" then
+                table.insert(results, {
+                    specKey = spKey,
+                    label   = classData.specs[spKey].label or spKey,
+                    delta   = cmp.delta,
+                    pct     = cmp.pct,
+                })
+            end
+        end
+    end
+
+    table.sort(results, function(a, b) return a.delta > b.delta end)
+    return results
+end
+
+-- Compare any candidate item against a cached party member's equipped gear
+function Scorer.CompareItemForMember(link, member)
+    if not link or not member or not member.classFile or not member.slots then return nil end
+    local candidate = GSF.StatExtractor.Extract(link)
+    if not candidate or not candidate.equipLoc then return nil end
+
+    -- Check class proficiency (allow slightly higher level so dungeon drops near their level still show)
+    if not GSF.StatExtractor.CanClassEquip(candidate, member.classFile, member.level or 60, true) then
+        return nil
+    end
+
+    local slots = EQUIP_LOC_TO_SLOTS[candidate.equipLoc]
+    if not slots then return nil end
+
+    local mode = ((member.level or 60) < 60) and "LEVELING" or "ST"
+    local specKey = member.specKey
+    local specCfg = GSF.GetSpecConfig(member.classFile, specKey)
+    local weights = GSF.GetWeights(member.classFile, specKey, mode)
+    if not specCfg or not weights then return nil end
+
+    local function ScoreLink(eqLink, role)
+        if not eqLink then return 0 end
+        local it = GSF.StatExtractor.Extract(eqLink)
+        if not it then return 0 end
+        return (Scorer.ScoreItem(it, weights, specCfg, role, specKey, member.classFile))
+    end
+
+    local oldScore, newScore = 0, 0
+    local replacedItems = {}
+
+    if WEAPON_EQUIP_LOCS[candidate.equipLoc] then
+        local mhLink = member.slots[16]
+        local ohLink = member.slots[17]
+        local mhItem = mhLink and GSF.StatExtractor.Extract(mhLink) or nil
+        local ohItem = ohLink and GSF.StatExtractor.Extract(ohLink) or nil
+        local mhRole = (mhItem and mhItem.equipLoc == "INVTYPE_2HWEAPON") and "TWOHAND" or "MH"
+        oldScore = ScoreLink(mhLink, mhRole) + ScoreLink(ohLink, "OH")
+
+        if candidate.equipLoc == "INVTYPE_2HWEAPON" then
+            newScore = (Scorer.ScoreItem(candidate, weights, specCfg, "TWOHAND", specKey, member.classFile))
+            if mhItem then table.insert(replacedItems, mhItem) end
+            if ohItem then table.insert(replacedItems, ohItem) end
+        elseif candidate.equipLoc == "INVTYPE_WEAPONOFFHAND" or candidate.equipLoc == "INVTYPE_HOLDABLE" or candidate.equipLoc == "INVTYPE_SHIELD" then
+            local keepMH = (mhItem and mhItem.equipLoc ~= "INVTYPE_2HWEAPON") and ScoreLink(mhLink, "MH") or 0
+            newScore = keepMH + (Scorer.ScoreItem(candidate, weights, specCfg, "OH", specKey, member.classFile))
+            if ohItem then table.insert(replacedItems, ohItem) end
+            if mhItem and mhItem.equipLoc == "INVTYPE_2HWEAPON" then table.insert(replacedItems, mhItem) end
+        else
+            -- Test BOTH MH placement and (if DW-capable) OH placement!
+            local keepOH = ScoreLink(ohLink, "OH")
+            local asMH = (Scorer.ScoreItem(candidate, weights, specCfg, "MH", specKey, member.classFile)) + keepOH
+            local asOH = -1e9
+            if candidate.equipLoc == "INVTYPE_WEAPON" and mhItem and mhItem.equipLoc ~= "INVTYPE_2HWEAPON"
+               and (specCfg.weaponRole == "MELEE_DW" or specCfg.weaponRole == "MELEE_SLOW_MH" or member.classFile == "ROGUE" or member.classFile == "WARRIOR") then
+                if not (candidate.isUnique and mhItem.itemID == candidate.itemID) then
+                    asOH = ScoreLink(mhLink, "MH") + (Scorer.ScoreItem(candidate, weights, specCfg, "OH", specKey, member.classFile))
+                end
+            end
+            if asOH > asMH then
+                newScore = asOH
+                if ohItem then table.insert(replacedItems, ohItem) end
+            else
+                newScore = asMH
+                if mhItem then table.insert(replacedItems, mhItem) end
+            end
+        end
+    elseif #slots == 2 then
+        local eq1 = member.slots[slots[1]] and GSF.StatExtractor.Extract(member.slots[slots[1]]) or nil
+        local eq2 = member.slots[slots[2]] and GSF.StatExtractor.Extract(member.slots[slots[2]]) or nil
+        if candidate.isUnique and eq1 and eq1.itemID == candidate.itemID then
+            oldScore = ScoreLink(member.slots[slots[1]], "NORMAL")
+            table.insert(replacedItems, eq1)
+        elseif candidate.isUnique and eq2 and eq2.itemID == candidate.itemID then
+            oldScore = ScoreLink(member.slots[slots[2]], "NORMAL")
+            table.insert(replacedItems, eq2)
+        else
+            local s1 = ScoreLink(member.slots[slots[1]], "NORMAL")
+            local s2 = ScoreLink(member.slots[slots[2]], "NORMAL")
+            if s1 <= s2 then
+                oldScore = s1
+                if eq1 then table.insert(replacedItems, eq1) end
+            else
+                oldScore = s2
+                if eq2 then table.insert(replacedItems, eq2) end
+            end
+        end
+        newScore = (Scorer.ScoreItem(candidate, weights, specCfg, "NORMAL", specKey, member.classFile))
+    else
+        local eq = member.slots[slots[1]] and GSF.StatExtractor.Extract(member.slots[slots[1]]) or nil
+        oldScore = ScoreLink(member.slots[slots[1]], "NORMAL")
+        newScore = (Scorer.ScoreItem(candidate, weights, specCfg, "NORMAL", specKey, member.classFile))
+        if eq then table.insert(replacedItems, eq) end
+    end
+
+    local delta = newScore - oldScore
+    if delta <= 0.5 then return nil end
+
+    -- Check if replacing the teammate's equipped piece could break an active 2pc+ set bonus
+    local breaksSet = nil
+    for _, rep in ipairs(replacedItems) do
+        if rep.setName and rep.setName ~= candidate.setName then
+            local setCnt = 0
+            for _, slLink in pairs(member.slots) do
+                local slItem = slLink and GSF.StatExtractor.Extract(slLink) or nil
+                if slItem and slItem.setName == rep.setName then
+                    setCnt = setCnt + 1
+                end
+            end
+            if setCnt >= 2 then
+                breaksSet = string.format("%s %dpc", rep.setName, setCnt)
+                break
+            end
+        end
+    end
+
+    local pct = (oldScore > 0.01) and ((delta / oldScore) * 100) or nil
+    return {
+        delta     = delta,
+        pct       = pct,
+        breaksSet = breaksSet,
+    }
+end
+
+-- Keep bag cache fresh
+GSF.RegisterCallback("GEAR_CHANGED", function()
+    Scorer.RefreshBagCache()
+end)
+
+GSF.RegisterCallback("PROFILE_CHANGED", function()
+    Scorer.RefreshBagCache()
+end)
+
+GSF.RegisterCallback("ADDON_READY", function()
+    Scorer.RefreshBagCache()
+end)

@@ -1,0 +1,129 @@
+-- GearSimForever: Tab 5 ("Guide" — Transparent How-It-Works & Shortcuts Reference)
+local _, GSF = ...
+
+GSF.UI = GSF.UI or {}
+local UI = GSF.UI
+
+local GUIDE_SECTIONS = {
+    {
+        title = "1. How Scoring Works (No Black Box)",
+        body  =
+            "GearSim Forever scores every item using a transparent weighted sum of its stats for your active Spec & Mode "
+            .. "(Single Target, AoE, Leveling, or PvP / Twink). Level 60 ST & AoE weights are calibrated against WoWSims Forever, "
+            .. "and every tooltip and 'What Changes & Why' card shows the exact stat changes and point contributions.\n\n"
+            .. "• Base Stats Only (Strip Enchants): Enabled by default so unenchanted drops compare fairly against enchanted gear.\n"
+            .. "• Dynamic Caps: Tracks live Hit% (5% leveling/PvP melee, 3% PvP spell, 8% melee/ranged boss, 17% spell boss) and Tank 440 Defense.\n"
+            .. "• Set-Bonus Protection: Warns when replacing an equipped piece (or trading to a teammate) could break a 2pc+ set bonus."
+    },
+    {
+        title = "2. Smart Weapon Pairing & Dynamic Enchants",
+        body  =
+            "GearSim automatically pairs any 1H, Off-Hand, or Shield with the best matching partner equipped or in your bags "
+            .. "(respecting Unique-Equipped and Main/Off Hand rules) and equips pairs directly into their exact slots.\n\n"
+            .. "• Role-Aware Weapons: Casters & Feral Druids ignore white weapon DPS; Ranged Hunters evaluate melee weapons as stat-sticks; "
+            .. "Melee specs weight DPS, slow MH/2H swing speed, and fast OH speed.\n"
+            .. "• Enchants & Markers: Click any equipped slot on the Gear tab to see your current enchant plus hoverable/Shift-clickable Best & Budget "
+            .. "recommendations (with inline stat previews and source hints). Toggle 'Enchant Recommendations' below the paperdoll for violet/amber 'E' slot badges."
+    },
+    {
+        title = "3. Gear Readiness Scale & PvP / Twink Brackets",
+        body  =
+            "• 1–60 Readiness Bar (Gear tab): Compares your gear privately against a spec-normalized Rare benchmark for your level. "
+            .. "Click it to open the 7-milestone 1–60 Scale, see your subtle Profile Score, and jump straight to your 3 lagging slots.\n"
+            .. "• Dual PvP Readiness: In PvP / Twink mode, Readiness shows both Open-World PvP and your current BG Bracket (10–19 through 60).\n"
+            .. "• Twink & BiS View: Pick any BG bracket (19/29/39/49/59/60) in Gear to Get to view full Bracket BiS targets and Top PvP Enchants."
+    },
+    {
+        title = "4. Gear to Get, Where to Go & Map Pins",
+        body  =
+            "• Where to Go?: Ranks your best Dungeons (drops + dungeon quests merged), Outdoor Quest Zones, and Crafting/AH options by total slot-deduplicated gain.\n"
+            .. "• Exact Quest Levels & Chains: Shows exact pickup levels, chain lengths, live quest status (Completed / In Quest Log / Prereq needed), "
+            .. "and clickable source pins that place a native Blizzard Map Pin + 3D SuperTrack arrow directly on the quest giver or dungeon entrance.\n"
+            .. "• Bag & Quest Markers: Green bag border/arrow = equip now; Amber/Gold bag border/arrow = upgrade saved for a higher level; "
+            .. "Quest rewards mark the best upgrade (top-left arrow) and highest vendor sell value (top-right gold coin)."
+    },
+    {
+        title = "5. Procs, Party Sync & Party Inspector",
+        body  =
+            "• Timed On-Use & Iconic Procs [Est. Proc]: Averages timed On-Use bursts and scores iconic Classic/Forever procs transparently.\n"
+            .. "• Party Upgrades: In 5-man parties, GearSim politely inspects nearby teammates out of combat (~28 yd) and automatically refreshes "
+            .. "when a teammate swaps gear in a dungeon. Click the 'Party (N)' header pill to check cached slots, Rescan, or override a teammate's spec."
+    },
+    {
+        title = "6. Shortcuts, Themes & Slash Commands",
+        body  =
+            "• Shift + Click any item in Gear, Better in Bags, or Gear to Get -> Link item into chat or AH.\n"
+            .. "• Ctrl + Click any item -> Preview in Dressing Room.\n"
+            .. "• 6 Live UI Themes (Settings): Midnight Slate, Classic Warcraft, Dalaran, Horde, Alliance, and a dynamic Class Theme (custom Warcraft aesthetics for all 9 classes).\n"
+            .. "• Minimap Icon: Left-Click toggles window • Right-Click cycles ST / AoE / Leveling / PvP • Drag to move.\n"
+            .. "• Slash Commands: /gsf (open), /gsf st | aoe | lvl | pvp, /gsf enchants, /gsf party, /gsf debug."
+    },
+}
+
+function UI.BuildGuideTab(f, sidebar)
+    local guidePanel = CreateFrame("Frame", nil, f)
+    guidePanel:SetPoint("TOPLEFT", sidebar, "TOPRIGHT", 0, 0)
+    guidePanel:SetPoint("BOTTOMRIGHT", 0, 0)
+    guidePanel:Hide()
+
+    local gTitle = guidePanel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    gTitle:SetPoint("TOPLEFT", 18, -16)
+    gTitle:SetText(GSF.ColorText("GearSim Forever — User Guide", GSF.COLORS.WHITE_HEX))
+
+    local gSub = guidePanel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    gSub:SetPoint("TOPLEFT", gTitle, "BOTTOMLEFT", 0, -4)
+    gSub:SetText(GSF.ColorText("Transparent math, smart weapon pairing, and quick tips for WoW Forever.", GSF.COLORS.MUTED_HEX))
+
+    local scroll = CreateFrame("ScrollFrame", nil, guidePanel)
+    scroll:SetPoint("TOPLEFT", 16, -54)
+    scroll:SetPoint("BOTTOMRIGHT", -16, 14)
+    scroll:EnableMouseWheel(true)
+    scroll:SetClipsChildren(true)
+
+    local child = CreateFrame("Frame", nil, scroll)
+    child:SetSize(640, 600)
+    scroll:SetScrollChild(child)
+    scroll:SetScript("OnMouseWheel", function(self, delta)
+        local cur = self:GetVerticalScroll()
+        local maxS = math.max(0, (child:GetHeight() or 0) - self:GetHeight())
+        self:SetVerticalScroll(math.max(0, math.min(maxS, cur - (delta * 34))))
+    end)
+    UI.AttachScrollbar(scroll, child, 10)
+
+    local yOffset = 0
+    guidePanel.headers = {}
+    for _, sec in ipairs(GUIDE_SECTIONS) do
+        local card = CreateFrame("Frame", nil, child, "BackdropTemplate")
+        card:SetWidth(636)
+        card:SetPoint("TOPLEFT", 0, -yOffset)
+        UI.StyleBox(card, nil, nil, "PANEL")
+
+        local h = card:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        h:SetPoint("TOPLEFT", 12, -10)
+        h:SetWidth(612); h:SetJustifyH("LEFT")
+        h:SetText(GSF.ColorText(sec.title, GSF.COLORS.ACCENT_HEX))
+        h._rawTitle = sec.title
+        table.insert(guidePanel.headers, h)
+
+        local b = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        b:SetPoint("TOPLEFT", h, "BOTTOMLEFT", 0, -6)
+        b:SetWidth(612); b:SetJustifyH("LEFT"); b:SetSpacing(3)
+        b:SetText(GSF.ColorText(sec.body, GSF.COLORS.WHITE_HEX))
+
+        local bodyH = b:GetStringHeight() or 80
+        local cardH = math.max(88, bodyH + 42)
+        card:SetHeight(cardH)
+        yOffset = yOffset + cardH + 10
+    end
+
+    child:SetHeight(math.max(400, yOffset + 12))
+    guidePanel.scroll = scroll
+
+    function f.RefreshGuideTab()
+        for _, h in ipairs(guidePanel.headers) do
+            h:SetText(GSF.ColorText(h._rawTitle, GSF.COLORS.ACCENT_HEX))
+        end
+    end
+
+    f.guidePanel = guidePanel
+end

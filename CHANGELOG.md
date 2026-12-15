@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to **GearSim Forever** are documented here.
+
+## [1.0.0] — 2026-12-13
+
+Initial public release for **World of Warcraft: Forever** (`Interface: 16001`).
+
+### Highlights
+- **Transparent Gear Scoring Engine:** Weighted stat diffs, dynamic Hit Cap & Tank 440 Defense alerts, 2pc+ Set-Bonus protection, Base Stats Only enchant stripping, timed On-Use averaging, and curated iconic Proc estimates (`[Est. Proc]`).
+- **WoWSims Forever Calibration:** 16 Level 60 DPS/Tank specs calibrated directly against `wowsims/forever` (`v1.0.45`), plus tuned Leveling, Healing, and PvP/Twink weights and 1-click Raid Resist presets (Fire/Nature/Frost/Shadow).
+- **Smart Weapon Pairing & Exact-Slot Equip:** Compares 1H+OH / Dual-Wield vs. 2H automatically using equipped + bag partners, and equips directly into the exact target slot(s).
+- **Dynamic Enchant System (`EnchantDB.lua`):** 188 scorable Classic & Forever enchants with live unstripped slot detection, hoverable & Shift-clickable Best/Budget enchant links, inline stat previews, class & school filtering, separate unreleased-enchant toggle, and toggleable violet/amber `E` paperdoll markers.
+- **Gear to Get & `Where to Go?` (`GearDB.lua`):** 5,311 named items, 100% exact Classic + Forever quest levels, quest chain tracking with live log/completion status, native Blizzard Map Pins + 3D SuperTrack waypoints, `[Low Drop]` trash/world drop callouts, dungeon sub-filter, Wishlist, and Twink/PvP BiS brackets (`18–19` through `60`).
+- **1–60 Gear Readiness Scale:** Private, spec-normalized leveling & Dual PvP (Open-World + BG Bracket) readiness bar with interactive 7-milestone modal and lagging-slot quick jumps.
+- **PartySync Inspector:** Polite out-of-combat party gear & spec detection with `UNIT_INVENTORY_CHANGED` dungeon loot re-inspects, `[breaks set]` warnings, manual spec override, and `>> Party Upgrades <<` on tooltips & Group Loot Rolls.
+- **Native Overlays & 6 Live UI Themes:** Emerald (now) & Amber (higher-level) bag upgrade borders/arrows, clean icon-only quest reward upgrade & highest-vendor-value badges, native Character Sheet side tab, draggable Minimap button, and 6 themes including a dynamic 9-Class Warcraft aesthetic theme.

@@ -1,0 +1,14 @@
+package-as: GearSimForever
+
+enable-nolib-creation: no
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+ignore:
+  - tools
+  - assets
+  - .gitignore
+  - .pkgmeta
+  - "*.zip"

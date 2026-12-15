@@ -15,7 +15,7 @@ GSF.CHANGELOG = {
                 heading = "Added",
                 color   = "38f294",
                 items   = {
-                    "Upgrade Sell Guard (Default ON): Zero-taint merchant protection that blocks right-click selling of main-spec, higher-level, or tracked off-spec bag upgrades until you confirm in a popup. Toggleable in Settings.",
+                    "Upgrade Sell Guard (Default ON) + Optional Unbound BoE Guard (Default OFF): Zero-taint merchant protection that blocks right-click selling of bag upgrades — plus an optional Settings toggle to also protect unbound Green/Blue/Epic BoEs for the Auction House.",
                     "Off-Spec / Secondary-Spec Bag Tracking: Pick a secondary spec (or PvP / Any Other Spec) per character in Settings to highlight off-spec bag upgrades with a subtle violet border & arrow.",
                     "What's New Viewer: Non-invasive in-game changelog accessible anytime via the sidebar button, Guide tab, or /gsf whatsnew.",
                     "Passive Vendor Price / Honor / BG Mark Scanner & Background Sync: Automatically records real merchant gold, Honor, and BG Mark costs (normalized for Reputation & PvP Rank discounts), displays them in Gear to Get, and silently syncs with guild/party/raid peers.",

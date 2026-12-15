@@ -177,12 +177,37 @@ local function HideBagArrow(button)
     end
 end
 
+local function IsBagSlotBound(bag, slot)
+    if C_Container and C_Container.GetContainerItemInfo then
+        local info = C_Container.GetContainerItemInfo(bag, slot)
+        if info and info.isBound ~= nil then
+            return info.isBound == true
+        end
+    end
+    if C_Item and C_Item.IsBound and ItemLocation and ItemLocation.CreateFromBagAndSlot then
+        local ok, loc = pcall(ItemLocation.CreateFromBagAndSlot, ItemLocation, bag, slot)
+        if ok and loc then
+            local okB, bound = pcall(C_Item.IsBound, loc)
+            if okB then return bound == true end
+        end
+    end
+    return false
+end
+
+local BOE_QUALITY_META = {
+    [2] = { label = "Uncommon", hex = "1eff00" },
+    [3] = { label = "Rare",     hex = "0070dd" },
+    [4] = { label = "Epic",     hex = "a335ee" },
+    [5] = { label = "Legendary",hex = "ff8000" },
+}
+
 local function DoRefreshBagArrows()
     bagRefreshScheduled = false
     local arrowsEnabled = (not GearSimForeverDB) or (GearSimForeverDB.showBagArrows ~= false)
-    local guardActive = (not GearSimForeverDB or GearSimForeverDB.sellGuard ~= false)
-        and (MerchantFrame and MerchantFrame:IsShown())
-        and (not InCombatLockdown())
+    local merchantOpen = (MerchantFrame and MerchantFrame:IsShown()) and (not InCombatLockdown())
+    local guardUpgrades = merchantOpen and (not GearSimForeverDB or GearSimForeverDB.sellGuard ~= false)
+    local guardBoE = merchantOpen and (GearSimForeverDB and GearSimForeverDB.sellGuardBoE == true)
+    local guardActive = guardUpgrades or guardBoE
 
     if not guardActive then
         HideAllSellGuardOverlays()
@@ -194,7 +219,7 @@ local function DoRefreshBagArrows()
     local upgradeSlots = {}
     local setBreakSlots = {}
     local guardReasons = {}
-    if arrowsEnabled or guardActive then
+    if arrowsEnabled or guardUpgrades then
         local mode = GSF.GetActiveMode()
         local specKey = GSF.GetActiveSpec()
         local offSpecTarget = GSF.GetOffSpecTarget and GSF.GetOffSpecTarget() or "OFF"
@@ -206,7 +231,7 @@ local function DoRefreshBagArrows()
                 if u.comparison and u.comparison.breaksSet then
                     setBreakSlots[k] = true
                 end
-                if guardActive and u.comparison then
+                if guardUpgrades and u.comparison then
                     local pctStr = u.comparison.pct and (" (" .. GSF.FormatSigned(u.comparison.pct, 1) .. "%)") or ""
                     guardReasons[k] = string.format("|cff38f294Main-Spec Upgrade (%s pts%s)|r", GSF.FormatSigned(u.comparison.delta, 1), pctStr)
                 end
@@ -223,7 +248,7 @@ local function DoRefreshBagArrows()
                         if cmp and cmp.verdict == "UPGRADE" then
                             upgradeSlots[key] = "FUTURE"
                             if cmp.breaksSet then setBreakSlots[key] = true end
-                            if guardActive then
+                            if guardUpgrades then
                                 guardReasons[key] = string.format("|cffffcc40Higher-Level Upgrade (Req Lvl %d, %s pts)|r", it.reqLevel, GSF.FormatSigned(cmp.delta, 1))
                             end
                         end
@@ -234,7 +259,7 @@ local function DoRefreshBagArrows()
                         if osUp then
                             upgradeSlots[key] = "OFFSPEC"
                             if osUp.breaksSet then setBreakSlots[key] = true end
-                            if guardActive then
+                            if guardUpgrades then
                                 guardReasons[key] = string.format("|cffb88cffOff-Spec Upgrade (%s, %s pts)|r", osUp.label or "Off-Spec", GSF.FormatSigned(osUp.delta, 1))
                             end
                         end
@@ -283,15 +308,24 @@ local function DoRefreshBagArrows()
         end
 
         -- Pre-sell guard overlay (only while MerchantFrame is open & out of combat)
-        if guardActive and kind and guardReasons[key] then
+        if guardActive and bag and slot then
+            local reason = key and guardReasons[key] or nil
             local link = GSF.API.GetContainerItemLink(bag, slot)
-            local _, _, _, _, _, _, _, _, _, _, sellPrice = link and GSF.API.GetItemInfo(link)
-            if link and sellPrice and sellPrice > 0 and not confirmedSellLinks[link] then
-                local ov = GetOrCreateSellGuardOverlay(button)
-                ov._bag = bag
-                ov._slot = slot
-                ov._reason = guardReasons[key]
-                ov:Show()
+            if link and not confirmedSellLinks[link] then
+                local _, _, quality, _, _, _, _, _, _, _, sellPrice, _, _, bindType = GSF.API.GetItemInfo(link)
+                if not reason and guardBoE and bindType == 2 and quality and quality >= 2 and not IsBagSlotBound(bag, slot) then
+                    local qMeta = BOE_QUALITY_META[quality] or BOE_QUALITY_META[2]
+                    reason = string.format("|cff%sUnbound %s BoE (Auction House)|r", qMeta.hex, qMeta.label)
+                end
+                if reason and sellPrice and sellPrice > 0 then
+                    local ov = GetOrCreateSellGuardOverlay(button)
+                    ov._bag = bag
+                    ov._slot = slot
+                    ov._reason = reason
+                    ov:Show()
+                else
+                    HideSellGuardOverlay(button)
+                end
             else
                 HideSellGuardOverlay(button)
             end

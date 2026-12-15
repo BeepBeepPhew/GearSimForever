@@ -26,7 +26,7 @@ function UI.BuildSettingsTab(f, sidebar)
     scroll:SetClipsChildren(true)
 
     local child = CreateFrame("Frame", nil, scroll)
-    child:SetSize(640, 524)
+    child:SetSize(640, 558)
     scroll:SetScrollChild(child)
     scroll:SetScript("OnMouseWheel", function(self, delta)
         local cur = self:GetVerticalScroll()
@@ -131,7 +131,7 @@ function UI.BuildSettingsTab(f, sidebar)
     -- =========================================================================
     local leftCard = CreateFrame("Frame", nil, child, "BackdropTemplate")
     leftCard:SetPoint("TOPLEFT", 0, -130)
-    leftCard:SetSize(310, 380)
+    leftCard:SetSize(310, 414)
     UI.StyleBox(leftCard, nil, nil, "PANEL")
 
     leftCard.hdr = leftCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -197,10 +197,18 @@ function UI.BuildSettingsTab(f, sidebar)
             f.RefreshSettingsTab()
         end)
 
+    settingsPanel.rowSellGuardBoE = CreateToggleRow(leftCard, -290, "Protect Unbound BoEs (AH)",
+        "Unbound BoE Sell Guard", "Also blocks right-click vendoring of unbound Uncommon/Rare/Epic Bind-on-Equip items so you don't accidentally vendor valuable Auction House drops.",
+        function()
+            GearSimForeverDB.sellGuardBoE = not (GearSimForeverDB.sellGuardBoE == true)
+            GSF.FireCallback("SETTINGS_CHANGED")
+            f.RefreshSettingsTab()
+        end)
+
     -- Off-Spec / Secondary-Spec Bag Tracking cycler at bottom of Left Card
     local offSpecRow = CreateFrame("Frame", nil, leftCard)
-    offSpecRow:SetPoint("TOPLEFT", 12, -296)
-    offSpecRow:SetPoint("TOPRIGHT", -12, -296)
+    offSpecRow:SetPoint("TOPLEFT", 12, -332)
+    offSpecRow:SetPoint("TOPRIGHT", -12, -332)
     offSpecRow:SetHeight(48)
     offSpecRow:EnableMouse(true)
 
@@ -236,7 +244,7 @@ function UI.BuildSettingsTab(f, sidebar)
     -- =========================================================================
     local rightCard = CreateFrame("Frame", nil, child, "BackdropTemplate")
     rightCard:SetPoint("TOPLEFT", leftCard, "TOPRIGHT", 12, 0)
-    rightCard:SetSize(310, 380)
+    rightCard:SetSize(310, 414)
     UI.StyleBox(rightCard, nil, nil, "PANEL")
 
     rightCard.hdr = rightCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -403,6 +411,7 @@ function UI.BuildSettingsTab(f, sidebar)
         SetToggleLabel(settingsPanel.rowUnreleasedGear, GearSimForeverDB.hideUnreleased ~= false)
         SetToggleLabel(settingsPanel.rowUnreleasedEnch, GearSimForeverDB.hideUnreleasedEnchants ~= false)
         SetToggleLabel(settingsPanel.rowSellGuard,      GearSimForeverDB.sellGuard ~= false)
+        SetToggleLabel(settingsPanel.rowSellGuardBoE,   GearSimForeverDB.sellGuardBoE == true)
 
         if settingsPanel.offSpecBtn then
             local curOS = GSF.GetOffSpecTarget()

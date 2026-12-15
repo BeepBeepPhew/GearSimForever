@@ -5407,6 +5407,48 @@ local function InstantClassMayEquip(itemID, effectiveLvl)
     return GSF.StatExtractor.CanClassEquip({ itemType = itemType, itemSubType = itemSubType, equipLoc = equipLoc }, GSF.GetPlayerClass(), effectiveLvl or GSF.GetPlayerLevel(), true)
 end
 
+-- Return all faction-valid quest zones within [minLvl, maxLvl], sorted by level tier (even 0-upgrade zones)
+function GDB.GetQuestZonesForLevelRange(minLvl, maxLvl)
+    minLvl, maxLvl = ClampLevelBounds(minLvl, maxLvl)
+    local hideUnreleased = (GearSimForeverDB and GearSimForeverDB.hideUnreleased ~= false)
+    local pFac = UnitFactionGroup and UnitFactionGroup('player')
+    local myF = (pFac == 'Alliance' and 'A') or (pFac == 'Horde' and 'H') or nil
+
+    local byZone = {}
+    for lvl = minLvl, maxLvl do
+        local bucket = itemsByLevel[lvl]
+        if bucket then
+            for _, rec in ipairs(bucket) do
+                if rec.c == 'QUEST'
+                   and (not rec.f or not myF or rec.f == myF)
+                   and (not hideUnreleased or (rec.ph or 1) <= 1)
+                   and rec.s and not rec.s:find('^Vendor:') then
+                    local zone = rec.s:match('%(([^%(%)]+)%)%s*$')
+                    if zone and zone ~= '' then
+                        local qLvl = rec.ql or rec.l or lvl
+                        local z = byZone[zone]
+                        if not z then
+                            z = { name = zone, minL = qLvl, maxL = qLvl }
+                            byZone[zone] = z
+                        else
+                            if qLvl < z.minL then z.minL = qLvl end
+                            if qLvl > z.maxL then z.maxL = qLvl end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    local out = {}
+    for _, z in pairs(byZone) do table.insert(out, z) end
+    table.sort(out, function(a, b)
+        if a.minL ~= b.minL then return a.minL < b.minL end
+        return a.name < b.name
+    end)
+    return out
+end
+
 -- Return ranked upgrades (or full Bracket BiS when bisMode == true) for active spec, mode, category & level range
 function GDB.FindRecommendedUpgrades(mode, specKey, categoryFilter, minLvl, maxLvl, bisMode)
     mode = mode or GSF.GetActiveMode()

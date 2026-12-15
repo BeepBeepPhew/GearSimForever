@@ -9,11 +9,13 @@ local gearToGetPreset = nil
 local gearToGetMinLvl = nil
 local gearToGetMaxLvl = nil
 local gearToGetDungeon = "ALL"
+local gearToGetZone = "ALL"
 local lastGearPending = 0
 local gearToGetSlot = "ALL"
 local gearToGetSearch = ""
 local selectedGetGearItemID = nil
 local dungeonMenuFrame = nil
+local zoneMenuFrame = nil
 local twinkMenuFrame = nil
 local whereToGoFrame = nil
 local gearToGetBiSMode = false
@@ -383,6 +385,7 @@ end
 
 function UI.HideGearToGetPopups()
     if dungeonMenuFrame then dungeonMenuFrame:Hide() end
+    if zoneMenuFrame then zoneMenuFrame:Hide() end
     if twinkMenuFrame then twinkMenuFrame:Hide() end
     if whereToGoFrame then whereToGoFrame:Hide() end
 end
@@ -420,6 +423,7 @@ function UI.JumpToSlotUpgrades(slotFilterKey)
     gearToGetSlot = slotFilterKey or "ALL"
     gearToGetFilter = "ALL"
     gearToGetDungeon = "ALL"
+    gearToGetZone = "ALL"
     gearToGetSearch = ""
     selectedGetGearItemID = nil
     UI.InvalidateGearQueryCache()
@@ -503,7 +507,7 @@ function UI.UpdateSlotStripTheme()
             sb:SetBackdropBorderColor(unpack(GSF.COLORS.BORDER))
         end
     end
-    for _, dd in ipairs({ panel.twinkBtn, panel.dungeonBtn }) do
+    for _, dd in ipairs({ panel.twinkBtn, panel.dungeonBtn, panel.zoneBtn }) do
         if dd then
             if dd.sep then dd.sep:SetColorTexture(GSF.COLORS.BORDER[1], GSF.COLORS.BORDER[2], GSF.COLORS.BORDER[3], 0.55) end
             if dd.arrow then dd.arrow:SetVertexColor(GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3], 0.95) end
@@ -598,6 +602,28 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
             or string.format("Feasible now for Lvl %d • exact dungeon ranges & quest pickup levels", pLvl))
 
     panel._availableDungeons = availableDungeons
+    -- Build tiered quest zone list for the active level bracket (includes 0-upgrade zones too)
+    local zoneUpgradeCounts = {}
+    for _, rec in ipairs(rawUpgrades) do
+        if rec.category == "QUEST" and rec.source and not rec.source:find("^Vendor:") then
+            local zName = rec.source:match("%(([^%(%)]+)%)%s*$")
+            if zName and zName ~= "" then
+                zoneUpgradeCounts[zName] = (zoneUpgradeCounts[zName] or 0) + 1
+            end
+        end
+    end
+    local availableZones = (GSF.GearDB and GSF.GearDB.GetQuestZonesForLevelRange)
+        and GSF.GearDB.GetQuestZonesForLevelRange(gearToGetMinLvl, gearToGetMaxLvl) or {}
+    local zoneSet = {}
+    for _, z in ipairs(availableZones) do
+        z.count = zoneUpgradeCounts[z.name] or 0
+        zoneSet[z.name] = true
+    end
+    panel._availableZones = availableZones
+    if gearToGetZone ~= "ALL" and not zoneSet[gearToGetZone] then
+        gearToGetZone = "ALL"
+    end
+
     panel._whereToGo = (not isWishlistView) and BuildWhereToGoSummary(rawUpgrades, playerProfs, feasibleCap, capLabel, isPlanningFuture, pLvl) or nil
     if gearToGetDungeon ~= "ALL" and not dungeonSet[gearToGetDungeon] then
         gearToGetDungeon = "ALL"
@@ -612,12 +638,23 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
             if dungeonMenuFrame then dungeonMenuFrame:Hide() end
         end
     end
+    if panel.zoneBtn then
+        if gearToGetFilter == "QUEST" then
+            panel.zoneBtn:Show()
+            panel.zoneBtn.label:SetText((gearToGetZone == "ALL") and "All Zones" or gearToGetZone)
+        else
+            panel.zoneBtn:Hide()
+            if zoneMenuFrame then zoneMenuFrame:Hide() end
+        end
+    end
 
     local slotCounts = { ALL = 0 }
     local upgrades = {}
     local q = (gearToGetSearch or ""):lower():match("^%s*(.-)%s*$")
     for _, rec in ipairs(rawUpgrades) do
         local recDungeon, isDungeonQuest = GetRecordDungeon(rec)
+        local recZone = (rec.category == "QUEST" and rec.source and not rec.source:find("^Vendor:"))
+            and rec.source:match("%(([^%(%)]+)%)%s*$") or nil
         local catOk = isWishlistView
             or (gearToGetFilter == "ALL")
             or (rec.category == gearToGetFilter)
@@ -625,12 +662,13 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
         local presetOk = (gearToGetPreset ~= "PREBIS") or (rec.category ~= "RAID")
         local profOk = isWishlistView or IsCraftedAllowed(rec, playerProfs, onlyMyProf)
         local dungeonOk = (gearToGetFilter ~= "DUNGEON" or gearToGetDungeon == "ALL") or (recDungeon == gearToGetDungeon)
+        local zoneOk = (gearToGetFilter ~= "QUEST" or gearToGetZone == "ALL") or (recZone == gearToGetZone)
         local searchOk = true
         if q ~= "" then
             local hay = ((rec.item and rec.item.name or "") .. " " .. (rec.source or "") .. " " .. (rec.profession or "")):lower()
             searchOk = hay:find(q, 1, true) ~= nil
         end
-        if catOk and presetOk and profOk and dungeonOk and searchOk then
+        if catOk and presetOk and profOk and dungeonOk and zoneOk and searchOk then
             slotCounts.ALL = slotCounts.ALL + 1
             local loc = rec.item and rec.item.equipLoc
             for _, sf in ipairs(SLOT_FILTERS) do
@@ -687,10 +725,19 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
             panel.dungeonBtn:SetPoint("LEFT", UI.mainFrame.getGearSearchBox, "RIGHT", 6, 0)
         end
     end
+    if panel.zoneBtn then
+        panel.zoneBtn:ClearAllPoints()
+        if showTwink and panel.twinkBtn then
+            panel.zoneBtn:SetPoint("LEFT", panel.twinkBtn, "RIGHT", 6, 0)
+        elseif UI.mainFrame and UI.mainFrame.getGearSearchBox then
+            panel.zoneBtn:SetPoint("LEFT", UI.mainFrame.getGearSearchBox, "RIGHT", 6, 0)
+        end
+    end
     if panel.resetFiltersBtn then
         local hasActiveFilter = (gearToGetFilter ~= "ALL")
             or (gearToGetSlot ~= "ALL")
             or (gearToGetDungeon ~= "ALL")
+            or (gearToGetZone ~= "ALL")
             or ((gearToGetSearch or "") ~= "")
             or (activeTwinkKey ~= "NONE")
             or gearToGetBiSMode
@@ -1200,8 +1247,9 @@ function UI.BuildGearToGetTab(f, sidebar)
                     function()
                         gearToGetFilter = "QUEST"
                         gearToGetDungeon = "ALL"
-                        gearToGetSearch = qz.name
-                        if f.getGearSearchBox then f.getGearSearchBox:SetText(qz.name) end
+                        gearToGetZone = qz.name
+                        gearToGetSearch = ""
+                        if f.getGearSearchBox then f.getGearSearchBox:SetText("") end
                         UI.RefreshGearToGetTab(false)
                     end
                 )
@@ -1590,6 +1638,7 @@ function UI.BuildGearToGetTab(f, sidebar)
         gearToGetFilter = "ALL"
         gearToGetSlot = "ALL"
         gearToGetDungeon = "ALL"
+        gearToGetZone = "ALL"
         gearToGetSearch = ""
         activeTwinkKey = "NONE"
         gearToGetBiSMode = false
@@ -1669,6 +1718,107 @@ function UI.BuildGearToGetTab(f, sidebar)
     dungeonBtn:SetPoint("LEFT", twinkBtn, "RIGHT", 6, 0)
     dungeonBtn:Hide()
     getGearPanel.dungeonBtn = dungeonBtn
+
+    -- Tiered Quest Zone dropdown (only shown when Quests filter is active; scoped to active level bracket & faction)
+    local function ToggleZoneDropdown(anchorBtn)
+        if zoneMenuFrame and zoneMenuFrame:IsShown() then
+            zoneMenuFrame:Hide()
+            return
+        end
+        if twinkMenuFrame then twinkMenuFrame:Hide() end
+        if dungeonMenuFrame then dungeonMenuFrame:Hide() end
+        if not zoneMenuFrame then
+            local zm = CreateFrame("Frame", nil, getGearPanel, "BackdropTemplate")
+            zm:SetFrameStrata("DIALOG")
+            zm:SetWidth(238)
+            UI.StyleBox(zm, nil, nil, "DARK")
+            zm.scroll = CreateFrame("ScrollFrame", nil, zm)
+            zm.scroll:SetPoint("TOPLEFT", 4, -4)
+            zm.scroll:SetPoint("BOTTOMRIGHT", -16, 4)
+            zm.scroll:EnableMouseWheel(true)
+            zm.scroll:SetClipsChildren(true)
+            zm.child = CreateFrame("Frame", nil, zm.scroll)
+            zm.child:SetSize(218, 200)
+            zm.scroll:SetScrollChild(zm.child)
+            zm.scroll:SetScript("OnMouseWheel", function(self, delta)
+                local cur = self:GetVerticalScroll()
+                local maxS = math.max(0, (zm.child:GetHeight() or 0) - self:GetHeight())
+                self:SetVerticalScroll(math.max(0, math.min(maxS, cur - (delta * 26))))
+            end)
+            UI.AttachScrollbar(zm.scroll, zm.child, 4)
+            zm.rows = {}
+            zoneMenuFrame = zm
+        end
+
+        local list = { { key = "ALL", label = "All Zones", count = nil } }
+        for _, z in ipairs(getGearPanel._availableZones or {}) do
+            local lvlStr = (z.minL == z.maxL) and tostring(z.minL) or (z.minL .. "-" .. z.maxL)
+            table.insert(list, {
+                key   = z.name,
+                label = z.name .. " (" .. lvlStr .. ")",
+                count = z.count or 0,
+            })
+        end
+
+        local visRows = math.min(11, #list)
+        zoneMenuFrame:SetHeight((visRows * 22) + 8)
+        zoneMenuFrame:ClearAllPoints()
+        zoneMenuFrame:SetPoint("TOPLEFT", anchorBtn, "BOTTOMLEFT", 0, -2)
+
+        for _, r in ipairs(zoneMenuFrame.rows) do r:Hide() end
+        for idx, item in ipairs(list) do
+            local row = zoneMenuFrame.rows[idx]
+            if not row then
+                row = CreateFrame("Button", nil, zoneMenuFrame.child, "BackdropTemplate")
+                row:SetSize(216, 20)
+                row.txt = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+                row.txt:SetPoint("LEFT", 6, 0); row.txt:SetPoint("RIGHT", -34, 0)
+                row.txt:SetJustifyH("LEFT"); row.txt:SetWordWrap(false)
+                row.cnt = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+                row.cnt:SetPoint("RIGHT", -4, 0); row.cnt:SetJustifyH("RIGHT")
+                row:SetScript("OnEnter", function(self)
+                    self:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8" })
+                    self:SetBackdropColor(GSF.COLORS.TAB_ACTIVE_BG[1], GSF.COLORS.TAB_ACTIVE_BG[2], GSF.COLORS.TAB_ACTIVE_BG[3], 0.9)
+                end)
+                row:SetScript("OnLeave", function(self) self:SetBackdrop(nil) end)
+                zoneMenuFrame.rows[idx] = row
+            end
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", 0, -((idx - 1) * 22))
+            local isSel = (item.key == gearToGetZone)
+            local hex = isSel and GSF.COLORS.ACCENT_HEX
+                     or ((item.count == nil or item.count > 0) and GSF.COLORS.WHITE_HEX or GSF.COLORS.MUTED_HEX)
+            row.txt:SetText(GSF.ColorText(item.label, hex))
+            if item.count and item.count > 0 then
+                row.cnt:SetText(GSF.ColorText("(" .. item.count .. ")", GSF.COLORS.GREEN_HEX))
+            elseif item.count == 0 then
+                row.cnt:SetText(GSF.ColorText("(0)", GSF.COLORS.MUTED_HEX))
+            else
+                row.cnt:SetText("")
+            end
+            row:SetScript("OnClick", function()
+                gearToGetZone = item.key
+                zoneMenuFrame:Hide()
+                UI.RefreshGearToGetTab(false)
+            end)
+            row:Show()
+        end
+        zoneMenuFrame.child:SetHeight(#list * 22)
+        zoneMenuFrame.scroll:SetVerticalScroll(0)
+        zoneMenuFrame:Show()
+    end
+
+    local zoneBtn = DecorateDropdownBtn(UI.CreateButton(getGearPanel, 138, 22, "All Zones", function(self) ToggleZoneDropdown(self) end))
+    zoneBtn:SetPoint("LEFT", searchBox, "RIGHT", 6, 0)
+    zoneBtn:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine("Quest Zone Filter", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
+        GameTooltip:AddLine("Lists your faction's quest zones within the active level band, sorted by level tier — including zones with (0) upgrades so you can check them with 'All (By Score)'.", 0.86, 0.90, 0.94, true)
+        GameTooltip:Show()
+    end)
+    zoneBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    zoneBtn:Hide()
+    getGearPanel.zoneBtn = zoneBtn
 
     -- Left Upgrade List
     local ggListBg = CreateFrame("Frame", nil, getGearPanel, "BackdropTemplate")

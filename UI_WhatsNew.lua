@@ -22,6 +22,7 @@ GSF.CHANGELOG = {
                     "What's New Viewer: Non-invasive in-game changelog accessible anytime via the sidebar button, Guide tab, or /gsf whatsnew.",
                     "Passive Vendor Price / Honor / BG Mark Scanner & Background Sync: Automatically records real merchant gold, Honor, and BG Mark costs (normalized for Reputation & PvP Rank discounts), displays them in Gear to Get, and silently syncs with guild/party/raid peers.",
                     "13 Built-In Niche Weight Presets: Curated builds across all 9 classes (Fury-Prot, 2H Glass Cannon, Shockadin, AoE Prot Farm, Shaman Tank, Spellhance, Smite DPS, AoE Blizzard Farm, PoM Pyro, Drain Tank, Melee Survival, Hemo PvP, HotW Hybrid) inside Stat Weights -> Presets.",
+                    "Tiered Quest Zone Filter: Clicking Quests in Gear to Get now shows an All Zones dropdown scoped to your faction and active level bracket, sorted by level tier with live upgrade counts.",
                 },
             },
             {

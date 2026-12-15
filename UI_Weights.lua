@@ -138,9 +138,14 @@ function UI.RefreshWeightsTab()
         end
         if panel.profileCard.presetBtn then
             local presets = GearSimForeverCharDB and GearSimForeverCharDB.savedWeightPresets or {}
-            local cnt = 0
+            local funList = GSF.FUN_PRESETS and GSF.FUN_PRESETS[GSF.GetPlayerClass()] or {}
+            local cnt = #funList
             for _ in pairs(presets) do cnt = cnt + 1 end
-            if activePresetName and not presets[activePresetName] then
+            local isFunActive = false
+            for _, fp in ipairs(funList) do
+                if activePresetName == fp.label then isFunActive = true break end
+            end
+            if activePresetName and not presets[activePresetName] and not isFunActive then
                 activePresetName = nil
             end
             local lbl = activePresetName or (cnt > 0 and ("Presets (" .. cnt .. ")") or "Saved Presets")
@@ -388,15 +393,16 @@ function UI.BuildWeightsTab(f, sidebar)
         local names = {}
         for k in pairs(presets) do table.insert(names, k) end
         table.sort(names)
+        local funList = GSF.FUN_PRESETS and GSF.FUN_PRESETS[GSF.GetPlayerClass()] or {}
 
         if not presetMenuFrame then
             local pm = CreateFrame("Frame", nil, weightsPanel, "BackdropTemplate")
             pm:SetFrameStrata("DIALOG")
-            pm:SetWidth(212)
+            pm:SetWidth(226)
             UI.StyleBox(pm, nil, nil, "DARK")
             pm.rows = {}
             local er = CreateFrame("Button", nil, pm)
-            er:SetSize(204, 22)
+            er:SetSize(218, 22)
             er:SetPoint("TOPLEFT", 4, -4)
             er.txt = er:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
             er.txt:SetPoint("LEFT", 8, 0)
@@ -409,17 +415,18 @@ function UI.BuildWeightsTab(f, sidebar)
         for _, r in ipairs(presetMenuFrame.rows) do r:Hide() end
         presetMenuFrame.emptyRow:Hide()
 
-        if #names == 0 then
+        local totalRows = #names + #funList
+        if totalRows == 0 then
             presetMenuFrame.emptyRow:Show()
             presetMenuFrame:SetHeight(30)
         else
-            for idx, pName in ipairs(names) do
+            local function GetOrCreateRow(idx)
                 local row = presetMenuFrame.rows[idx]
                 if not row then
                     row = CreateFrame("Button", nil, presetMenuFrame, "BackdropTemplate")
-                    row:SetSize(204, 22)
+                    row:SetSize(218, 22)
                     row.txt = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-                    row.txt:SetPoint("LEFT", 8, 0); row.txt:SetWidth(164); row.txt:SetJustifyH("LEFT"); row.txt:SetWordWrap(false)
+                    row.txt:SetPoint("LEFT", 8, 0); row.txt:SetWidth(182); row.txt:SetJustifyH("LEFT"); row.txt:SetWordWrap(false)
                     row.delBtn = CreateFrame("Button", nil, row)
                     row.delBtn:SetSize(20, 20); row.delBtn:SetPoint("RIGHT", -2, 0)
                     local dTxt = row.delBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -427,11 +434,30 @@ function UI.BuildWeightsTab(f, sidebar)
                     row:SetScript("OnEnter", function(self)
                         self:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8" })
                         self:SetBackdropColor(GSF.COLORS.TAB_ACTIVE_BG[1], GSF.COLORS.TAB_ACTIVE_BG[2], GSF.COLORS.TAB_ACTIVE_BG[3], 0.9)
+                        if self._tipDesc then
+                            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                            GameTooltip:AddLine(self._tipTitle or "Fun Build Preset", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
+                            GameTooltip:AddLine(self._tipDesc, 0.86, 0.90, 0.94, true)
+                            GameTooltip:AddLine("Click to apply onto your active spec (Reset anytime).", 0.65, 0.72, 0.80, true)
+                            GameTooltip:Show()
+                        end
                     end)
-                    row:SetScript("OnLeave", function(self) self:SetBackdrop(nil) end)
+                    row:SetScript("OnLeave", function(self)
+                        self:SetBackdrop(nil)
+                        if self._tipDesc then GameTooltip:Hide() end
+                    end)
                     presetMenuFrame.rows[idx] = row
                 end
-                row:ClearAllPoints(); row:SetPoint("TOPLEFT", 4, -4 - ((idx - 1) * 24))
+                row._tipTitle = nil
+                row._tipDesc = nil
+                return row
+            end
+
+            local rowIdx = 0
+            for _, pName in ipairs(names) do
+                rowIdx = rowIdx + 1
+                local row = GetOrCreateRow(rowIdx)
+                row:ClearAllPoints(); row:SetPoint("TOPLEFT", 4, -4 - ((rowIdx - 1) * 24))
                 local hex = (pName == activePresetName) and GSF.COLORS.ACCENT_HEX or GSF.COLORS.WHITE_HEX
                 row.txt:SetText(GSF.ColorText(pName, hex))
                 row:SetScript("OnClick", function()
@@ -447,7 +473,25 @@ function UI.BuildWeightsTab(f, sidebar)
                 row.delBtn:Show()
                 row:Show()
             end
-            presetMenuFrame:SetHeight((#names * 24) + 8)
+
+            for _, fp in ipairs(funList) do
+                rowIdx = rowIdx + 1
+                local row = GetOrCreateRow(rowIdx)
+                row:ClearAllPoints(); row:SetPoint("TOPLEFT", 4, -4 - ((rowIdx - 1) * 24))
+                local hex = (fp.label == activePresetName) and GSF.COLORS.ACCENT_HEX or "c8a6ff"
+                row.txt:SetText(GSF.ColorText(fp.label, hex) .. GSF.ColorText(" [Fun]", GSF.COLORS.MUTED_HEX))
+                row._tipTitle = fp.label .. " (Built-In Fun Preset)"
+                row._tipDesc = fp.desc
+                row:SetScript("OnClick", function()
+                    activePresetName = fp.label
+                    presetMenuFrame:Hide()
+                    GSF.ApplyFunPreset(fp.key)
+                end)
+                row.delBtn:Hide()
+                row:Show()
+            end
+
+            presetMenuFrame:SetHeight((rowIdx * 24) + 8)
         end
         presetMenuFrame:ClearAllPoints()
         presetMenuFrame:SetPoint("TOPLEFT", anchorBtn, "BOTTOMLEFT", 0, -2)

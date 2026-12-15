@@ -663,7 +663,11 @@ end
 function GSF.GetActiveSpec()
     local override = GearSimForeverCharDB and GearSimForeverCharDB.specOverride
     if override and override ~= "AUTO" then
-        return override
+        local classData = GSF.Profiles and GSF.Profiles[GSF.GetPlayerClass()]
+        if classData and classData.specs and classData.specs[override] then
+            return override
+        end
+        GearSimForeverCharDB.specOverride = "AUTO"
     end
     return GSF.DetectPlayerSpec()
 end

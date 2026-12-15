@@ -586,304 +586,154 @@ GSF.Profiles = {
 }
 
 -- =============================================================================
--- OPT-IN NICHE / RISKY / FUN BUILD PROFILES (niche = true; never auto-detected)
+-- BUILT-IN FUN / NICHE WEIGHT PRESETS (Applied via Stat Weights -> Presets)
+-- Kept separate from Blizzard talent specs so Readiness curves stay accurate.
 -- =============================================================================
-local NICHE_SPECS = {
+GSF.FUN_PRESETS = {
     WARRIOR = {
-        FURY_PROT = {
-            label = "Fury-Prot (DW Tank)",
-            niche = true,
-            weaponRole = "MELEE_DW",
-            hitCap = 8,
-            hitOverflowFactor = 0.05,
-            modes = {
-                ST = {
-                    AP = 1.00, STR = 2.00, AGI = 1.65, CRIT = 26.0, HIT = 22.0, HASTE = 16.0,
-                    STA = 1.45, ARMOR = 0.05, DEF = 1.10, DODGE = 10.0, PARRY = 10.0,
-                    MH_DPS = 9.5, OH_DPS = 5.0,
-                },
-                AOE = {
-                    AP = 1.00, STR = 2.00, AGI = 1.55, CRIT = 24.0, HIT = 18.0, HASTE = 15.0,
-                    STA = 1.60, ARMOR = 0.06, DEF = 1.20, DODGE = 11.0, PARRY = 11.0,
-                    MH_DPS = 10.0, OH_DPS = 5.0,
-                },
-                LEVELING = {
-                    AP = 1.00, STR = 2.00, AGI = 1.50, STA = 1.55, ARMOR = 0.05,
-                    CRIT = 18.0, HIT = 16.0, MH_DPS = 10.0, OH_DPS = 4.5,
-                },
+        {
+            key = "FURY_PROT", label = "Fury-Prot (DW Tank)",
+            desc = "High-threat dual-wield tank build balancing AP/Crit/Hit with Stamina & Defense.",
+            weights = {
+                AP = 1.00, STR = 2.00, AGI = 1.65, CRIT = 26.0, HIT = 22.0, HASTE = 16.0,
+                STA = 1.45, ARMOR = 0.05, DEF = 1.10, DODGE = 10.0, PARRY = 10.0,
+                MH_DPS = 9.5, OH_DPS = 5.0,
             },
         },
-        GLASS_2H = {
-            label = "2H Glass Cannon",
-            niche = true,
-            weaponRole = "MELEE_2H",
-            hitCap = 8,
-            hitOverflowFactor = 0.0,
-            modes = {
-                ST = {
-                    AP = 1.00, STR = 2.05, AGI = 1.85, CRIT = 36.0, HIT = 24.0, HASTE = 14.0,
-                    TWOHAND_DPS = 16.0, STA = 0.05,
-                },
-                AOE = {
-                    AP = 1.00, STR = 2.05, AGI = 1.80, CRIT = 34.0, HIT = 20.0, HASTE = 14.0,
-                    TWOHAND_DPS = 17.5, STA = 0.05,
-                },
-                LEVELING = {
-                    AP = 1.00, STR = 2.00, AGI = 1.60, CRIT = 24.0, HIT = 18.0,
-                    TWOHAND_DPS = 16.0, STA = 0.35,
-                },
+        {
+            key = "GLASS_2H", label = "2H Glass Cannon",
+            desc = "All-in 2H Crit, Strength, and Weapon DPS with minimal defensive weight.",
+            weights = {
+                AP = 1.00, STR = 2.05, AGI = 1.85, CRIT = 36.0, HIT = 24.0, HASTE = 14.0,
+                TWOHAND_DPS = 16.0, STA = 0.05,
             },
         },
     },
     PALADIN = {
-        SHOCKADIN = {
-            label = "Shockadin (Spell)",
-            niche = true,
-            weaponRole = "CASTER",
-            hitCap = 17,
-            hitOverflowFactor = 0.0,
-            modes = {
-                ST = {
-                    SP = 1.00, CRIT = 18.0, HIT = 11.0, HASTE = 8.0,
-                    INT = 0.55, HEAL = 0.25, MP5 = 0.50, STA = 0.45,
-                },
-                AOE = {
-                    SP = 1.00, CRIT = 15.0, HIT = 9.0, HASTE = 8.0,
-                    INT = 0.65, HEAL = 0.20, MP5 = 0.60, STA = 0.55,
-                },
-                LEVELING = {
-                    SP = 1.00, CRIT = 12.0, INT = 0.70, STA = 0.70, MP5 = 0.65, HEAL = 0.30,
-                },
+        {
+            key = "SHOCKADIN", label = "Shockadin (Spell)",
+            desc = "Holy Shock burst build prioritizing Spellpower, Spell Crit, and Intellect.",
+            weights = {
+                SP = 1.00, CRIT = 18.0, HIT = 11.0, HASTE = 8.0,
+                INT = 0.55, HEAL = 0.25, MP5 = 0.50, STA = 0.45,
             },
         },
-        PROT_AOE_FARM = {
-            label = "AoE Prot Farm",
-            niche = true,
-            weaponRole = "TANK_1H_SHIELD",
-            hitCap = 8,
-            hitOverflowFactor = 0.0,
-            modes = {
-                ST = {
-                    SP = 1.60, STA = 1.80, INT = 1.10, ARMOR = 0.08,
-                    BLOCK_VAL = 0.90, BLOCK = 12.0, DEF = 1.40, DODGE = 8.0, MP5 = 0.80,
-                },
-                AOE = {
-                    SP = 1.85, STA = 1.85, INT = 1.25, ARMOR = 0.09,
-                    BLOCK_VAL = 1.05, BLOCK = 14.0, DEF = 1.50, MP5 = 1.00,
-                },
-                LEVELING = {
-                    SP = 1.50, STA = 1.75, INT = 1.15, ARMOR = 0.08,
-                    BLOCK_VAL = 0.85, BLOCK = 11.0, DEF = 1.20, MP5 = 0.85,
-                },
+        {
+            key = "PROT_AOE_FARM", label = "AoE Prot Farm",
+            desc = "Consecration & Shield Spike farming build: Spellpower, Block Value, Armor, and Int.",
+            weights = {
+                SP = 1.80, STA = 1.80, INT = 1.20, ARMOR = 0.09,
+                BLOCK_VAL = 1.00, BLOCK = 13.0, DEF = 1.45, MP5 = 0.90,
             },
         },
     },
     SHAMAN = {
-        SHAMAN_TANK = {
-            label = "Shaman Tank",
-            niche = true,
-            weaponRole = "TANK_1H_SHIELD",
-            hitCap = 8,
-            hitOverflowFactor = 0.0,
-            modes = {
-                ST = {
-                    STA = 2.00, ARMOR = 0.09, DEF = 1.65, DODGE = 14.0, PARRY = 14.0,
-                    BLOCK = 12.0, BLOCK_VAL = 0.85, STR = 1.30, AGI = 1.40,
-                    SP = 0.85, HIT = 15.0, INT = 0.55, MH_DPS = 6.5,
-                },
-                AOE = {
-                    STA = 2.00, ARMOR = 0.09, DEF = 1.60, DODGE = 13.0, BLOCK = 12.0,
-                    SP = 1.15, INT = 0.70, STR = 1.15, AGI = 1.30, MH_DPS = 6.0,
-                },
-                LEVELING = {
-                    STA = 1.90, ARMOR = 0.08, STR = 1.40, AGI = 1.35, INT = 0.65,
-                    DEF = 1.25, BLOCK = 10.0, SP = 0.75, MH_DPS = 7.0,
-                },
+        {
+            key = "SHAMAN_TANK", label = "Shaman Tank",
+            desc = "1H + Shield mitigation and Rockbiter/Shock threat build.",
+            weights = {
+                STA = 2.00, ARMOR = 0.09, DEF = 1.65, DODGE = 14.0, PARRY = 14.0,
+                BLOCK = 12.0, BLOCK_VAL = 0.85, STR = 1.30, AGI = 1.40,
+                SP = 0.85, HIT = 15.0, INT = 0.55, MH_DPS = 6.5,
             },
         },
-        SPELLHANCE = {
-            label = "Spellhance",
-            niche = true,
-            weaponRole = "MELEE_SLOW_MH",
-            hitCap = 8,
-            hitOverflowFactor = 0.05,
-            modes = {
-                ST = {
-                    SP = 1.45, AP = 0.85, STR = 1.70, AGI = 1.35, CRIT = 22.0,
-                    HIT = 18.0, HASTE = 14.0, INT = 0.75, MP5 = 0.55, MH_DPS = 7.5,
-                },
-                AOE = {
-                    SP = 1.65, AP = 0.75, STR = 1.50, AGI = 1.20, CRIT = 20.0,
-                    HIT = 15.0, INT = 0.85, MP5 = 0.65, MH_DPS = 7.0,
-                },
-                LEVELING = {
-                    SP = 1.35, AP = 0.90, STR = 1.75, INT = 0.85, STA = 0.75,
-                    CRIT = 16.0, HIT = 14.0, MH_DPS = 8.0,
-                },
+        {
+            key = "SPELLHANCE", label = "Spellhance",
+            desc = "Hybrid Spellpower + Melee Crit/Hit Enhancement build.",
+            weights = {
+                SP = 1.45, AP = 0.85, STR = 1.70, AGI = 1.35, CRIT = 22.0,
+                HIT = 18.0, HASTE = 14.0, INT = 0.75, MP5 = 0.55, MH_DPS = 7.5,
             },
         },
     },
     PRIEST = {
-        SMITE_DPS = {
-            label = "Smite DPS",
-            niche = true,
-            weaponRole = "CASTER",
-            hitCap = 17,
-            hitOverflowFactor = 0.0,
-            modes = {
-                ST = {
-                    SP = 1.00, CRIT = 15.5, HIT = 14.5, HASTE = 7.0,
-                    INT = 0.45, SPI = 0.35, MP5 = 0.45, STA = 0.08,
-                },
-                AOE = {
-                    SP = 1.00, CRIT = 14.0, HIT = 12.0, HASTE = 7.5,
-                    INT = 0.55, SPI = 0.40, MP5 = 0.55, STA = 0.15,
-                },
-                LEVELING = {
-                    SP = 1.00, SPI = 0.85, INT = 0.70, STA = 0.45,
-                    CRIT = 8.5, HIT = 7.0, MP5 = 0.70, RANGED_DPS = 0.80,
-                },
+        {
+            key = "SMITE_DPS", label = "Smite DPS",
+            desc = "Holy Spellpower & Spell Crit DPS build.",
+            weights = {
+                SP = 1.00, CRIT = 15.5, HIT = 14.5, HASTE = 7.0,
+                INT = 0.45, SPI = 0.35, MP5 = 0.45, STA = 0.08,
             },
         },
     },
     MAGE = {
-        AOE_BLIZZARD = {
-            label = "AoE Blizzard Farm",
-            niche = true,
-            weaponRole = "CASTER",
-            hitCap = 6,
-            hitOverflowFactor = 0.0,
-            modes = {
-                ST = {
-                    INT = 1.45, STA = 1.25, SPI = 0.75, SP = 0.35, ARMOR = 0.05, MP5 = 0.60,
-                },
-                AOE = {
-                    INT = 1.60, STA = 1.35, SPI = 0.80, SP = 0.30, ARMOR = 0.06, MP5 = 0.65,
-                },
-                LEVELING = {
-                    INT = 1.55, STA = 1.30, SPI = 0.85, SP = 0.30, ARMOR = 0.05, MP5 = 0.65,
-                },
+        {
+            key = "AOE_BLIZZARD", label = "AoE Blizzard Farm",
+            desc = "Max mana pool & survivability (Int/Stam/Spirit/Armor) for large AoE pulls.",
+            weights = {
+                INT = 1.55, STA = 1.35, SPI = 0.80, SP = 0.30, ARMOR = 0.06, MP5 = 0.65,
             },
         },
-        POM_PYRO = {
-            label = "PoM Pyro Burst",
-            niche = true,
-            weaponRole = "CASTER",
-            hitCap = 3,
-            hitOverflowFactor = 0.0,
-            modes = {
-                ST = {
-                    SP = 1.00, CRIT = 22.0, HIT = 8.0, INT = 0.45, STA = 0.55, HASTE = 4.0,
-                },
-                AOE = {
-                    SP = 1.00, CRIT = 20.0, HIT = 6.0, INT = 0.55, STA = 0.60,
-                },
-                LEVELING = {
-                    SP = 1.00, CRIT = 16.0, INT = 0.65, STA = 0.65, SPI = 0.35,
-                },
+        {
+            key = "POM_PYRO", label = "PoM Pyro Burst",
+            desc = "Maximum Spell Crit & Spellpower glass-cannon burst build.",
+            weights = {
+                SP = 1.00, CRIT = 22.0, HIT = 8.0, INT = 0.45, STA = 0.55, HASTE = 4.0,
             },
         },
     },
     WARLOCK = {
-        DRAIN_TANK = {
-            label = "Drain Tank (SL)",
-            niche = true,
-            weaponRole = "CASTER",
-            hitCap = 10,
-            hitOverflowFactor = 0.0,
-            modes = {
-                ST = {
-                    SP = 1.00, STA = 1.15, INT = 0.50, SPI = 0.45,
-                    HIT = 9.0, CRIT = 6.5, MP5 = 0.40, ARMOR = 0.03,
-                },
-                AOE = {
-                    SP = 1.00, STA = 1.25, INT = 0.55, SPI = 0.45, HIT = 7.5, CRIT = 6.0,
-                },
-                LEVELING = {
-                    SP = 1.00, STA = 1.20, SPI = 0.65, INT = 0.55, HIT = 6.5, CRIT = 5.0,
-                },
+        {
+            key = "DRAIN_TANK", label = "Drain Tank (SL)",
+            desc = "High-Stamina Soul Link / Drain Life sustain build.",
+            weights = {
+                SP = 1.00, STA = 1.20, INT = 0.50, SPI = 0.45,
+                HIT = 9.0, CRIT = 6.5, MP5 = 0.40, ARMOR = 0.03,
             },
         },
     },
     HUNTER = {
-        MELEE_SURV = {
-            label = "Melee Survival",
-            niche = true,
-            weaponRole = "MELEE_2H",
-            hitCap = 8,
-            hitOverflowFactor = 0.05,
-            modes = {
-                ST = {
-                    AP = 1.00, AGI = 2.65, STR = 1.10, CRIT = 28.0, HIT = 22.0,
-                    STA = 0.85, INT = 0.35, TWOHAND_DPS = 14.0,
-                },
-                AOE = {
-                    AP = 1.00, AGI = 2.55, STR = 1.10, CRIT = 26.0, HIT = 18.0,
-                    STA = 0.90, INT = 0.40, TWOHAND_DPS = 14.5,
-                },
-                LEVELING = {
-                    AP = 1.00, AGI = 2.40, STR = 1.10, STA = 1.00, INT = 0.45,
-                    CRIT = 20.0, HIT = 16.0, TWOHAND_DPS = 13.5,
-                },
+        {
+            key = "MELEE_SURV", label = "Melee Survival",
+            desc = "2H Raptor Strike / Mongoose Bite melee Hunter build.",
+            weights = {
+                AP = 1.00, AGI = 2.65, STR = 1.10, CRIT = 28.0, HIT = 22.0,
+                STA = 0.85, INT = 0.35, TWOHAND_DPS = 14.0,
             },
         },
     },
     ROGUE = {
-        HEMO_BURST = {
-            label = "Hemo / Burst PvP",
-            niche = true,
-            weaponRole = "MELEE_SLOW_MH",
-            hitCap = 5,
-            hitOverflowFactor = 0.05,
-            modes = {
-                ST = {
-                    AP = 1.00, AGI = 2.15, STR = 1.05, CRIT = 28.0, HIT = 16.0,
-                    STA = 1.45, MH_DPS = 12.0, OH_DPS = 4.0,
-                },
-                AOE = {
-                    AP = 1.00, AGI = 2.10, STR = 1.05, CRIT = 26.0, HIT = 14.0,
-                    STA = 1.50, MH_DPS = 11.5, OH_DPS = 4.0,
-                },
-                LEVELING = {
-                    AP = 1.00, AGI = 2.05, STR = 1.05, STA = 1.35,
-                    CRIT = 22.0, HIT = 14.0, MH_DPS = 11.5, OH_DPS = 4.0,
-                },
+        {
+            key = "HEMO_BURST", label = "Hemo / Burst PvP",
+            desc = "Slow Main-Hand Hemorrhage & burst PvP build with high Stamina and Crit.",
+            weights = {
+                AP = 1.00, AGI = 2.15, STR = 1.05, CRIT = 28.0, HIT = 16.0,
+                STA = 1.45, MH_DPS = 12.0, OH_DPS = 4.0,
             },
         },
     },
     DRUID = {
-        HOTW_HYBRID = {
-            label = "HotW Hybrid",
-            niche = true,
-            weaponRole = "CASTER",
-            hitCap = 0,
-            hitOverflowFactor = 0.0,
-            modes = {
-                ST = {
-                    INT = 1.20, STA = 1.15, HEAL = 0.90, SP = 0.65,
-                    SPI = 0.70, MP5 = 1.10, ARMOR = 0.05, CRIT = 7.5,
-                },
-                AOE = {
-                    INT = 1.25, STA = 1.20, HEAL = 0.90, SP = 0.70,
-                    SPI = 0.75, MP5 = 1.15, ARMOR = 0.05, CRIT = 7.0,
-                },
-                LEVELING = {
-                    INT = 1.15, STA = 1.15, HEAL = 0.80, SP = 0.70,
-                    SPI = 0.75, STR = 0.45, AGI = 0.45, ARMOR = 0.05,
-                },
+        {
+            key = "HOTW_HYBRID", label = "HotW Hybrid",
+            desc = "Heart of the Wild Bear + Healer hybrid balancing Int, Stam, Healing, and Armor.",
+            weights = {
+                INT = 1.20, STA = 1.15, HEAL = 0.90, SP = 0.65,
+                SPI = 0.70, MP5 = 1.10, ARMOR = 0.05, CRIT = 7.5,
             },
         },
     },
 }
 
-for classKey, specMap in pairs(NICHE_SPECS) do
-    if GSF.Profiles[classKey] and GSF.Profiles[classKey].specs then
-        for spKey, spCfg in pairs(specMap) do
-            if not GSF.Profiles[classKey].specs[spKey] then
-                GSF.Profiles[classKey].specs[spKey] = spCfg
-            end
-        end
+function GSF.ApplyFunPreset(presetKey)
+    local list = GSF.FUN_PRESETS and GSF.FUN_PRESETS[GSF.GetPlayerClass()]
+    if not list then return false end
+    local found = nil
+    for _, p in ipairs(list) do
+        if p.key == presetKey then found = p break end
     end
+    if not found or not found.weights then return false end
+
+    -- Override current spec/mode weights with the fun preset (zeroing out unmentioned base stats)
+    local cur = GSF.GetWeights(GSF.GetPlayerClass(), GSF.GetActiveSpec(), GSF.GetActiveMode())
+    local updates = {}
+    for stat in pairs(cur) do
+        updates[stat] = 0
+    end
+    for stat, w in pairs(found.weights) do
+        updates[stat] = w
+    end
+    GSF.SetCustomWeightsBatch(updates)
+    return true
 end
 
 -- Helper to fetch active spec config & effective weights (merging user custom overrides)

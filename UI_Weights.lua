@@ -442,7 +442,7 @@ function UI.BuildWeightsTab(f, sidebar)
                         self:SetBackdropColor(GSF.COLORS.TAB_ACTIVE_BG[1], GSF.COLORS.TAB_ACTIVE_BG[2], GSF.COLORS.TAB_ACTIVE_BG[3], 0.9)
                         if self._tipDesc then
                             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                            GameTooltip:AddLine(self._tipTitle or "Fun Build Preset", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
+                            GameTooltip:AddLine(self._tipTitle or "Built-In Build Preset", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
                             GameTooltip:AddLine(self._tipDesc, 0.86, 0.90, 0.94, true)
                             GameTooltip:AddLine(self._tipHint or "Click to apply onto your active mode (Reset anytime).", 0.65, 0.72, 0.80, true)
                             GameTooltip:Show()
@@ -486,8 +486,8 @@ function UI.BuildWeightsTab(f, sidebar)
                 local row = GetOrCreateRow(rowIdx)
                 row:ClearAllPoints(); row:SetPoint("TOPLEFT", 4, -4 - ((rowIdx - 1) * 24))
                 local hex = (fp.label == activePresetName) and GSF.COLORS.ACCENT_HEX or "c8a6ff"
-                row.txt:SetText(GSF.ColorText(fp.label, hex) .. GSF.ColorText(" [Fun]", GSF.COLORS.MUTED_HEX))
-                row._tipTitle = fp.label .. " (Built-In Fun Preset)"
+                row.txt:SetText(GSF.ColorText(fp.label, hex))
+                row._tipTitle = fp.label .. " (Built-In Preset)"
                 row._tipDesc = fp.desc
                 if fp.targetMode then
                     local mLbl = (fp.targetMode == "PVP" and "PvP / Twink") or (fp.targetMode == "AOE" and "AoE") or fp.targetMode
@@ -516,8 +516,8 @@ function UI.BuildWeightsTab(f, sidebar)
     presetBtn:SetPoint("TOPLEFT", 12, -110)
     presetBtn:HookScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:AddLine("Weight Presets (Saved & Built-In Fun Builds)", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
-        GameTooltip:AddLine("Load your own saved weight profiles or 1-click apply a built-in [Fun] niche build onto your active Spec + Mode.\n\nPvP/AoE fun presets automatically switch to their matching Mode so your other modes stay untouched. Hit 'Reset to Defaults' anytime.", 0.86, 0.90, 0.94, true)
+        GameTooltip:AddLine("Weight Presets (Saved & Built-In Builds)", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
+        GameTooltip:AddLine("Load your own saved weight profiles or 1-click apply a built-in niche build onto your active Spec + Mode.\n\nPvP/AoE presets automatically switch to their matching Mode so your other modes stay untouched. Hit 'Reset to Defaults' anytime.", 0.86, 0.90, 0.94, true)
         GameTooltip:Show()
     end)
     presetBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)

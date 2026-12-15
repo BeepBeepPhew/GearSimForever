@@ -740,7 +740,7 @@ function GSF.ApplyFunPreset(presetKey)
     end
     GSF.SetCustomWeightsBatch(updates, nil, nil, nil, mode)
     local modeName = (mode == "ST" and "Single Target") or (mode == "AOE" and "AoE") or (mode == "PVP" and "PvP / Twink") or "Leveling"
-    GSF.Print(string.format("Applied fun preset %s to %s mode (Reset to Defaults anytime).",
+    GSF.Print(string.format("Applied preset %s to %s mode (Reset to Defaults anytime).",
         GSF.ColorText(found.label, GSF.COLORS.ACCENT_HEX), GSF.ColorText(modeName, GSF.COLORS.WHITE_HEX)))
     return true
 end

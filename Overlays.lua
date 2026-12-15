@@ -37,7 +37,98 @@ end
 -- 1. BAG UPGRADE ARROWS (Coalesced, Lightweight Textures, Reuses FindBagUpgrades)
 -- =============================================================================
 local bagArrowCache = {} -- [button] = { edges, badgeBg, arrow, warnBg, warnText }
+local sellGuardOverlays = {} -- [button] = transparent pre-sell guard overlay Button (only shown at merchants out of combat)
+local confirmedSellLinks = {} -- [link] = true for the current merchant visit
 local bagRefreshScheduled = false
+
+local function HideAllSellGuardOverlays()
+    for _, ov in pairs(sellGuardOverlays) do
+        ov:Hide()
+    end
+end
+
+local function HideSellGuardOverlay(button)
+    local ov = sellGuardOverlays[button]
+    if ov then ov:Hide() end
+end
+
+local function SellBagSlotDirectly(bag, slot)
+    if not bag or not slot or InCombatLockdown() then return end
+    if C_Container and C_Container.UseContainerItem then
+        C_Container.UseContainerItem(bag, slot)
+    elseif UseContainerItem then
+        UseContainerItem(bag, slot)
+    end
+end
+
+local function PickupBagSlotDirectly(bag, slot)
+    if not bag or not slot or InCombatLockdown() then return end
+    if C_Container and C_Container.PickupContainerItem then
+        C_Container.PickupContainerItem(bag, slot)
+    elseif PickupContainerItem then
+        PickupContainerItem(bag, slot)
+    end
+end
+
+local function GetOrCreateSellGuardOverlay(button)
+    local ov = sellGuardOverlays[button]
+    if ov then return ov end
+
+    ov = CreateFrame("Button", nil, button)
+    ov:SetAllPoints(button)
+    ov:SetFrameLevel((button:GetFrameLevel() or 1) + 6)
+    ov:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    ov:Hide()
+
+    ov:SetScript("OnEnter", function(self)
+        if not self._bag or not self._slot then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetBagItem(self._bag, self._slot)
+        GameTooltip:Show()
+    end)
+    ov:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
+    ov:SetScript("OnClick", function(self, mouseBtn)
+        local bag, slot = self._bag, self._slot
+        if not bag or not slot then return end
+        local link = GSF.API.GetContainerItemLink(bag, slot)
+        if not link then
+            self:Hide()
+            return
+        end
+
+        if mouseBtn == "LeftButton" then
+            if IsModifiedClick and IsModifiedClick("CHATLINK") and ChatEdit_InsertLink then
+                ChatEdit_InsertLink(link)
+            elseif IsModifiedClick and IsModifiedClick("DRESSUP") and DressUpItemLink then
+                DressUpItemLink(link)
+            else
+                PickupBagSlotDirectly(bag, slot)
+            end
+            return
+        end
+
+        -- Right-Click at merchant: allow repair mode or already-confirmed sales, otherwise block & prompt BEFORE selling!
+        if (InRepairMode and InRepairMode()) or confirmedSellLinks[link] then
+            SellBagSlotDirectly(bag, slot)
+            return
+        end
+        if not (MerchantFrame and MerchantFrame:IsShown()) then
+            self:Hide()
+            return
+        end
+        StaticPopup_Show("GSF_SELL_GUARD", link, self._reason or "Upgrade", {
+            bag = bag,
+            slot = slot,
+            link = link,
+            overlay = self,
+        })
+    end)
+
+    sellGuardOverlays[button] = ov
+    return ov
+end
 
 local function GetOrCreateBagArrow(button)
     local entry = bagArrowCache[button]
@@ -88,14 +179,22 @@ end
 
 local function DoRefreshBagArrows()
     bagRefreshScheduled = false
-    local enabled = (not GearSimForeverDB) or (GearSimForeverDB.showBagArrows ~= false)
+    local arrowsEnabled = (not GearSimForeverDB) or (GearSimForeverDB.showBagArrows ~= false)
+    local guardActive = (not GearSimForeverDB or GearSimForeverDB.sellGuard ~= false)
+        and (MerchantFrame and MerchantFrame:IsShown())
+        and (not InCombatLockdown())
+
+    if not guardActive then
+        HideAllSellGuardOverlays()
+    end
 
     -- Build O(1) upgrade lookup keyed by "bag:slot":
     -- "NOW" = equippable upgrade (emerald green), "FUTURE" = higher-level upgrade (amber/gold),
     -- "OFFSPEC" = tracked off-spec upgrade (violet)
     local upgradeSlots = {}
     local setBreakSlots = {}
-    if enabled then
+    local guardReasons = {}
+    if arrowsEnabled or guardActive then
         local mode = GSF.GetActiveMode()
         local specKey = GSF.GetActiveSpec()
         local offSpecTarget = GSF.GetOffSpecTarget and GSF.GetOffSpecTarget() or "OFF"
@@ -106,6 +205,10 @@ local function DoRefreshBagArrows()
                 upgradeSlots[k] = "NOW"
                 if u.comparison and u.comparison.breaksSet then
                     setBreakSlots[k] = true
+                end
+                if guardActive and u.comparison then
+                    local pctStr = u.comparison.pct and (" (" .. GSF.FormatSigned(u.comparison.pct, 1) .. "%)") or ""
+                    guardReasons[k] = string.format("|cff38f294Main-Spec Upgrade (%s pts%s)|r", GSF.FormatSigned(u.comparison.delta, 1), pctStr)
                 end
             end
         end
@@ -120,6 +223,9 @@ local function DoRefreshBagArrows()
                         if cmp and cmp.verdict == "UPGRADE" then
                             upgradeSlots[key] = "FUTURE"
                             if cmp.breaksSet then setBreakSlots[key] = true end
+                            if guardActive then
+                                guardReasons[key] = string.format("|cffffcc40Higher-Level Upgrade (Req Lvl %d, %s pts)|r", it.reqLevel, GSF.FormatSigned(cmp.delta, 1))
+                            end
                         end
                     end
                 elseif offSpecTarget ~= "OFF" and GSF.Scorer.CheckOffSpecUpgrade then
@@ -128,6 +234,9 @@ local function DoRefreshBagArrows()
                         if osUp then
                             upgradeSlots[key] = "OFFSPEC"
                             if osUp.breaksSet then setBreakSlots[key] = true end
+                            if guardActive then
+                                guardReasons[key] = string.format("|cffb88cffOff-Spec Upgrade (%s, %s pts)|r", osUp.label or "Off-Spec", GSF.FormatSigned(osUp.delta, 1))
+                            end
                         end
                     end
                 end
@@ -137,9 +246,9 @@ local function DoRefreshBagArrows()
 
     local function UpdateBtn(button, bag, slot)
         if not button then return end
-        local key = (enabled and bag and slot) and (bag .. ":" .. slot) or nil
+        local key = (bag and slot) and (bag .. ":" .. slot) or nil
         local kind = key and upgradeSlots[key] or nil
-        if kind == "NOW" then
+        if arrowsEnabled and kind == "NOW" then
             local entry = GetOrCreateBagArrow(button)
             SetEdgesColor(entry.edges, 0.22, 0.95, 0.58, 0.92, true)
             entry.badgeBg:SetColorTexture(0.04, 0.16, 0.10, 0.90)
@@ -149,7 +258,7 @@ local function DoRefreshBagArrows()
             local warn = setBreakSlots[key] == true
             entry.warnBg:SetShown(warn)
             entry.warnText:SetShown(warn)
-        elseif kind == "FUTURE" then
+        elseif arrowsEnabled and kind == "FUTURE" then
             local entry = GetOrCreateBagArrow(button)
             SetEdgesColor(entry.edges, 0.96, 0.72, 0.18, 0.92, true)
             entry.badgeBg:SetColorTexture(0.20, 0.13, 0.03, 0.92)
@@ -159,7 +268,7 @@ local function DoRefreshBagArrows()
             local warn = setBreakSlots[key] == true
             entry.warnBg:SetShown(warn)
             entry.warnText:SetShown(warn)
-        elseif kind == "OFFSPEC" then
+        elseif arrowsEnabled and kind == "OFFSPEC" then
             local entry = GetOrCreateBagArrow(button)
             SetEdgesColor(entry.edges, 0.72, 0.48, 1.00, 0.90, true)
             entry.badgeBg:SetColorTexture(0.14, 0.07, 0.22, 0.92)
@@ -171,6 +280,23 @@ local function DoRefreshBagArrows()
             entry.warnText:SetShown(warn)
         else
             HideBagArrow(button)
+        end
+
+        -- Pre-sell guard overlay (only while MerchantFrame is open & out of combat)
+        if guardActive and kind and guardReasons[key] then
+            local link = GSF.API.GetContainerItemLink(bag, slot)
+            local _, _, _, _, _, _, _, _, _, _, sellPrice = link and GSF.API.GetItemInfo(link)
+            if link and sellPrice and sellPrice > 0 and not confirmedSellLinks[link] then
+                local ov = GetOrCreateSellGuardOverlay(button)
+                ov._bag = bag
+                ov._slot = slot
+                ov._reason = guardReasons[key]
+                ov:Show()
+            else
+                HideSellGuardOverlay(button)
+            end
+        else
+            HideSellGuardOverlay(button)
         end
     end
 
@@ -526,11 +652,8 @@ local function CreateMinimapButton()
 end
 
 -- =============================================================================
--- 5. TAINT-FREE UPGRADE SELL GUARD (Instant Zero-Cost Buyback + Confirm Popup)
+-- 5. ZERO-TAINT UPGRADE SELL GUARD (Pre-Sell Confirmation Popup)
 -- =============================================================================
-local confirmedSellLinks = {} -- [link] = true for the current merchant visit
-local pendingSellGuards = {}  -- array of { bag, slot, link, reason, expires }
-
 local function FindItemInBagsByLink(targetLink)
     for bag = 0, (NUM_BAG_SLOTS or 4) do
         local numSlots = GSF.API.GetContainerNumSlots(bag) or 0
@@ -543,62 +666,25 @@ local function FindItemInBagsByLink(targetLink)
     return nil, nil
 end
 
-local function GetSellGuardReason(link, bag, slot)
-    if not link then return nil end
-    local item = GSF.StatExtractor.Extract(link)
-    if not item or not GSF.Scorer.EQUIP_LOC_TO_SLOTS[item.equipLoc] then return nil end
-
-    local mode = GSF.GetActiveMode()
-    local specKey = GSF.GetActiveSpec()
-    local pLvl = GSF.GetPlayerLevel()
-
-    -- 1. Main-spec equippable upgrade
-    if GSF.StatExtractor.CanPlayerEquip(item, false) then
-        local cmp = GSF.Scorer.CompareItem(link, mode, specKey, false, bag, slot)
-        if cmp and cmp.verdict == "UPGRADE" then
-            local pctStr = cmp.pct and (" (" .. GSF.FormatSigned(cmp.pct, 1) .. "%)") or ""
-            return string.format("|cff38f294Main-Spec Upgrade (%s pts%s)|r", GSF.FormatSigned(cmp.delta, 1), pctStr)
-        end
-    end
-
-    -- 2. Higher-level future upgrade saved in bags
-    if item.reqLevel and item.reqLevel > pLvl and GSF.StatExtractor.CanPlayerEquip(item, true) then
-        local cmp = GSF.Scorer.CompareItem(link, mode, specKey, true, bag, slot)
-        if cmp and cmp.verdict == "UPGRADE" then
-            return string.format("|cffffcc40Higher-Level Upgrade (Req Lvl %d, %s pts)|r", item.reqLevel, GSF.FormatSigned(cmp.delta, 1))
-        end
-    end
-
-    -- 3. Tracked Off-Spec upgrade
-    if GSF.Scorer.CheckOffSpecUpgrade and GSF.StatExtractor.CanPlayerEquip(item, false) then
-        local osUp = GSF.Scorer.CheckOffSpecUpgrade(link, bag, slot, false)
-        if osUp then
-            return string.format("|cffb88cffOff-Spec Upgrade (%s, %s pts)|r", osUp.label or "Off-Spec", GSF.FormatSigned(osUp.delta, 1))
-        end
-    end
-
-    return nil
-end
-
 StaticPopupDialogs["GSF_SELL_GUARD"] = {
-    text = "|cff1aa6b7GearSim Forever — Upgrade Sell Guard|r\n\n%s\n\nThis item is a %s.\nIt was safely bought back. Sell it anyway?",
+    text = "|cff1aa6b7GearSim Forever — Upgrade Sell Guard|r\n\n%s\n\nThis item is a %s.\nAre you sure you want to sell it?",
     button1 = "Keep Item",
     button2 = "Sell Anyway",
     OnAccept = function()
-        -- Keep Item: already safely back in bag!
+        -- Keep Item: sale was blocked before it ever happened!
     end,
     OnCancel = function(_, data, reason)
         if reason ~= "clicked" then return end
         if not data or not data.link then return end
         if not (MerchantFrame and MerchantFrame:IsShown()) or InCombatLockdown() then return end
         confirmedSellLinks[data.link] = true
-        local b, s = FindItemInBagsByLink(data.link)
+        if data.overlay then data.overlay:Hide() end
+        local b, s = data.bag, data.slot
+        if not (b and s and GSF.API.GetContainerItemLink(b, s) == data.link) then
+            b, s = FindItemInBagsByLink(data.link)
+        end
         if b and s then
-            if C_Container and C_Container.UseContainerItem then
-                C_Container.UseContainerItem(b, s)
-            elseif UseContainerItem then
-                UseContainerItem(b, s)
-            end
+            SellBagSlotDirectly(b, s)
         end
     end,
     timeout = 0,
@@ -606,70 +692,6 @@ StaticPopupDialogs["GSF_SELL_GUARD"] = {
     hideOnEscape = true,
     preferredIndex = 3,
 }
-
-local function TryRecoverPendingSale()
-    if #pendingSellGuards == 0 then return end
-    if not (MerchantFrame and MerchantFrame:IsShown()) then
-        wipe(pendingSellGuards)
-        return
-    end
-    if not GetNumBuybackItems or not GetBuybackItemLink or not BuybackItem then
-        wipe(pendingSellGuards)
-        return
-    end
-    local now = GetTime()
-    local n = GetNumBuybackItems() or 0
-    for idx = #pendingSellGuards, 1, -1 do
-        local entry = pendingSellGuards[idx]
-        if now > (entry.expires or 0) then
-            table.remove(pendingSellGuards, idx)
-        else
-            -- Only buy back if the item actually left its (bag, slot) — prevents false buyback of an older copy!
-            local stillThere = GSF.API.GetContainerItemLink(entry.bag, entry.slot) == entry.link
-            if not stillThere then
-                for i = n, 1, -1 do
-                    local bbLink = GetBuybackItemLink(i)
-                    if bbLink == entry.link then
-                        table.remove(pendingSellGuards, idx)
-                        BuybackItem(i)
-                        StaticPopup_Show("GSF_SELL_GUARD", entry.link, entry.reason, { link = entry.link })
-                        return
-                    end
-                end
-            end
-        end
-    end
-end
-
-local function OnAttemptSellContainerItem(bag, slot)
-    if not GearSimForeverDB or GearSimForeverDB.sellGuard == false then return end
-    if not (MerchantFrame and MerchantFrame:IsShown()) then return end
-    if InRepairMode and InRepairMode() then return end
-    if InCombatLockdown() then return end
-    if not bag or not slot then return end
-
-    local link = GSF.API.GetContainerItemLink(bag, slot)
-    if not link or confirmedSellLinks[link] then return end
-
-    -- Skip unsellable items (0 vendor value) so we never trigger a phantom buyback
-    local _, _, _, _, _, _, _, _, _, _, sellPrice = GSF.API.GetItemInfo(link)
-    if not sellPrice or sellPrice <= 0 then return end
-
-    local reason = GetSellGuardReason(link, bag, slot)
-    if not reason then return end
-
-    table.insert(pendingSellGuards, {
-        bag     = bag,
-        slot    = slot,
-        link    = link,
-        reason  = reason,
-        expires = GetTime() + 2.5,
-    })
-    if C_Timer and C_Timer.After then
-        C_Timer.After(0.12, TryRecoverPendingSale)
-        C_Timer.After(0.35, TryRecoverPendingSale)
-    end
-end
 
 -- =============================================================================
 -- EVENT WIRING
@@ -679,8 +701,9 @@ ovFrame:RegisterEvent("QUEST_COMPLETE")
 ovFrame:RegisterEvent("QUEST_DETAIL")
 ovFrame:RegisterEvent("START_LOOT_ROLL")
 ovFrame:RegisterEvent("CANCEL_LOOT_ROLL")
-ovFrame:RegisterEvent("MERCHANT_UPDATE")
+ovFrame:RegisterEvent("MERCHANT_SHOW")
 ovFrame:RegisterEvent("MERCHANT_CLOSED")
+ovFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
 
 ovFrame:SetScript("OnEvent", function(_, event)
     if event == "QUEST_COMPLETE" or event == "QUEST_DETAIL" then
@@ -695,11 +718,13 @@ ovFrame:SetScript("OnEvent", function(_, event)
         else
             OV.RefreshLootRolls()
         end
-    elseif event == "MERCHANT_UPDATE" then
-        TryRecoverPendingSale()
+    elseif event == "MERCHANT_SHOW" then
+        OV.RefreshBagArrows()
     elseif event == "MERCHANT_CLOSED" then
-        wipe(pendingSellGuards)
         wipe(confirmedSellLinks)
+        HideAllSellGuardOverlays()
+    elseif event == "PLAYER_REGEN_DISABLED" then
+        HideAllSellGuardOverlays()
     end
 end)
 
@@ -715,12 +740,9 @@ GSF.RegisterCallback("ADDON_READY", function()
             OV.RefreshBagArrows()
         end)
     end
-    if C_Container and C_Container.UseContainerItem then
-        hooksecurefunc(C_Container, "UseContainerItem", OnAttemptSellContainerItem)
-    elseif UseContainerItem then
-        hooksecurefunc("UseContainerItem", OnAttemptSellContainerItem)
-    end
 end)
+
+GSF.RegisterCallback("SETTINGS_CHANGED", function() OV.RefreshBagArrows() end)
 
 GSF.RegisterCallback("GEAR_CHANGED", function() OV.RefreshBagArrows() end)
 GSF.RegisterCallback("PROFILE_CHANGED", function() OV.RefreshBagArrows(); OV.RefreshLootRolls() end)

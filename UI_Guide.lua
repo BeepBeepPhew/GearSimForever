@@ -12,7 +12,7 @@ local GUIDE_SECTIONS = {
             .. "Level 60 ST & AoE weights are calibrated against WoWSims Forever, and every tooltip shows exact stat diffs & point contributions.\n\n"
             .. "• Mode (Single Target / AoE / Leveling / PvP): What you're doing right now — changes Stat Weights, Hit Caps (5% Lvl/PvP vs 8%/17% Boss), Readiness Bar, and Gear to Get.\n"
             .. "• Spec (Auto or Override): Your Blizzard class specialization — controls base weights, weapon rules (2H / DW / Shield / Caster), and Readiness curves.\n"
-            .. "• Weight Presets (Stat Weights tab): Custom or built-in [Fun] niche weight overrides stored per Spec + Mode (Reset to Defaults anytime).\n"
+            .. "• Weight Presets (Stat Weights tab): Custom or built-in niche weight overrides stored per Spec + Mode (Reset to Defaults anytime).\n"
             .. "• Base Stats Only & Set-Bonus Protection: Strips enchants for fair comparisons and warns when an upgrade would break a 2pc+ set bonus."
     },
     {

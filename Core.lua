@@ -711,7 +711,7 @@ function GSF.GetOffSpecOptions()
         table.sort(extras, function(a, b) return a.label < b.label end)
         for _, e in ipairs(extras) do table.insert(opts, e) end
     end
-    table.insert(opts, { key = "PVP", label = "PvP / Twink" })
+    table.insert(opts, { key = "PVP", label = "PvP" })
     table.insert(opts, { key = "ANY", label = "Any Other Spec" })
     return opts
 end

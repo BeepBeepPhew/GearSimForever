@@ -190,7 +190,7 @@ function UI.BuildSettingsTab(f, sidebar)
         end)
 
     settingsPanel.rowSellGuard = CreateToggleRow(leftCard, -254, "Upgrade Sell Guard",
-        "Upgrade Sell Guard (Zero-Taint)", "Prevents accidentally vendoring main-spec, higher-level, or tracked off-spec bag upgrades by instantly buying them back and asking for confirmation.",
+        "Upgrade Sell Guard (Zero-Taint)", "Blocks right-click selling of main-spec, higher-level, or tracked off-spec bag upgrades at merchants until you confirm in a popup.",
         function()
             GearSimForeverDB.sellGuard = not (GearSimForeverDB.sellGuard ~= false)
             GSF.FireCallback("SETTINGS_CHANGED")

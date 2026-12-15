@@ -652,14 +652,17 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
     local specLabel = (specCfg and specCfg.label) or specKey
 
     if panel.bisToggleBtn then
-        panel.bisToggleBtn.label:SetText("BiS View: " .. (gearToGetBiSMode and "ON" or "OFF"))
+        panel.bisToggleBtn.label:SetText(gearToGetBiSMode and "All Items (BiS)" or "Upgrades Only")
         if gearToGetBiSMode then
             UI.StyleBox(panel.bisToggleBtn, GSF.COLORS.TAB_ACTIVE_BG, GSF.COLORS.ACCENT, nil, true)
         else
             UI.StyleBox(panel.bisToggleBtn, GSF.COLORS.BG_ELEVATED, GSF.COLORS.BORDER, nil, true)
         end
     end
+    local showTwink = (mode == "PVP") or (activeTwinkKey ~= "NONE")
     if panel.twinkBtn then
+        panel.twinkBtn:SetShown(showTwink)
+        if not showTwink and twinkMenuFrame then twinkMenuFrame:Hide() end
         local tShort = "BG Bracket: Off"
         if activeTwinkKey == "MYBG" and GSF.Readiness and GSF.Readiness.GetBGBracket then
             local _, _, bLbl = GSF.Readiness.GetBGBracket(GSF.GetPlayerLevel())
@@ -674,6 +677,14 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
             UI.StyleBox(panel.twinkBtn, GSF.COLORS.TAB_ACTIVE_BG, GSF.COLORS.ACCENT, nil, true)
         else
             UI.StyleBox(panel.twinkBtn, GSF.COLORS.BG_ELEVATED, GSF.COLORS.BORDER, nil, true)
+        end
+    end
+    if panel.dungeonBtn then
+        panel.dungeonBtn:ClearAllPoints()
+        if showTwink and panel.twinkBtn then
+            panel.dungeonBtn:SetPoint("LEFT", panel.twinkBtn, "RIGHT", 6, 0)
+        elseif UI.mainFrame and UI.mainFrame.getGearSearchBox then
+            panel.dungeonBtn:SetPoint("LEFT", UI.mainFrame.getGearSearchBox, "RIGHT", 6, 0)
         end
     end
     if panel.resetFiltersBtn then
@@ -1560,7 +1571,7 @@ function UI.BuildGearToGetTab(f, sidebar)
     twinkBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
     getGearPanel.twinkBtn = twinkBtn
 
-    local bisToggleBtn = UI.CreateButton(getGearPanel, 94, 22, "BiS View: OFF", function()
+    local bisToggleBtn = UI.CreateButton(getGearPanel, 108, 22, "Upgrades Only", function()
         gearToGetBiSMode = not gearToGetBiSMode
         UI.InvalidateGearQueryCache()
         UI.RefreshGearToGetTab(false)
@@ -1568,9 +1579,8 @@ function UI.BuildGearToGetTab(f, sidebar)
     bisToggleBtn:SetPoint("TOPRIGHT", -16, -118)
     bisToggleBtn:HookScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:AddLine("Bracket BiS View", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
-        GameTooltip:AddLine("ON: Rank all best items in the selected level range by raw score (ideal for Twink & PvP planning).", 0.85, 0.88, 0.93, true)
-        GameTooltip:AddLine("OFF: Show only upgrades over what you currently wear.", 0.72, 0.78, 0.85, true)
+        GameTooltip:AddLine("Upgrades Only vs. All Items (BiS)", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
+        GameTooltip:AddLine("• Upgrades Only: Show only items stronger than what you currently wear.\n• All Items (BiS): Rank the best items in the selected level band by raw score (ideal for Pre-BiS & PvP planning).", 0.86, 0.90, 0.94, true)
         GameTooltip:Show()
     end)
     bisToggleBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)

@@ -444,11 +444,33 @@ local function CreateMainFrame()
         return btn
     end
 
-    f.modeBtn = CreateHeaderDropdownBtn(146, "Single Target", function(self) OpenModeDropdown(self) end)
-    f.modeBtn:SetPoint("LEFT", 214, 0)
+    local modeLbl = topBar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    modeLbl:SetPoint("LEFT", 200, 0)
+    modeLbl:SetText(GSF.ColorText("Mode", GSF.COLORS.MUTED_HEX))
 
-    f.specBtn = CreateHeaderDropdownBtn(174, "Auto: Spec", function(self) OpenSpecDropdown(self) end)
-    f.specBtn:SetPoint("LEFT", f.modeBtn, "RIGHT", 8, 0)
+    f.modeBtn = CreateHeaderDropdownBtn(142, "Single Target", function(self) OpenModeDropdown(self) end)
+    f.modeBtn:SetPoint("LEFT", modeLbl, "RIGHT", 6, 0)
+    f.modeBtn:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:AddLine("Fight Mode — What You're Doing", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
+        GameTooltip:AddLine("Changes 4 things automatically:\n• Stat Weights (e.g. Leveling sustain vs Boss DPS vs PvP burst)\n• Hit Cap (5% Leveling/PvP, 8% Boss Melee, 17% Boss Spell)\n• Readiness Bar (1-60 Leveling vs Dual PvP)\n• Gear to Get (auto-enables PvP/Twink BiS in PvP mode)\n\nEach Mode stores its own custom weights & presets independently.", 0.86, 0.90, 0.94, true)
+        GameTooltip:Show()
+    end)
+    f.modeBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
+
+    local specLbl = topBar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    specLbl:SetPoint("LEFT", f.modeBtn, "RIGHT", 10, 0)
+    specLbl:SetText(GSF.ColorText("Spec", GSF.COLORS.MUTED_HEX))
+
+    f.specBtn = CreateHeaderDropdownBtn(164, "Auto: Spec", function(self) OpenSpecDropdown(self) end)
+    f.specBtn:SetPoint("LEFT", specLbl, "RIGHT", 6, 0)
+    f.specBtn:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:AddLine("Class Specialization — Your Role", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
+        GameTooltip:AddLine("Auto-detected from your talent tree (or override manually here).\n\nControls your base stat weights, weapon pairing rules (2H vs Dual-Wield vs Shield vs Caster), and Readiness benchmark.\n\nTip: Looking for a fun/niche build (like Fury-Prot, Shockadin, or Hemo PvP)? Apply it under Stat Weights -> Presets!", 0.86, 0.90, 0.94, true)
+        GameTooltip:Show()
+    end)
+    f.specBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
 
     local closeBtn = UI.CreateButton(topBar, 28, 26, "X", function() f:Hide() end)
     closeBtn:SetPoint("RIGHT", -10, 0)

@@ -8,12 +8,12 @@ local GUIDE_SECTIONS = {
     {
         title = "1. How Scoring Works (No Black Box)",
         body  =
-            "GearSim Forever scores every item using a transparent weighted sum of its stats for your active Spec & Mode "
-            .. "(Single Target, AoE, Leveling, or PvP / Twink). Level 60 ST & AoE weights are calibrated against WoWSims Forever, "
-            .. "and every tooltip and 'What Changes & Why' card shows the exact stat changes and point contributions.\n\n"
-            .. "• Base Stats Only (Strip Enchants): Enabled by default so unenchanted drops compare fairly against enchanted gear.\n"
-            .. "• Dynamic Caps: Tracks live Hit% (5% leveling/PvP melee, 3% PvP spell, 8% melee/ranged boss, 17% spell boss) and Tank 440 Defense.\n"
-            .. "• Set-Bonus Protection: Warns when replacing an equipped piece (or trading to a teammate) could break a 2pc+ set bonus."
+            "GearSim Forever scores every item using a transparent weighted sum of its stats for your active Spec & Mode. "
+            .. "Level 60 ST & AoE weights are calibrated against WoWSims Forever, and every tooltip shows exact stat diffs & point contributions.\n\n"
+            .. "• Mode (Single Target / AoE / Leveling / PvP): What you're doing right now — changes Stat Weights, Hit Caps (5% Lvl/PvP vs 8%/17% Boss), Readiness Bar, and Gear to Get.\n"
+            .. "• Spec (Auto or Override): Your Blizzard class specialization — controls base weights, weapon rules (2H / DW / Shield / Caster), and Readiness curves.\n"
+            .. "• Weight Presets (Stat Weights tab): Custom or built-in [Fun] niche weight overrides stored per Spec + Mode (Reset to Defaults anytime).\n"
+            .. "• Base Stats Only & Set-Bonus Protection: Strips enchants for fair comparisons and warns when an upgrade would break a 2pc+ set bonus."
     },
     {
         title = "2. Smart Weapon Pairing & Dynamic Enchants",

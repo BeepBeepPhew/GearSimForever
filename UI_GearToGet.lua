@@ -291,7 +291,7 @@ local function BuildWhereToGoSummary(rawUpgrades, playerProfs, feasibleCap, capL
 end
 
 local TWINK_PRESETS = {
-    { key = "NONE",   label = "Off (Normal)",         short = "Twink / PvP", minL = nil, maxL = nil, bis = false },
+    { key = "NONE",   label = "Off (Normal)",         short = "BG Bracket: Off", minL = nil, maxL = nil, bis = false },
     { key = "MYBG",   label = "My BG Bracket (Auto)", short = "My BG",       minL = nil, maxL = nil, bis = true },
     { key = "T19",    label = "Twink 18-19 BiS",      short = "Twink 19",    minL = 10,  maxL = 19,  bis = true },
     { key = "T29",    label = "Twink 28-29 BiS",      short = "Twink 29",    minL = 20,  maxL = 29,  bis = true },
@@ -660,7 +660,7 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
         end
     end
     if panel.twinkBtn then
-        local tShort = "Twink / PvP"
+        local tShort = "BG Bracket: Off"
         if activeTwinkKey == "MYBG" and GSF.Readiness and GSF.Readiness.GetBGBracket then
             local _, _, bLbl = GSF.Readiness.GetBGBracket(GSF.GetPlayerLevel())
             tShort = "BG " .. bLbl
@@ -746,8 +746,24 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
     local function ShowGetGearWhy(rec)
         if not rec then
             selectedGetGearItemID = nil
-            panel.whyTitle:SetText(GSF.ColorText("Upgrade Details", GSF.COLORS.WHITE_HEX))
-            panel.whyBody:SetText(GSF.ColorText("Click any item on the left to see why it's an upgrade, where it drops, or which recipe crafts it.", GSF.COLORS.MUTED_HEX))
+            if #upgrades == 0 then
+                panel.whyTitle:SetText(GSF.ColorText("No Matching Upgrades", GSF.COLORS.WHITE_HEX))
+                if gearToGetSlot == "RANGED" and GSF.IsRelicClass and GSF.IsRelicClass() then
+                    local rLbl = GSF.GetRangedSlotLabel and GSF.GetRangedSlotLabel() or "Relic"
+                    panel.whyBody:SetText(GSF.ColorText(
+                        rLbl .. "s (Class Relics) grant spell-specific effects rather than raw stats, so they aren't ranked by raw stat weights.\n\nTry selecting another slot or toggling BiS View.",
+                        GSF.COLORS.MUTED_HEX
+                    ))
+                else
+                    panel.whyBody:SetText(GSF.ColorText(
+                        "No upgrades match the current filters and level band.\n\nTry widening the level range, switching to All categories, or clicking Reset.",
+                        GSF.COLORS.MUTED_HEX
+                    ))
+                end
+            else
+                panel.whyTitle:SetText(GSF.ColorText("Upgrade Details", GSF.COLORS.WHITE_HEX))
+                panel.whyBody:SetText(GSF.ColorText("Click any item on the left to see why it's an upgrade, where it drops, or which recipe crafts it.", GSF.COLORS.MUTED_HEX))
+            end
             panel.pinBtn:Hide()
             if panel.mapBtn then panel.mapBtn:Hide() end
             panel.whyScrollChild:SetHeight(120)
@@ -1533,8 +1549,15 @@ function UI.BuildGearToGetTab(f, sidebar)
         return btn
     end
 
-    local twinkBtn = DecorateDropdownBtn(UI.CreateButton(getGearPanel, 116, 22, "Twink / PvP", function(self) ToggleTwinkDropdown(self) end, true))
+    local twinkBtn = DecorateDropdownBtn(UI.CreateButton(getGearPanel, 126, 22, "BG Bracket: Off", function(self) ToggleTwinkDropdown(self) end, true))
     twinkBtn:SetPoint("LEFT", searchBox, "RIGHT", 6, 0)
+    twinkBtn:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine("Battleground / Twink Bracket Filter", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
+        GameTooltip:AddLine("• Off (Normal): Uses your regular level filter (My Lvl / Pre-BiS / 60 BiS).\n• My BG Bracket / Twink 18-19 .. 60 PvP BiS: Locks the level band to that Battleground bracket and enables BiS View so you can plan PvP/Twink gear.", 0.86, 0.90, 0.94, true)
+        GameTooltip:Show()
+    end)
+    twinkBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
     getGearPanel.twinkBtn = twinkBtn
 
     local bisToggleBtn = UI.CreateButton(getGearPanel, 94, 22, "BiS View: OFF", function()

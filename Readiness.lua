@@ -276,7 +276,12 @@ local function ScoreVirtualWeapons(lvl, weights, specCfg, specKey)
     end
 end
 
-local function ScoreVirtualRanged(lvl, weights, specCfg, specKey)
+local function ScoreVirtualRanged(lvl, weights, specCfg, specKey, classToken)
+    -- Classic / WoW Forever Relics (Totems, Librams, Idols) grant spell-specific effects rather than raw stats;
+    -- excluding them from the raw-stat benchmark prevents false 0% penalties for Shamans, Paladins, and Druids.
+    if GSF.IsRelicClass and GSF.IsRelicClass(classToken) then
+        return 0
+    end
     local role = (specCfg and specCfg.weaponRole) or "CASTER"
     if role == "RANGED_STATSTICK" then
         local bow = {
@@ -298,7 +303,7 @@ local function ScoreVirtualRanged(lvl, weights, specCfg, specKey)
 end
 
 -- Total expected benchmark score at target level `lvl` (1..60, or 65 for 60 Raid)
-function RD.GetBenchmarkScoreForLevel(lvl, weights, specCfg, specKey)
+function RD.GetBenchmarkScoreForLevel(lvl, weights, specCfg, specKey, classToken)
     local cleanW = CleanWeightsForReadiness(weights)
     local total = 0
     for _, s in ipairs(ARMOR_SLOTS) do
@@ -309,7 +314,7 @@ function RD.GetBenchmarkScoreForLevel(lvl, weights, specCfg, specKey)
         end
     end
     total = total + math.max(0, ScoreVirtualWeapons(lvl, cleanW, specCfg, specKey) or 0)
-    total = total + math.max(0, ScoreVirtualRanged(lvl, cleanW, specCfg, specKey) or 0)
+    total = total + math.max(0, ScoreVirtualRanged(lvl, cleanW, specCfg, specKey, classToken or GSF.GetPlayerClass()) or 0)
     return math.max(1.0, total)
 end
 
@@ -455,7 +460,7 @@ function RD.EvaluatePlayer(mode, specKey)
     end
 
     -- 3. Ranged / Wand / Relic (Slot 18)
-    local rBench = ScoreVirtualRanged(lvl, cleanW, specCfg, specKey) or 0
+    local rBench = ScoreVirtualRanged(lvl, cleanW, specCfg, specKey, classToken) or 0
     if rBench > 0.5 then
         local rLink = GetInventoryItemLink("player", 18)
         local rEqScore = 0
@@ -471,7 +476,7 @@ function RD.EvaluatePlayer(mode, specKey)
         benchTotal = benchTotal + rBench
         table.insert(slotAudits, {
             slotID = 18,
-            name = "Ranged / Wand",
+            name = (GSF.GetRangedSlotLabel and GSF.GetRangedSlotLabel(classToken)) or "Ranged / Wand",
             filter = "RANGED",
             equippedScore = rEqScore,
             benchScore = rBench,

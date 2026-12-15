@@ -455,6 +455,20 @@ function GSF.GetPlayerClass()
     return classFile or "WARRIOR"
 end
 
+function GSF.IsRelicClass(classFile)
+    classFile = classFile or GSF.GetPlayerClass()
+    return classFile == "SHAMAN" or classFile == "PALADIN" or classFile == "DRUID"
+end
+
+function GSF.GetRangedSlotLabel(classFile)
+    classFile = classFile or GSF.GetPlayerClass()
+    if classFile == "SHAMAN" then return "Totem"
+    elseif classFile == "PALADIN" then return "Libram"
+    elseif classFile == "DRUID" then return "Idol"
+    elseif classFile == "MAGE" or classFile == "PRIEST" or classFile == "WARLOCK" then return "Wand"
+    else return "Ranged" end
+end
+
 function GSF.GetPlayerLevel()
     return UnitLevel("player") or 1
 end

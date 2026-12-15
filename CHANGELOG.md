@@ -17,7 +17,9 @@ All notable changes to **GearSim Forever** are documented here.
 - **Player Set-Bonus Break Warnings:** Equipped 2pc+ set-bonus breaks now show a `[breaks set]` tag right on the tooltip verdict line (matching PartySync) and a subtle yellow `!` corner pip on bag upgrade icons.
 
 ### Fixed
-- _TBD_
+- **Relic Slot (Totem / Libram / Idol) Readiness:** Excluded class Relics (which grant spell-specific effects rather than raw stats) from the raw-stat Readiness benchmark so Shamans, Paladins, and Druids no longer receive a false `0%` `Ranged / Wand` penalty, and updated Slot 18 labels to be class-aware (`Totem` / `Libram` / `Idol` / `Wand` / `Ranged`).
+- **Window Layering (Z-Fighting):** Enabled `SetToplevel(true)` and `SetClampedToScreen(true)` on GearSim Forever frames so they no longer interleave with other open addon windows.
+- **Gear to Get Empty Details & BG Bracket Clarity:** Replaced the misleading `"Click any item on the left..."` text when zero items match filters, and renamed the `Twink / PvP` dropdown to `BG Bracket: Off` with a clear hover tooltip.
 
 ## [1.0.0] — 2026-12-13
 

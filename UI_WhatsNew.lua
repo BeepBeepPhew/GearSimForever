@@ -29,6 +29,15 @@ GSF.CHANGELOG = {
                 color   = "38d6e8",
                 items   = {
                     "Player Set-Bonus Break Warnings: Equipped 2pc+ set-bonus breaks now show a yellow [breaks set] tag right on your tooltip verdict line (matching PartySync) and a subtle '!' corner badge on bag upgrade slots.",
+                    "Clearer UI Labels & Tooltips: Added Mode/Spec header tooltips, clarified BG Bracket filter ('BG Bracket: Off'), and improved empty-state messages in Gear to Get.",
+                },
+            },
+            {
+                heading = "Fixed",
+                color   = "ffd147",
+                items   = {
+                    "Relic Slot (Totem / Libram / Idol) Readiness: Excluded spell-specific class Relics from the raw-stat Readiness benchmark so Shamans, Paladins, and Druids no longer get a false 0% 'Ranged / Wand' penalty.",
+                    "Window Layering (Z-Fighting): Enabled SetToplevel on GearSim Forever frames so they never interleave with other open addon windows.",
                 },
             },
         },
@@ -175,6 +184,8 @@ local function CreateWhatsNewFrame()
     f:SetSize(660, 446)
     f:SetPoint("CENTER", 0, 20)
     f:SetFrameStrata("DIALOG")
+    f:SetToplevel(true)
+    f:SetClampedToScreen(true)
     f:SetMovable(true)
     f:EnableMouse(true)
     f:RegisterForDrag("LeftButton")

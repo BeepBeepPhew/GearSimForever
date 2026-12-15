@@ -368,6 +368,8 @@ local function CreateMainFrame()
     f:SetScript("OnDragStart", f.StartMoving)
     f:SetScript("OnDragStop", f.StopMovingOrSizing)
     f:SetFrameStrata("HIGH")
+    f:SetToplevel(true)
+    f:SetClampedToScreen(true)
     UI.StyleBox(f, nil, nil, "DARK")
     tinsert(UISpecialFrames, "GearSimForeverMainFrame")
 

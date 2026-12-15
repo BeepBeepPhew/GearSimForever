@@ -139,16 +139,39 @@ function UI.BuildSettingsTab(f, sidebar)
     leftCard.hdr:SetText(GSF.ColorText("Tooltips & Scoring", GSF.COLORS.ACCENT_HEX))
     settingsPanel.leftCard = leftCard
 
-    settingsPanel.rowTooltip = CreateToggleRow(leftCard, -38, "Native Item Tooltips",
-        "Native Item Tooltips", "Display upgrade verdicts and exact 'Why?' stat breakdowns when hovering any item.",
+    local TOOLTIP_STYLE_OPTIONS = {
+        { show = true,  compact = true,  key = "ALT",   label = "Compact (Alt)",   hex = GSF.COLORS.GREEN_HEX },
+        { show = true,  compact = true,  key = "SHIFT", label = "Compact (Shift)", hex = GSF.COLORS.GREEN_HEX },
+        { show = true,  compact = true,  key = "CTRL",  label = "Compact (Ctrl)",  hex = GSF.COLORS.GREEN_HEX },
+        { show = true,  compact = false, key = "ALT",   label = "Detailed",        hex = GSF.COLORS.ACCENT_HEX },
+        { show = false, compact = true,  key = "ALT",   label = "Off",             hex = GSF.COLORS.RED_HEX },
+    }
+    settingsPanel.TOOLTIP_STYLE_OPTIONS = TOOLTIP_STYLE_OPTIONS
+
+    local function GetTooltipStyleIndex()
+        if GearSimForeverDB.showTooltip == false then return 5 end
+        if GearSimForeverDB.compactTooltip == false then return 4 end
+        local k = GearSimForeverDB.tooltipExpandKey or "ALT"
+        if k == "SHIFT" then return 2
+        elseif k == "CTRL" then return 3
+        else return 1 end
+    end
+
+    settingsPanel.rowTooltip = CreateToggleRow(leftCard, -38, "Item Tooltip Style",
+        "Item Tooltip Style & Expand Key", "Choose Compact mode (shows verdict, plain-English takeaway, and cross-mode upgrades; hold Alt/Shift/Ctrl to expand full stat math), Detailed mode (always expanded), or Off.",
         function()
-            GearSimForeverDB.showTooltip = not (GearSimForeverDB.showTooltip ~= false)
+            local idx = GetTooltipStyleIndex()
+            local nxt = TOOLTIP_STYLE_OPTIONS[(idx % #TOOLTIP_STYLE_OPTIONS) + 1]
+            GearSimForeverDB.showTooltip = nxt.show
+            GearSimForeverDB.compactTooltip = nxt.compact
+            if nxt.compact then GearSimForeverDB.tooltipExpandKey = nxt.key end
             GSF.FireCallback("SETTINGS_CHANGED")
             f.RefreshSettingsTab()
         end)
+    settingsPanel.rowTooltip.btn:SetWidth(98)
 
-    settingsPanel.rowBothModes = CreateToggleRow(leftCard, -74, "Show ST + AoE in Tooltip",
-        "Dual ST / AoE Tooltip Line", "Show the secondary Single Target or AoE score delta right alongside your active mode.",
+    settingsPanel.rowBothModes = CreateToggleRow(leftCard, -74, "Cross-Mode Upgrades",
+        "Cross-Mode Upgrades in Tooltip", "Shows an 'Other modes:' line whenever an item is an upgrade in another mode (e.g. slightly worse for Leveling, but +14% for Single Target & AoE).",
         function()
             GearSimForeverDB.showBothModesInTooltip = not (GearSimForeverDB.showBothModesInTooltip ~= false)
             GSF.FireCallback("SETTINGS_CHANGED")
@@ -420,7 +443,11 @@ function UI.BuildSettingsTab(f, sidebar)
             row.btn.label:SetText(on and GSF.ColorText("ON", GSF.COLORS.GREEN_HEX) or GSF.ColorText("OFF", GSF.COLORS.RED_HEX))
         end
 
-        SetToggleLabel(settingsPanel.rowTooltip,        GearSimForeverDB.showTooltip ~= false)
+        local tsIdx = GetTooltipStyleIndex()
+        local tsOpt = settingsPanel.TOOLTIP_STYLE_OPTIONS[tsIdx]
+        if tsOpt then
+            settingsPanel.rowTooltip.btn.label:SetText(GSF.ColorText(tsOpt.label, tsOpt.hex))
+        end
         SetToggleLabel(settingsPanel.rowBothModes,      GearSimForeverDB.showBothModesInTooltip ~= false)
         SetToggleLabel(settingsPanel.rowStrip,          GearSimForeverDB.stripEnchants ~= false)
         SetToggleLabel(settingsPanel.rowParty,          GearSimForeverDB.showPartyUpgrades ~= false)

@@ -5,6 +5,8 @@ All notable changes to **GearSim Forever** are documented here.
 ## [1.0.1] — Unreleased
 
 ### Added
+- **Compact Tooltip Mode (Default) with Configurable Expand Key (`Alt` / `Shift` / `Ctrl`) & Plain-English Takeaway:** Hovering items now shows a clean summary (verdict, plain-English trade-off like *"More damage, less survivability"*, and critical alerts) — hold **`Alt`** (configurable in Settings, or switch to always-Detailed) to expand the full stat breakdown in place.
+- **Cross-Mode Upgrades in Tooltip:** Automatically surfaces an `Other modes:` line whenever an item is an upgrade for another mode (e.g., slightly worse in Leveling, but a big upgrade in Single Target & AoE).
 - **Upgrade Sell Guard (Default ON) & Optional Unbound BoE Guard (Default OFF):** Zero-taint merchant protection that blocks right-click selling of main-spec, higher-level, or tracked off-spec bag upgrades — plus an optional rarity-filtered setting (`Off` / `Uncommon+` / `Rare+` / `Epic+`) to also guard unbound BoE items meant for the Auction House.
 - **Off-Spec / Secondary-Spec Bag Tracking:** Choose a secondary spec (or PvP / Any Other Spec) per character in Settings to highlight off-spec bag upgrades with a subtle violet border & arrow and protect them with Sell Guard.
 - **What's New / Changelog Modal:** Non-invasive, theme-aware version history viewer accessible anytime via the sidebar `What's New` button (with a subtle `NEW` indicator after updates), the Guide tab, or `/gsf whatsnew`.

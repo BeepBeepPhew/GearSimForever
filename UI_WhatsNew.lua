@@ -15,6 +15,8 @@ GSF.CHANGELOG = {
                 heading = "Added",
                 color   = "38f294",
                 items   = {
+                    "Compact Tooltip Mode (Default) + Configurable Expand Key (Alt / Shift / Ctrl): Clean, easy-to-read item tooltips with a plain-English takeaway ('More damage, less survivability' / 'Stronger across the board'). Hold Alt (configurable in Settings, or pick Detailed) to expand full stat math live.",
+                    "Cross-Mode Upgrades in Tooltip: Automatically shows an 'Other modes:' line when an item is an upgrade for another mode (e.g. Leveling vs Single Target / AoE / PvP).",
                     "Upgrade Sell Guard (Default ON) + Optional Unbound BoE Guard (Default OFF): Zero-taint merchant protection that blocks right-click selling of bag upgrades — plus a rarity filter in Settings (Off / Uncommon+ / Rare+ / Epic+) to protect unbound BoEs for the Auction House.",
                     "Off-Spec / Secondary-Spec Bag Tracking: Pick a secondary spec (or PvP / Any Other Spec) per character in Settings to highlight off-spec bag upgrades with a subtle violet border & arrow.",
                     "What's New Viewer: Non-invasive in-game changelog accessible anytime via the sidebar button, Guide tab, or /gsf whatsnew.",

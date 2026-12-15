@@ -75,22 +75,119 @@ local function AppendPartyUpgradeLines(tooltip, partyUps)
     end
 end
 
+local function IsExpandModifierDown()
+    local key = (GearSimForeverDB and GearSimForeverDB.tooltipExpandKey) or "ALT"
+    if key == "SHIFT" then
+        return IsShiftKeyDown and IsShiftKeyDown() or false
+    elseif key == "CTRL" then
+        return IsControlKeyDown and IsControlKeyDown() or false
+    else
+        return IsAltKeyDown and IsAltKeyDown() or false
+    end
+end
+
+local function GetExpandKeyLabel()
+    local key = (GearSimForeverDB and GearSimForeverDB.tooltipExpandKey) or "ALT"
+    if key == "SHIFT" then return "Shift"
+    elseif key == "CTRL" then return "Ctrl"
+    else return "Alt" end
+end
+
+local OFFENSE_STATS = {
+    AP = true, STR = true, AGI = true, SP = true, HEAL = true,
+    CRIT = true, HIT = true, HASTE = true,
+    MH_DPS = true, OH_DPS = true, TWOHAND_DPS = true, RANGED_DPS = true,
+}
+local SURV_STATS = {
+    STA = true, ARMOR = true, DEF = true, DODGE = true, PARRY = true,
+    BLOCK = true, BLOCK_VAL = true,
+    FIRE_RES = true, NATURE_RES = true, FROST_RES = true, SHADOW_RES = true, ARCANE_RES = true,
+}
+local SUSTAIN_STATS = {
+    INT = true, SPI = true, MP5 = true,
+}
+
+-- Deterministic plain-English takeaway ("More damage, less survivability" / "Stronger across the board")
+local function BuildTakeawayLine(cmp, specCfg)
+    if not cmp or not cmp.statDiffs or #cmp.statDiffs == 0 then return nil, false end
+
+    local stW = specCfg and specCfg.modes and specCfg.modes.ST
+    local isHealer = stW and ((stW.HEAL or 0) > (stW.SP or 0) * 1.15) and ((stW.HEAL or 0) > 0.3)
+    local offLabel = isHealer and "healing" or "damage"
+
+    local offPts, survPts, sustPts = 0, 0, 0
+    for _, diff in ipairs(cmp.statDiffs) do
+        local p = diff.deltaPts or 0
+        if OFFENSE_STATS[diff.stat] then
+            offPts = offPts + p
+        elseif SURV_STATS[diff.stat] then
+            survPts = survPts + p
+        elseif SUSTAIN_STATS[diff.stat] then
+            sustPts = sustPts + p
+        end
+    end
+
+    local THRESH = 0.4
+    local gains, losses = {}, {}
+    local function CheckBucket(pts, lbl)
+        if pts >= THRESH then table.insert(gains, lbl)
+        elseif pts <= -THRESH then table.insert(losses, lbl) end
+    end
+    CheckBucket(offPts, offLabel)
+    CheckBucket(survPts, "survivability")
+    CheckBucket(sustPts, "sustain")
+
+    if #gains > 0 and #losses > 0 then
+        local txt = "Trade-off: More " .. table.concat(gains, " & ") .. ", less " .. table.concat(losses, " & ")
+        return GSF.ColorText(txt, GSF.COLORS.YELLOW_HEX), true
+    elseif #gains >= 2 then
+        return GSF.ColorText("Stronger across the board", GSF.COLORS.GREEN_HEX), false
+    elseif #gains == 1 then
+        return GSF.ColorText("More " .. gains[1], GSF.COLORS.GREEN_HEX), false
+    elseif #losses >= 2 then
+        return GSF.ColorText("Weaker across the board", GSF.COLORS.RED_HEX), false
+    elseif #losses == 1 then
+        return GSF.ColorText("Less " .. losses[1], GSF.COLORS.RED_HEX), false
+    end
+    return nil, false
+end
+
+local MODE_SHORT_LABELS = {
+    ST       = "ST",
+    AOE      = "AoE",
+    LEVELING = "Leveling",
+    PVP      = "PvP",
+}
+local ALL_MODES_ORDER = { "ST", "AOE", "LEVELING", "PVP" }
+
 local function GetOrComputeTooltipData(link, mode, specKey)
     local strip = (not GearSimForeverDB) or (GearSimForeverDB.stripEnchants ~= false)
+    local showCrossModes = (not GearSimForeverDB) or (GearSimForeverDB.showBothModesInTooltip ~= false)
     local offSpec = (GSF.GetOffSpecTarget and GSF.GetOffSpecTarget()) or "OFF"
     local evalLink = strip and (GSF.StatExtractor.StripEnchantFromLink(link) or link) or link
-    local key = evalLink .. "|" .. mode .. "|" .. specKey .. "|" .. (strip and "S" or "E") .. "|" .. offSpec
+    local key = evalLink .. "|" .. mode .. "|" .. specKey .. "|" .. (strip and "S" or "E") .. "|" .. (showCrossModes and "M" or "m") .. "|" .. offSpec
     local cached = tipCache[key]
     if cached then
         return cached
     end
 
     local cmp = GSF.Scorer.CompareItem(link, mode, specKey)
-    local altCmp = nil
-    local altMode = nil
-    if cmp and GearSimForeverDB.showBothModesInTooltip and (mode == "ST" or mode == "AOE") then
-        altMode = (mode == "ST") and "AOE" or "ST"
-        altCmp = GSF.Scorer.CompareItem(link, altMode, specKey)
+    local otherModes = nil
+    if cmp and showCrossModes then
+        otherModes = {}
+        for _, mKey in ipairs(ALL_MODES_ORDER) do
+            if mKey ~= mode then
+                local mCmp = GSF.Scorer.CompareItem(link, mKey, specKey)
+                if mCmp and mCmp.verdict == "UPGRADE" then
+                    table.insert(otherModes, {
+                        mode  = mKey,
+                        label = MODE_SHORT_LABELS[mKey] or mKey,
+                        delta = mCmp.delta,
+                        pct   = mCmp.pct,
+                    })
+                end
+            end
+        end
     end
     local otherSpecs = cmp and GSF.Scorer.FindOtherSpecUpgrades(link, mode, specKey) or nil
     local offSpecPvP = nil
@@ -101,8 +198,7 @@ local function GetOrComputeTooltipData(link, mode, specKey)
 
     cached = {
         cmp        = cmp,
-        altMode    = altMode,
-        altCmp     = altCmp,
+        otherModes = otherModes,
         otherSpecs = otherSpecs,
         offSpecPvP = offSpecPvP,
         partyUps   = partyUps,
@@ -170,15 +266,10 @@ local function AppendComparisonToTooltip(tooltip, link)
         return
     end
 
-    local altText = ""
-    if data.altCmp and data.altMode then
-        local altLabel = (data.altMode == "ST") and "Single Target" or "AoE"
-        local altHex = VerdictColor(data.altCmp.verdict)
-        altText = GSF.ColorText("  |  " .. altLabel .. ": ", GSF.COLORS.MUTED_HEX)
-               .. GSF.ColorText(GSF.FormatSigned(data.altCmp.delta, 1), altHex)
-    end
-
     tooltip:AddLine(" ")
+
+    local isCompactPref = (GearSimForeverDB and GearSimForeverDB.compactTooltip ~= false)
+    local expanded = (not isCompactPref) or IsExpandModifierDown()
 
     local vHex = VerdictColor(cmp.verdict)
     local pctStr = cmp.pct and (" (" .. GSF.FormatSigned(cmp.pct, 1) .. "%)") or ""
@@ -189,10 +280,16 @@ local function AppendComparisonToTooltip(tooltip, link)
     local setBreakTag = cmp.breaksSet and GSF.ColorText(" [breaks set]", GSF.COLORS.YELLOW_HEX) or ""
     tooltip:AddDoubleLine(
         GSF.ColorText("GearSim", GSF.COLORS.ACCENT_HEX) .. GSF.ColorText(" (" .. specLabel .. " • " .. modeDisplay .. ")", GSF.COLORS.MUTED_HEX),
-        GSF.ColorText(verdictWord .. ": " .. GSF.FormatSigned(cmp.delta, 1) .. pctStr, vHex) .. setBreakTag .. altText
+        GSF.ColorText(verdictWord .. ": " .. GSF.FormatSigned(cmp.delta, 1) .. pctStr, vHex) .. setBreakTag
     )
 
-    if cmp.summaryLabel then
+    -- Plain-English takeaway (always shown in Compact mode; also shown on Trade-offs in Detailed mode)
+    local takeawayLine, isTradeoff = BuildTakeawayLine(cmp, specCfg)
+    if takeawayLine and ((not expanded) or isTradeoff) then
+        tooltip:AddLine("  " .. takeawayLine, 1, 1, 1, true)
+    end
+
+    if expanded and cmp.summaryLabel then
         tooltip:AddLine(GSF.ColorText("  " .. cmp.summaryLabel, GSF.COLORS.MUTED_HEX), 1, 1, 1, true)
     end
 
@@ -200,28 +297,43 @@ local function AppendComparisonToTooltip(tooltip, link)
         tooltip:AddLine("  " .. GSF.ColorText("* On your GearSim Wishlist", GSF.COLORS.YELLOW_HEX))
     end
 
-    local maxLines = (GearSimForeverDB and GearSimForeverDB.maxWhyLines) or 4
-    local shown = 0
-    for _, diff in ipairs(cmp.statDiffs) do
-        if shown >= maxLines then break end
-        if math.abs(diff.deltaPts) >= 0.1 or math.abs(diff.deltaVal) >= 0.1 then
-            local valHex = (diff.deltaPts > 0.05 and GSF.COLORS.GREEN_HEX)
-                        or (diff.deltaPts < -0.05 and GSF.COLORS.RED_HEX)
-                        or GSF.COLORS.MUTED_HEX
-            local ptsStr = (math.abs(diff.deltaPts) >= 0.05)
-                and GSF.ColorText("(" .. GSF.FormatSigned(diff.deltaPts, 1) .. " pts)", valHex)
-                or GSF.ColorText("(0 pts)", GSF.COLORS.MUTED_HEX)
+    if expanded then
+        local maxLines = (GearSimForeverDB and GearSimForeverDB.maxWhyLines) or 4
+        local shown = 0
+        for _, diff in ipairs(cmp.statDiffs) do
+            if shown >= maxLines then break end
+            if math.abs(diff.deltaPts) >= 0.1 or math.abs(diff.deltaVal) >= 0.1 then
+                local valHex = (diff.deltaPts > 0.05 and GSF.COLORS.GREEN_HEX)
+                            or (diff.deltaPts < -0.05 and GSF.COLORS.RED_HEX)
+                            or GSF.COLORS.MUTED_HEX
+                local ptsStr = (math.abs(diff.deltaPts) >= 0.05)
+                    and GSF.ColorText("(" .. GSF.FormatSigned(diff.deltaPts, 1) .. " pts)", valHex)
+                    or GSF.ColorText("(0 pts)", GSF.COLORS.MUTED_HEX)
 
-            tooltip:AddDoubleLine(
-                "  " .. GSF.ColorText(GSF.FormatStatDelta(diff), valHex),
-                ptsStr
-            )
-            shown = shown + 1
+                tooltip:AddDoubleLine(
+                    "  " .. GSF.ColorText(GSF.FormatStatDelta(diff), valHex),
+                    ptsStr
+                )
+                shown = shown + 1
+            end
         end
     end
 
     for _, alert in ipairs(cmp.capAlerts or {}) do
         tooltip:AddLine("  " .. GSF.ColorText("! " .. alert, GSF.COLORS.YELLOW_HEX), 1, 1, 1, true)
+    end
+
+    if data.otherModes and #data.otherModes > 0 then
+        local mParts = {}
+        for _, om in ipairs(data.otherModes) do
+            local pStr = om.pct and (" (" .. GSF.FormatSigned(om.pct, 1) .. "%)") or ""
+            table.insert(mParts, om.label .. " " .. GSF.FormatSigned(om.delta, 1) .. pStr)
+        end
+        tooltip:AddLine(
+            "  " .. GSF.ColorText("Other modes: ", GSF.COLORS.MUTED_HEX)
+            .. GSF.ColorText(table.concat(mParts, ", "), GSF.COLORS.GREEN_HEX),
+            1, 1, 1, true
+        )
     end
 
     if data.otherSpecs and #data.otherSpecs > 0 then
@@ -251,13 +363,19 @@ local function AppendComparisonToTooltip(tooltip, link)
 
     AppendPartyUpgradeLines(tooltip, data.partyUps)
 
-    if cmp.specialNotes and #cmp.specialNotes > 0 then
+    if expanded and cmp.specialNotes and #cmp.specialNotes > 0 then
         for i = 1, math.min(2, #cmp.specialNotes) do
             tooltip:AddLine(
                 "  " .. GSF.ColorText("* " .. cmp.specialNotes[i], GSF.COLORS.ACCENT_HEX),
                 1, 1, 1, true
             )
         end
+    end
+
+    if not expanded then
+        tooltip:AddLine(
+            "  " .. GSF.ColorText("Hold [" .. GetExpandKeyLabel() .. "] for stat breakdown", GSF.COLORS.MUTED_HEX)
+        )
     end
 end
 
@@ -314,6 +432,24 @@ function Tip.Init()
             end
         end)
     end
+
+    -- Live-refresh hovered tooltip when pressing/releasing the expand modifier key (Alt / Shift / Ctrl)
+    local modFrame = CreateFrame("Frame")
+    modFrame:RegisterEvent("MODIFIER_STATE_CHANGED")
+    modFrame:SetScript("OnEvent", function(_, _, modKey)
+        if not GearSimForeverDB or GearSimForeverDB.showTooltip == false or GearSimForeverDB.compactTooltip == false then return end
+        local cfgKey = GearSimForeverDB.tooltipExpandKey or "ALT"
+        if not modKey or not modKey:find(cfgKey, 1, true) then return end
+        if InCombatLockdown() then return end
+        if not (GameTooltip and GameTooltip:IsShown() and tooltipInjected[GameTooltip]) then return end
+        local owner = GameTooltip:GetOwner()
+        if owner and owner.GetScript and owner.IsMouseOver and owner:IsMouseOver() then
+            local onEnter = owner:GetScript("OnEnter")
+            if onEnter then
+                pcall(onEnter, owner)
+            end
+        end
+    end)
 end
 
 GSF.RegisterCallback("ADDON_READY", function() Tip.Init() end)

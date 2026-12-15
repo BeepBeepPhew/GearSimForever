@@ -3,7 +3,7 @@
 ## Title: |cff1aa6b7GearSim|r Forever
 ## Notes: Transparent gear & enchant advisor for WoW Forever — WoWSims-calibrated ST/AoE/Leveling/PvP profiles, smart 1H+OH vs 2H pairing, 1-60 Readiness Scale, Gear to Get + Where to Go + Map Pins, Dynamic Enchants, PartySync Inspector, 6 Themes (incl. 9 Class Themes) & Bag/Quest/Loot overlays.
 ## Author: BeepBeepPhew & Antigravity
-## Version: 1.0.0
+## Version: 1.0.1
 ## IconTexture: Interface\Icons\INV_Misc_Gear_01
 ## Category-enUS: Combat
 ## DefaultState: enabled

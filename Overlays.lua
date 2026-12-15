@@ -206,7 +206,8 @@ local function DoRefreshBagArrows()
     local arrowsEnabled = (not GearSimForeverDB) or (GearSimForeverDB.showBagArrows ~= false)
     local merchantOpen = (MerchantFrame and MerchantFrame:IsShown()) and (not InCombatLockdown())
     local guardUpgrades = merchantOpen and (not GearSimForeverDB or GearSimForeverDB.sellGuard ~= false)
-    local guardBoE = merchantOpen and (GearSimForeverDB and GearSimForeverDB.sellGuardBoE == true)
+    local boeMinQ = (GearSimForeverDB and tonumber(GearSimForeverDB.sellGuardBoEMinQuality)) or 0
+    local guardBoE = merchantOpen and (boeMinQ >= 2)
     local guardActive = guardUpgrades or guardBoE
 
     if not guardActive then
@@ -313,7 +314,7 @@ local function DoRefreshBagArrows()
             local link = GSF.API.GetContainerItemLink(bag, slot)
             if link and not confirmedSellLinks[link] then
                 local _, _, quality, _, _, _, _, _, _, _, sellPrice, _, _, bindType = GSF.API.GetItemInfo(link)
-                if not reason and guardBoE and bindType == 2 and quality and quality >= 2 and not IsBagSlotBound(bag, slot) then
+                if not reason and guardBoE and bindType == 2 and quality and quality >= boeMinQ and not IsBagSlotBound(bag, slot) then
                     local qMeta = BOE_QUALITY_META[quality] or BOE_QUALITY_META[2]
                     reason = string.format("|cff%sUnbound %s BoE (Auction House)|r", qMeta.hex, qMeta.label)
                 end

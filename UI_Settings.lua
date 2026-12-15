@@ -197,13 +197,29 @@ function UI.BuildSettingsTab(f, sidebar)
             f.RefreshSettingsTab()
         end)
 
+    local BOE_GUARD_OPTIONS = {
+        { q = 0, label = "Off",       hex = GSF.COLORS.MUTED_HEX },
+        { q = 2, label = "Uncommon+", hex = "1eff00" },
+        { q = 3, label = "Rare+",     hex = "0070dd" },
+        { q = 4, label = "Epic+",     hex = "a335ee" },
+    }
     settingsPanel.rowSellGuardBoE = CreateToggleRow(leftCard, -290, "Protect Unbound BoEs (AH)",
-        "Unbound BoE Sell Guard", "Also blocks right-click vendoring of unbound Uncommon/Rare/Epic Bind-on-Equip items so you don't accidentally vendor valuable Auction House drops.",
+        "Unbound BoE Sell Guard (Rarity Filter)", "Blocks right-click vendoring of unbound Bind-on-Equip items at or above the selected rarity (e.g. Rare+ protects Rare, Epic, and Legendary BoEs) so you don't accidentally vendor Auction House drops.",
         function()
-            GearSimForeverDB.sellGuardBoE = not (GearSimForeverDB.sellGuardBoE == true)
+            local curQ = tonumber(GearSimForeverDB.sellGuardBoEMinQuality) or 0
+            local nextQ = 0
+            for i, opt in ipairs(BOE_GUARD_OPTIONS) do
+                if opt.q == curQ then
+                    nextQ = BOE_GUARD_OPTIONS[(i % #BOE_GUARD_OPTIONS) + 1].q
+                    break
+                end
+            end
+            GearSimForeverDB.sellGuardBoEMinQuality = nextQ
             GSF.FireCallback("SETTINGS_CHANGED")
             f.RefreshSettingsTab()
         end)
+    settingsPanel.rowSellGuardBoE.btn:SetWidth(82)
+    settingsPanel.BOE_GUARD_OPTIONS = BOE_GUARD_OPTIONS
 
     -- Off-Spec / Secondary-Spec Bag Tracking cycler at bottom of Left Card
     local offSpecRow = CreateFrame("Frame", nil, leftCard)
@@ -411,7 +427,14 @@ function UI.BuildSettingsTab(f, sidebar)
         SetToggleLabel(settingsPanel.rowUnreleasedGear, GearSimForeverDB.hideUnreleased ~= false)
         SetToggleLabel(settingsPanel.rowUnreleasedEnch, GearSimForeverDB.hideUnreleasedEnchants ~= false)
         SetToggleLabel(settingsPanel.rowSellGuard,      GearSimForeverDB.sellGuard ~= false)
-        SetToggleLabel(settingsPanel.rowSellGuardBoE,   GearSimForeverDB.sellGuardBoE == true)
+        if settingsPanel.rowSellGuardBoE and settingsPanel.BOE_GUARD_OPTIONS then
+            local curQ = tonumber(GearSimForeverDB.sellGuardBoEMinQuality) or 0
+            local opt = settingsPanel.BOE_GUARD_OPTIONS[1]
+            for _, o in ipairs(settingsPanel.BOE_GUARD_OPTIONS) do
+                if o.q == curQ then opt = o break end
+            end
+            settingsPanel.rowSellGuardBoE.btn.label:SetText(GSF.ColorText(opt.label, opt.hex))
+        end
 
         if settingsPanel.offSpecBtn then
             local curOS = GSF.GetOffSpecTarget()

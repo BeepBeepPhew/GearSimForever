@@ -28,6 +28,7 @@ local SHORT_TOKEN_NAMES = {
 local sendQueue = {}
 local sendTickerActive = false
 local lastHelloTime = {}
+local lastPeerShareTime = {}
 local myNameFull = nil
 
 local function GetMySenderKey()
@@ -54,14 +55,14 @@ local function EstimateMerchantGoldDiscount()
     local disc = 0
     if UnitExists("npc") and UnitReaction then
         local reaction = UnitReaction("npc", "player")
-        if reaction and reaction >= 6 then
+        if type(reaction) == "number" and reaction >= 6 then
             disc = disc + 0.10
         end
     end
     if UnitPVPRank then
         local rank = UnitPVPRank("player")
         -- UnitPVPRank: 0 = none, 5 = Rank 1, 6 = Rank 2, 7 = Rank 3 (Sergeant -> 10% discount)
-        if rank and rank >= 7 then
+        if type(rank) == "number" and rank >= 7 then
             disc = disc + 0.10
         end
     end
@@ -289,7 +290,7 @@ function VS.ScanMerchant()
         local itemID = link and GSF.StatExtractor and GSF.StatExtractor.GetItemIDFromLink(link)
         if itemID and itemID > 0 then
             local price, quantity, extendedCost = FetchMerchantItemInfo(i)
-            -- Only store equippable gear or items tracked in GearDB (avoid cluttering DB with food/reagents)
+            -- Only store equippable gear (avoid cluttering DB with food/reagents)
             local isEquip = false
             if GSF.API and GSF.API.GetItemInfoInstant then
                 local _, _, _, equipLoc = GSF.API.GetItemInfoInstant(itemID)
@@ -297,20 +298,18 @@ function VS.ScanMerchant()
                     isEquip = true
                 end
             end
-            if not isEquip and GSF.GearDB and GSF.GearDB.GetByID and GSF.GearDB.GetByID(itemID) then
-                isEquip = true
-            end
 
             if isEquip and (quantity or 1) == 1 then
                 local baseCopper = NormalizeCopperToBase(price or 0, disc)
                 local alts = nil
                 if extendedCost and GetMerchantItemCostInfo and GetMerchantItemCostItem then
-                    local costCount = GetMerchantItemCostInfo(i) or 0
+                    local okC, costCount = pcall(GetMerchantItemCostInfo, i)
+                    costCount = (okC and type(costCount) == "number") and costCount or 0
                     if costCount > 0 then
                         alts = {}
                         for j = 1, costCount do
-                            local tex, itemValue, itemLink, currencyName = GetMerchantItemCostItem(i, j)
-                            if itemValue and itemValue > 0 then
+                            local okI, tex, itemValue, itemLink, currencyName = pcall(GetMerchantItemCostItem, i, j)
+                            if okI and type(itemValue) == "number" and itemValue > 0 then
                                 local costItemID = itemLink and GSF.StatExtractor.GetItemIDFromLink(itemLink)
                                 if costItemID and costItemID > 0 then
                                     table.insert(alts, { id = costItemID, n = itemValue })
@@ -378,6 +377,7 @@ local function OnAddonMessage(prefix, message, channel, sender)
 
     local cmd = message:sub(1, 2)
     if cmd == "U|" then
+        if channel then lastPeerShareTime[channel] = GetTime() end
         local idStr, gStr, altStr, npc = message:match("^U|(%d+)|(%d+)|([^|]+)|(.*)$")
         local itemID = tonumber(idStr)
         local baseCopper = tonumber(gStr)
@@ -402,14 +402,21 @@ local function OnAddonMessage(prefix, message, channel, sender)
     elseif cmd == "H|" then
         local peerCount = tonumber(message:match("^H|(%d+)$")) or 0
         local myCount = VS.GetCount()
-        if myCount > peerCount and channel then
-            -- Share up to 10 entries gently over the throttled queue
-            local sent = 0
-            for itemID, rec in pairs(GearSimForeverDB.vendorPrices) do
-                if sent >= 10 then break end
-                EnqueueSyncMessage(BuildUpdatePayload(itemID, rec), channel)
-                sent = sent + 1
-            end
+        if myCount > peerCount and channel and C_Timer and C_Timer.After then
+            -- Random jitter + peer-share suppression prevents guild broadcast storms
+            local delay = 1.5 + (math.random() * 5.0)
+            local reqTime = GetTime()
+            C_Timer.After(delay, function()
+                if not GearSimForeverDB or GearSimForeverDB.vendorSync == false then return end
+                if (lastPeerShareTime[channel] or 0) >= reqTime - 25 then return end
+                lastPeerShareTime[channel] = GetTime()
+                local sent = 0
+                for itemID, rec in pairs(GearSimForeverDB.vendorPrices or {}) do
+                    if sent >= 8 then break end
+                    EnqueueSyncMessage(BuildUpdatePayload(itemID, rec), channel)
+                    sent = sent + 1
+                end
+            end)
         end
     end
 end

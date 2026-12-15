@@ -58,6 +58,7 @@ end
 
 local presetMenuFrame = nil
 local activePresetName = nil
+local activePresetProfileKey = nil
 
 if StaticPopupDialogs and not StaticPopupDialogs["GEARSIMFOREVER_SAVE_PRESET"] then
     StaticPopupDialogs["GEARSIMFOREVER_SAVE_PRESET"] = {
@@ -137,6 +138,11 @@ function UI.RefreshWeightsTab()
             panel.profileCard.resetBtn.label:SetText(GSF.ColorText("Reset to Defaults", GSF.COLORS.MUTED_HEX))
         end
         if panel.profileCard.presetBtn then
+            local curKey = GSF.GetProfileKey()
+            if activePresetProfileKey and activePresetProfileKey ~= curKey then
+                activePresetName = nil
+                activePresetProfileKey = nil
+            end
             local presets = GearSimForeverCharDB and GearSimForeverCharDB.savedWeightPresets or {}
             local funList = GSF.FUN_PRESETS and GSF.FUN_PRESETS[GSF.GetPlayerClass()] or {}
             local cnt = #funList
@@ -462,6 +468,7 @@ function UI.BuildWeightsTab(f, sidebar)
                 row.txt:SetText(GSF.ColorText(pName, hex))
                 row:SetScript("OnClick", function()
                     activePresetName = pName
+                    activePresetProfileKey = GSF.GetProfileKey()
                     presetMenuFrame:Hide()
                     GSF.LoadWeightPreset(pName)
                 end)
@@ -490,6 +497,7 @@ function UI.BuildWeightsTab(f, sidebar)
                 end
                 row:SetScript("OnClick", function()
                     activePresetName = fp.label
+                    activePresetProfileKey = GSF.GetProfileKey(nil, nil, fp.targetMode or GSF.GetActiveMode())
                     presetMenuFrame:Hide()
                     GSF.ApplyFunPreset(fp.key)
                 end)

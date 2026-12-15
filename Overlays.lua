@@ -529,7 +529,7 @@ end
 -- 5. TAINT-FREE UPGRADE SELL GUARD (Instant Zero-Cost Buyback + Confirm Popup)
 -- =============================================================================
 local confirmedSellLinks = {} -- [link] = true for the current merchant visit
-local pendingSellGuard = nil  -- { link, reason, expires }
+local pendingSellGuards = {}  -- array of { bag, slot, link, reason, expires }
 
 local function FindItemInBagsByLink(targetLink)
     for bag = 0, (NUM_BAG_SLOTS or 4) do
@@ -608,24 +608,35 @@ StaticPopupDialogs["GSF_SELL_GUARD"] = {
 }
 
 local function TryRecoverPendingSale()
-    if not pendingSellGuard then return end
-    if GetTime() > (pendingSellGuard.expires or 0) or not (MerchantFrame and MerchantFrame:IsShown()) then
-        pendingSellGuard = nil
+    if #pendingSellGuards == 0 then return end
+    if not (MerchantFrame and MerchantFrame:IsShown()) then
+        wipe(pendingSellGuards)
         return
     end
     if not GetNumBuybackItems or not GetBuybackItemLink or not BuybackItem then
-        pendingSellGuard = nil
+        wipe(pendingSellGuards)
         return
     end
+    local now = GetTime()
     local n = GetNumBuybackItems() or 0
-    for i = n, 1, -1 do
-        local bbLink = GetBuybackItemLink(i)
-        if bbLink == pendingSellGuard.link then
-            local saved = pendingSellGuard
-            pendingSellGuard = nil
-            BuybackItem(i)
-            StaticPopup_Show("GSF_SELL_GUARD", saved.link, saved.reason, { link = saved.link })
-            return
+    for idx = #pendingSellGuards, 1, -1 do
+        local entry = pendingSellGuards[idx]
+        if now > (entry.expires or 0) then
+            table.remove(pendingSellGuards, idx)
+        else
+            -- Only buy back if the item actually left its (bag, slot) — prevents false buyback of an older copy!
+            local stillThere = GSF.API.GetContainerItemLink(entry.bag, entry.slot) == entry.link
+            if not stillThere then
+                for i = n, 1, -1 do
+                    local bbLink = GetBuybackItemLink(i)
+                    if bbLink == entry.link then
+                        table.remove(pendingSellGuards, idx)
+                        BuybackItem(i)
+                        StaticPopup_Show("GSF_SELL_GUARD", entry.link, entry.reason, { link = entry.link })
+                        return
+                    end
+                end
+            end
         end
     end
 end
@@ -633,20 +644,27 @@ end
 local function OnAttemptSellContainerItem(bag, slot)
     if not GearSimForeverDB or GearSimForeverDB.sellGuard == false then return end
     if not (MerchantFrame and MerchantFrame:IsShown()) then return end
+    if InRepairMode and InRepairMode() then return end
     if InCombatLockdown() then return end
     if not bag or not slot then return end
 
     local link = GSF.API.GetContainerItemLink(bag, slot)
     if not link or confirmedSellLinks[link] then return end
 
+    -- Skip unsellable items (0 vendor value) so we never trigger a phantom buyback
+    local _, _, _, _, _, _, _, _, _, _, sellPrice = GSF.API.GetItemInfo(link)
+    if not sellPrice or sellPrice <= 0 then return end
+
     local reason = GetSellGuardReason(link, bag, slot)
     if not reason then return end
 
-    pendingSellGuard = {
+    table.insert(pendingSellGuards, {
+        bag     = bag,
+        slot    = slot,
         link    = link,
         reason  = reason,
         expires = GetTime() + 2.5,
-    }
+    })
     if C_Timer and C_Timer.After then
         C_Timer.After(0.12, TryRecoverPendingSale)
         C_Timer.After(0.35, TryRecoverPendingSale)
@@ -680,7 +698,7 @@ ovFrame:SetScript("OnEvent", function(_, event)
     elseif event == "MERCHANT_UPDATE" then
         TryRecoverPendingSale()
     elseif event == "MERCHANT_CLOSED" then
-        pendingSellGuard = nil
+        wipe(pendingSellGuards)
         wipe(confirmedSellLinks)
     end
 end)

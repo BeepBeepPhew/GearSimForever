@@ -700,6 +700,16 @@ function GSF.GetOffSpecOptions()
                 table.insert(opts, { key = spKey, label = sp.label or spKey })
             end
         end
+        -- Include extra standard specs (e.g. Druid FERAL_TANK)
+        local extras = {}
+        for spKey, sp in pairs(classData.specs) do
+            if not seen[spKey] and not sp.niche then
+                seen[spKey] = true
+                table.insert(extras, { key = spKey, label = sp.label or spKey })
+            end
+        end
+        table.sort(extras, function(a, b) return a.label < b.label end)
+        for _, e in ipairs(extras) do table.insert(opts, e) end
     end
     table.insert(opts, { key = "PVP", label = "PvP / Twink" })
     table.insert(opts, { key = "ANY", label = "Any Other Spec" })

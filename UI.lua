@@ -680,6 +680,12 @@ GSF.RegisterCallback("WISHLIST_CHANGED", function()
     end
 end)
 
+GSF.RegisterCallback("VENDOR_PRICES_UPDATED", function()
+    if UI.mainFrame and UI.mainFrame:IsShown() and activeTab == "GETGEAR" then
+        UI.RefreshGearToGetTab(true)
+    end
+end)
+
 GSF.RegisterCallback("PROFILE_CHANGED", function()
     UI.InvalidateGearQueryCache()
     UI.Refresh(false)

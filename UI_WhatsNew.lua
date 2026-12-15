@@ -344,3 +344,14 @@ function UI.ShowWhatsNew(versionKey)
     f:Show()
     f:Raise()
 end
+
+GSF.RegisterCallback("THEME_CHANGED", function()
+    if whatsNewFrame then
+        if whatsNewFrame.topAccent then
+            whatsNewFrame.topAccent:SetColorTexture(GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3], 0.95)
+        end
+        if whatsNewFrame:IsShown() then
+            RenderSelectedVersion()
+        end
+    end
+end)

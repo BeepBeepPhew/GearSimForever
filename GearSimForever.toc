@@ -28,4 +28,5 @@ UI_GearToGet.lua
 UI_Weights.lua
 UI_Settings.lua
 UI_Guide.lua
+UI_WhatsNew.lua
 UI.lua

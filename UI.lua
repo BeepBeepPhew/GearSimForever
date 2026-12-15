@@ -343,6 +343,7 @@ function UI.Refresh(updateModel)
     local stripOn = (GearSimForeverDB and GearSimForeverDB.stripEnchants ~= false)
     f.stripBtn.label:SetText("Base Stats Only: " .. (stripOn and "ON" or "OFF"))
     UI.RefreshPartyPill()
+    if UI.RefreshWhatsNewButton then UI.RefreshWhatsNewButton() end
 
     if activeTab == "GEAR" then
         UI.RefreshGearTab(f, mode, specKey, updateModel)
@@ -519,6 +520,59 @@ local function CreateMainFrame()
         btn:SetScript("OnClick", function() SwitchTab(item.key) end)
         f.navButtons[item.key] = btn
     end
+
+    -- Sidebar Footer: Non-invasive "What's New" version pill (shows subtle NEW badge until viewed)
+    local wnBtn = CreateFrame("Button", nil, sidebar, "BackdropTemplate")
+    wnBtn:SetSize(148, 34)
+    wnBtn:SetPoint("BOTTOMLEFT", 10, 12)
+    UI.StyleBox(wnBtn, GSF.COLORS.BG_PANEL, GSF.COLORS.BORDER, nil, true)
+
+    local wnIc = wnBtn:CreateTexture(nil, "ARTWORK")
+    wnIc:SetSize(18, 18); wnIc:SetPoint("LEFT", 8, 0)
+    wnIc:SetTexture("Interface\\Icons\\INV_Scroll_03"); wnIc:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
+    local wnTxt = wnBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    wnTxt:SetPoint("LEFT", wnIc, "RIGHT", 7, 4)
+    wnTxt:SetText(GSF.ColorText("What's New", GSF.COLORS.WHITE_HEX))
+
+    local wnVer = wnBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    wnVer:SetPoint("TOPLEFT", wnTxt, "BOTTOMLEFT", 0, -1)
+    wnVer:SetText(GSF.ColorText("v" .. GSF.VERSION, GSF.COLORS.MUTED_HEX))
+    wnBtn.verText = wnVer
+
+    local wnBadge = wnBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    wnBadge:SetPoint("RIGHT", -8, 0)
+    wnBadge:SetText(GSF.ColorText("NEW", GSF.COLORS.YELLOW_HEX))
+    wnBtn.newBadge = wnBadge
+
+    wnBtn:SetScript("OnClick", function()
+        if UI.ShowWhatsNew then UI.ShowWhatsNew() end
+    end)
+    wnBtn:SetScript("OnEnter", function(self)
+        self:SetBackdropBorderColor(GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3], 1)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine("What's New in GearSim Forever", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
+        GameTooltip:AddLine("View release notes and version history (/gsf whatsnew).", 0.86, 0.90, 0.94, true)
+        GameTooltip:Show()
+    end)
+    wnBtn:SetScript("OnLeave", function(self)
+        GameTooltip:Hide()
+        if UI.RefreshWhatsNewButton then UI.RefreshWhatsNewButton() end
+    end)
+    f.whatsNewBtn = wnBtn
+
+    function UI.RefreshWhatsNewButton()
+        if not f.whatsNewBtn then return end
+        local unread = UI.HasUnreadWhatsNew and UI.HasUnreadWhatsNew()
+        f.whatsNewBtn.newBadge:SetShown(unread == true)
+        f.whatsNewBtn.verText:SetText(GSF.ColorText("v" .. GSF.VERSION, unread and GSF.COLORS.ACCENT_HEX or GSF.COLORS.MUTED_HEX))
+        if unread then
+            f.whatsNewBtn:SetBackdropBorderColor(GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3], 0.90)
+        else
+            f.whatsNewBtn:SetBackdropBorderColor(GSF.COLORS.BORDER[1], GSF.COLORS.BORDER[2], GSF.COLORS.BORDER[3], 0.70)
+        end
+    end
+    UI.RefreshWhatsNewButton()
 
     -- Build all 5 modular tabs
     UI.BuildGearTab(f, sidebar)

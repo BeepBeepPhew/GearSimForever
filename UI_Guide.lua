@@ -56,7 +56,7 @@ local GUIDE_SECTIONS = {
             .. "• Ctrl + Click any item -> Preview in Dressing Room.\n"
             .. "• 6 Live UI Themes (Settings): Midnight Slate, Classic Warcraft, Dalaran, Horde, Alliance, and a dynamic Class Theme (custom Warcraft aesthetics for all 9 classes).\n"
             .. "• Minimap Icon: Left-Click toggles window • Right-Click cycles ST / AoE / Leveling / PvP • Drag to move.\n"
-            .. "• Slash Commands: /gsf (open), /gsf st | aoe | lvl | pvp, /gsf enchants, /gsf party, /gsf debug."
+            .. "• Slash Commands: /gsf (open), /gsf st | aoe | lvl | pvp, /gsf enchants, /gsf party, /gsf whatsnew, /gsf debug."
     },
 }
 
@@ -73,6 +73,11 @@ function UI.BuildGuideTab(f, sidebar)
     local gSub = guidePanel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     gSub:SetPoint("TOPLEFT", gTitle, "BOTTOMLEFT", 0, -4)
     gSub:SetText(GSF.ColorText("Transparent math, smart weapon pairing, and quick tips for WoW Forever.", GSF.COLORS.MUTED_HEX))
+
+    local wnGuideBtn = UI.CreateButton(guidePanel, 112, 24, "What's New", function()
+        if UI.ShowWhatsNew then UI.ShowWhatsNew() end
+    end)
+    wnGuideBtn:SetPoint("TOPRIGHT", -18, -16)
 
     local scroll = CreateFrame("ScrollFrame", nil, guidePanel)
     scroll:SetPoint("TOPLEFT", 16, -54)

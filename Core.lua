@@ -419,6 +419,7 @@ local ACCOUNT_DEFAULTS = {
     myLvlBelow = 6,
     myLvlAbove = 6,
     maxWhyLines = 4,
+    lastSeenVersion = "",
 }
 
 local CHAR_DEFAULTS = {
@@ -824,7 +825,12 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1)
         GSF.ApplyThemeColors(GearSimForeverDB.theme)
 
         GSF.FireCallback("ADDON_READY")
-        GSF.Print("v" .. GSF.VERSION .. " loaded. Type " .. GSF.ColorText("/gsf", GSF.COLORS.ACCENT_HEX) .. " to open.")
+        if GearSimForeverDB.lastSeenVersion and GearSimForeverDB.lastSeenVersion ~= "" and GearSimForeverDB.lastSeenVersion ~= GSF.VERSION then
+            GSF.Print("Updated to " .. GSF.ColorText("v" .. GSF.VERSION, GSF.COLORS.ACCENT_HEX)
+                .. "! Type " .. GSF.ColorText("/gsf whatsnew", GSF.COLORS.YELLOW_HEX) .. " or click What's New in the sidebar.")
+        else
+            GSF.Print("v" .. GSF.VERSION .. " loaded. Type " .. GSF.ColorText("/gsf", GSF.COLORS.ACCENT_HEX) .. " to open.")
+        end
     elseif event == "PLAYER_ENTERING_WORLD" then
         GSF.FireCallback("GEAR_CHANGED", true)
     elseif event == "PLAYER_EQUIPMENT_CHANGED" then
@@ -864,6 +870,10 @@ SlashCmdList["GEARSIMFOREVER"] = function(rawMsg)
     elseif msg == "pvp" or msg == "twink" then
         GSF.SetActiveMode("PVP")
         GSF.Print("Mode set to PvP / Twink (Stamina & burst weighted, PvP Hit Cap).")
+    elseif msg == "whatsnew" or msg == "changelog" or msg == "news" then
+        if GSF.UI and GSF.UI.ShowWhatsNew then
+            GSF.UI.ShowWhatsNew()
+        end
     elseif msg == "party" or msg:find("^party%s+") then
         if GSF.PartySync and GSF.PartySync.PrintStatus then
             local argLink = trimmed:match("^[Pp][Aa][Rr][Tt][Yy]%s+(.+)$")

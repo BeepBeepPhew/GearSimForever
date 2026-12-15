@@ -1,0 +1,344 @@
+-- GearSimForever: Non-invasive "What's New" & Version Changelog Modal (Theme-aware)
+local _, GSF = ...
+
+GSF.UI = GSF.UI or {}
+local UI = GSF.UI
+
+-- Structured release notes (newest first)
+GSF.CHANGELOG = {
+    {
+        version = "1.0.1",
+        date    = "In Development",
+        summary = "Quality-of-life protections, off-spec bag tracking, set-bonus warnings, and an in-game changelog.",
+        sections = {
+            {
+                heading = "Added",
+                color   = "38f294",
+                items   = {
+                    "Upgrade Sell Guard (Default ON): Taint-free merchant protection that instantly buys back and asks for confirmation if you accidentally try to vendor a main-spec, higher-level, or tracked off-spec bag upgrade. Toggleable in Settings.",
+                    "Off-Spec / Secondary-Spec Bag Tracking: Pick a secondary spec (or PvP / Any Other Spec) per character in Settings to highlight off-spec bag upgrades with a subtle violet border & arrow.",
+                    "What's New Viewer: Non-invasive in-game changelog accessible anytime via the sidebar button, Guide tab, or /gsf whatsnew.",
+                },
+            },
+            {
+                heading = "Improved",
+                color   = "38d6e8",
+                items   = {
+                    "Player Set-Bonus Break Warnings: Equipped 2pc+ set-bonus breaks now show a yellow [breaks set] tag right on your tooltip verdict line (matching PartySync) and a subtle '!' corner badge on bag upgrade slots.",
+                },
+            },
+        },
+    },
+    {
+        version = "1.0.0",
+        date    = "2026-12-13",
+        summary = "Initial public release for World of Warcraft: Forever (Interface 16001).",
+        sections = {
+            {
+                heading = "Highlights",
+                color   = "38f294",
+                items   = {
+                    "Transparent Gear Scoring Engine with weighted stat diffs, dynamic Hit Cap & Tank 440 Defense alerts, 2pc+ Set-Bonus protection, Base Stats Only enchant stripping, timed On-Use averaging, and curated Proc estimates.",
+                    "WoWSims Forever Calibration: 16 Level 60 DPS/Tank specs calibrated against wowsims/forever (v1.0.45), plus tuned Leveling, Healing, PvP/Twink weights, and 1-click Raid Resist presets.",
+                    "Smart Weapon Pairing & Exact-Slot Equip: Automatically compares 1H+OH / Dual-Wield vs. 2H using equipped + bag partners.",
+                    "Dynamic Enchant System (188 Classic & Forever enchants) with live slot detection, Best/Budget hoverable links, and toggleable violet/amber 'E' paperdoll markers.",
+                    "Gear to Get & Where to Go? (5,311 named items): exact Classic + Forever quest levels, live quest chain tracking, native Blizzard Map Pins + 3D SuperTrack waypoints, Wishlist, and Twink/PvP BiS brackets.",
+                    "1-60 Gear Readiness Scale with interactive 7-milestone modal and Dual PvP Readiness (Open-World + BG Bracket).",
+                    "PartySync Inspector: polite out-of-combat 5-man gear & spec detection with >> Party Upgrades << on tooltips and Group Loot Rolls.",
+                    "Native Bag/Quest/Loot Overlays, Character Sheet side tab, draggable Minimap button, and 6 live UI themes including a dynamic 9-Class Warcraft theme.",
+                },
+            },
+        },
+    },
+}
+
+local GITHUB_URL = "https://github.com/BeepBeepPhew/GearSimForever"
+local whatsNewFrame = nil
+local selectedIdx = 1
+
+function UI.HasUnreadWhatsNew()
+    if not GearSimForeverDB then return false end
+    return GearSimForeverDB.lastSeenVersion ~= GSF.VERSION
+end
+
+local function CountReleaseChanges(rel)
+    local total = 0
+    for _, sec in ipairs(rel.sections or {}) do
+        total = total + #(sec.items or {})
+    end
+    return total
+end
+
+local function RenderSelectedVersion()
+    if not whatsNewFrame then return end
+    local f = whatsNewFrame
+    local rel = GSF.CHANGELOG[selectedIdx] or GSF.CHANGELOG[1]
+    if not rel then return end
+
+    -- Update left version rail selection styling
+    for idx, btn in ipairs(f.verButtons) do
+        local isSel = (idx == selectedIdx)
+        if isSel then
+            btn:SetBackdropColor(GSF.COLORS.TAB_ACTIVE_BG[1], GSF.COLORS.TAB_ACTIVE_BG[2], GSF.COLORS.TAB_ACTIVE_BG[3], 0.96)
+            btn:SetBackdropBorderColor(GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3], 0.95)
+        else
+            btn:SetBackdropColor(GSF.COLORS.BG_PANEL[1], GSF.COLORS.BG_PANEL[2], GSF.COLORS.BG_PANEL[3], 0.80)
+            btn:SetBackdropBorderColor(GSF.COLORS.BORDER[1], GSF.COLORS.BORDER[2], GSF.COLORS.BORDER[3], 0.55)
+        end
+    end
+
+    -- Clear old content widgets
+    for _, fs in ipairs(f.contentLines) do
+        fs:Hide()
+    end
+    for _, div in ipairs(f.contentDivs) do
+        div:Hide()
+    end
+
+    local lineIdx = 0
+    local divIdx = 0
+    local y = -10
+    local contentWidth = 408
+
+    local function AddText(fontObj, text, xOff, padBottom)
+        lineIdx = lineIdx + 1
+        local fs = f.contentLines[lineIdx]
+        if not fs then
+            fs = f.scrollChild:CreateFontString(nil, "OVERLAY", fontObj)
+            fs:SetJustifyH("LEFT")
+            fs:SetWordWrap(true)
+            f.contentLines[lineIdx] = fs
+        end
+        fs:SetFontObject(fontObj)
+        fs:ClearAllPoints()
+        fs:SetPoint("TOPLEFT", xOff or 12, y)
+        fs:SetWidth(contentWidth - (xOff or 12))
+        fs:SetText(text)
+        fs:Show()
+        local h = math.max(14, fs:GetStringHeight() or 16)
+        y = y - h - (padBottom or 6)
+    end
+
+    local function AddDivider()
+        divIdx = divIdx + 1
+        local d = f.contentDivs[divIdx]
+        if not d then
+            d = f.scrollChild:CreateTexture(nil, "ARTWORK")
+            d:SetHeight(1)
+            f.contentDivs[divIdx] = d
+        end
+        d:ClearAllPoints()
+        d:SetPoint("TOPLEFT", 12, y)
+        d:SetPoint("TOPRIGHT", -12, y)
+        d:SetColorTexture(GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3], 0.35)
+        d:Show()
+        y = y - 10
+    end
+
+    AddText("GameFontNormalLarge", GSF.ColorText("v" .. rel.version, GSF.COLORS.ACCENT_HEX)
+        .. GSF.ColorText("   " .. (rel.date or ""), GSF.COLORS.MUTED_HEX), 12, 4)
+
+    if rel.summary and rel.summary ~= "" then
+        AddText("GameFontHighlightSmall", GSF.ColorText(rel.summary, GSF.COLORS.WHITE_HEX), 12, 10)
+    end
+
+    for _, sec in ipairs(rel.sections or {}) do
+        AddDivider()
+        local secHex = sec.color or GSF.COLORS.ACCENT_HEX
+        AddText("GameFontNormal", GSF.ColorText(sec.heading or "Changes", secHex), 12, 6)
+        for _, itemText in ipairs(sec.items or {}) do
+            AddText("GameFontHighlightSmall",
+                GSF.ColorText("•  ", secHex) .. GSF.ColorText(itemText, "e6ecf5"),
+                18, 7)
+        end
+        y = y - 4
+    end
+
+    f.scrollChild:SetHeight(math.max(280, math.abs(y) + 18))
+    f.scroll:SetVerticalScroll(0)
+
+    -- Update Newer / Older buttons
+    f.newerBtn:SetEnabled(selectedIdx > 1)
+    f.newerBtn:SetAlpha(selectedIdx > 1 and 1 or 0.45)
+    f.olderBtn:SetEnabled(selectedIdx < #GSF.CHANGELOG)
+    f.olderBtn:SetAlpha(selectedIdx < #GSF.CHANGELOG and 1 or 0.45)
+end
+
+local function CreateWhatsNewFrame()
+    if whatsNewFrame then return whatsNewFrame end
+
+    local f = CreateFrame("Frame", "GearSimForeverWhatsNewFrame", UIParent, "BackdropTemplate")
+    f:SetSize(660, 446)
+    f:SetPoint("CENTER", 0, 20)
+    f:SetFrameStrata("DIALOG")
+    f:SetMovable(true)
+    f:EnableMouse(true)
+    f:RegisterForDrag("LeftButton")
+    f:SetScript("OnDragStart", f.StartMoving)
+    f:SetScript("OnDragStop", f.StopMovingOrSizing)
+    UI.StyleBox(f, nil, nil, "DARK")
+    tinsert(UISpecialFrames, "GearSimForeverWhatsNewFrame")
+
+    -- Top Header
+    local top = CreateFrame("Frame", nil, f, "BackdropTemplate")
+    top:SetPoint("TOPLEFT", 0, 0)
+    top:SetPoint("TOPRIGHT", 0, 0)
+    top:SetHeight(40)
+    UI.StyleBox(top, nil, nil, "PANEL")
+
+    local accent = top:CreateTexture(nil, "OVERLAY")
+    accent:SetHeight(2)
+    accent:SetPoint("TOPLEFT", 2, -1)
+    accent:SetPoint("TOPRIGHT", -2, -1)
+    accent:SetColorTexture(GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3], 0.95)
+    f.topAccent = accent
+
+    local title = top:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    title:SetPoint("LEFT", 14, 0)
+    title:SetText(GSF.ColorText("What's New in GearSim Forever", GSF.COLORS.WHITE_HEX)
+        .. GSF.ColorText("  v" .. GSF.VERSION, GSF.COLORS.ACCENT_HEX))
+    f.titleText = title
+
+    local closeTop = UI.CreateButton(top, 26, 24, "X", function() f:Hide() end)
+    closeTop:SetPoint("RIGHT", -8, 0)
+
+    -- Left Version Rail
+    local rail = CreateFrame("Frame", nil, f, "BackdropTemplate")
+    rail:SetPoint("TOPLEFT", 10, -48)
+    rail:SetPoint("BOTTOMLEFT", 10, 46)
+    rail:SetWidth(190)
+    UI.StyleBox(rail, nil, nil, "PANEL")
+
+    local totalChanges = 0
+    for _, rel in ipairs(GSF.CHANGELOG) do
+        totalChanges = totalChanges + CountReleaseChanges(rel)
+    end
+    local railHdr = rail:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    railHdr:SetPoint("TOPLEFT", 10, -10)
+    railHdr:SetText(GSF.ColorText(string.format("%d version(s) • %d changes", #GSF.CHANGELOG, totalChanges), GSF.COLORS.MUTED_HEX))
+
+    f.verButtons = {}
+    for idx, rel in ipairs(GSF.CHANGELOG) do
+        local btn = CreateFrame("Button", nil, rail, "BackdropTemplate")
+        btn:SetSize(172, 34)
+        btn:SetPoint("TOPLEFT", 9, -30 - ((idx - 1) * 38))
+        UI.StyleBox(btn, GSF.COLORS.BG_PANEL, GSF.COLORS.BORDER, nil, true)
+
+        local vTxt = btn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        vTxt:SetPoint("TOPLEFT", 8, -5)
+        vTxt:SetText(GSF.ColorText("v" .. rel.version, GSF.COLORS.WHITE_HEX))
+
+        local cTxt = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        cTxt:SetPoint("TOPRIGHT", -8, -5)
+        cTxt:SetText(GSF.ColorText("(" .. CountReleaseChanges(rel) .. ")", GSF.COLORS.ACCENT_HEX))
+
+        local dTxt = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        dTxt:SetPoint("BOTTOMLEFT", 8, 4)
+        dTxt:SetText(GSF.ColorText(rel.date or "", GSF.COLORS.MUTED_HEX))
+
+        btn:SetScript("OnClick", function()
+            selectedIdx = idx
+            RenderSelectedVersion()
+        end)
+        f.verButtons[idx] = btn
+    end
+
+    -- Right Scrollable Content Pane
+    local contentBox = CreateFrame("Frame", nil, f, "BackdropTemplate")
+    contentBox:SetPoint("TOPLEFT", rail, "TOPRIGHT", 10, 0)
+    contentBox:SetPoint("BOTTOMRIGHT", -10, 46)
+    UI.StyleBox(contentBox, nil, nil, "PANEL")
+
+    local scroll = CreateFrame("ScrollFrame", nil, contentBox)
+    scroll:SetPoint("TOPLEFT", 4, -6)
+    scroll:SetPoint("BOTTOMRIGHT", -18, 6)
+    scroll:EnableMouseWheel(true)
+    scroll:SetClipsChildren(true)
+
+    local scrollChild = CreateFrame("Frame", nil, scroll)
+    scrollChild:SetSize(418, 300)
+    scroll:SetScrollChild(scrollChild)
+    scroll:SetScript("OnMouseWheel", function(self, delta)
+        local cur = self:GetVerticalScroll()
+        local maxS = math.max(0, (scrollChild:GetHeight() or 0) - self:GetHeight())
+        self:SetVerticalScroll(math.max(0, math.min(maxS, cur - (delta * 30))))
+    end)
+    UI.AttachScrollbar(scroll, scrollChild, 8)
+
+    f.scroll = scroll
+    f.scrollChild = scrollChild
+    f.contentLines = {}
+    f.contentDivs = {}
+
+    -- Bottom Footer (Newer/Older + Copyable GitHub URL + Close)
+    local newerBtn = UI.CreateButton(f, 64, 24, "Newer", function()
+        if selectedIdx > 1 then
+            selectedIdx = selectedIdx - 1
+            RenderSelectedVersion()
+        end
+    end)
+    newerBtn:SetPoint("BOTTOMLEFT", 10, 12)
+    f.newerBtn = newerBtn
+
+    local olderBtn = UI.CreateButton(f, 64, 24, "Older", function()
+        if selectedIdx < #GSF.CHANGELOG then
+            selectedIdx = selectedIdx + 1
+            RenderSelectedVersion()
+        end
+    end)
+    olderBtn:SetPoint("LEFT", newerBtn, "RIGHT", 6, 0)
+    f.olderBtn = olderBtn
+
+    local ghLbl = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    ghLbl:SetPoint("LEFT", olderBtn, "RIGHT", 14, 0)
+    ghLbl:SetText(GSF.ColorText("GitHub:", GSF.COLORS.MUTED_HEX))
+
+    local ghBox = CreateFrame("EditBox", nil, f, "BackdropTemplate")
+    ghBox:SetSize(286, 22)
+    ghBox:SetPoint("LEFT", ghLbl, "RIGHT", 6, 0)
+    ghBox:SetAutoFocus(false)
+    ghBox:SetFontObject(GameFontHighlightSmall)
+    ghBox:SetTextInsets(6, 6, 0, 0)
+    UI.StyleBox(ghBox, nil, nil, "DARK")
+    ghBox:SetText(GITHUB_URL)
+    ghBox:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
+    ghBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    ghBox:SetScript("OnTextChanged", function(self, userInput)
+        if userInput then
+            self:SetText(GITHUB_URL)
+            self:HighlightText()
+        end
+    end)
+    f.ghBox = ghBox
+
+    local closeBtn = UI.CreateButton(f, 68, 24, "Close", function() f:Hide() end)
+    closeBtn:SetPoint("BOTTOMRIGHT", -10, 12)
+
+    whatsNewFrame = f
+    return f
+end
+
+function UI.ShowWhatsNew(versionKey)
+    local f = CreateWhatsNewFrame()
+    selectedIdx = 1
+    if versionKey then
+        for idx, rel in ipairs(GSF.CHANGELOG) do
+            if rel.version == versionKey then
+                selectedIdx = idx
+                break
+            end
+        end
+    end
+    if GearSimForeverDB then
+        GearSimForeverDB.lastSeenVersion = GSF.VERSION
+    end
+    if UI.RefreshWhatsNewButton then
+        UI.RefreshWhatsNewButton()
+    end
+    if f.topAccent then
+        f.topAccent:SetColorTexture(GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3], 0.95)
+    end
+    RenderSelectedVersion()
+    f:Show()
+    f:Raise()
+end

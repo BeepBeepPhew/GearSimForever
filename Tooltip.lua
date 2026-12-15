@@ -59,7 +59,7 @@ local function IsCurrentlyEquippedLink(tooltip, link, item)
     return false
 end
 
-local function AppendPartyUpgradeLines(tooltip, partyUps)
+local function AppendPartyUpgradeLines(tooltip, partyUps, expanded)
     if not partyUps or #partyUps == 0 then return end
     tooltip:AddLine(" ")
     tooltip:AddLine(GSF.ColorText(">> Party Upgrades <<", GSF.COLORS.YELLOW_HEX))
@@ -68,9 +68,14 @@ local function AppendPartyUpgradeLines(tooltip, partyUps)
         local cHex = GetClassHex(p.classFile)
         local pctStr = p.pct and (" (" .. GSF.FormatSigned(p.pct, 1) .. "%)") or ""
         local setWarn = p.breaksSet and GSF.ColorText(" [breaks set]", GSF.COLORS.YELLOW_HEX) or ""
+        local altStr = ""
+        if expanded and p.altLabel and p.altDelta then
+            local altHex = (p.altDelta > 0.25 and GSF.COLORS.GREEN_HEX) or (p.altDelta < -0.25 and GSF.COLORS.RED_HEX) or GSF.COLORS.YELLOW_HEX
+            altStr = GSF.ColorText(" | " .. p.altLabel .. ": ", GSF.COLORS.MUTED_HEX) .. GSF.ColorText(GSF.FormatSigned(p.altDelta, 1), altHex)
+        end
         tooltip:AddDoubleLine(
             "  " .. GSF.ColorText(p.name, cHex) .. GSF.ColorText(" (" .. (p.specLabel or "") .. ")", GSF.COLORS.MUTED_HEX),
-            GSF.ColorText(GSF.FormatSigned(p.delta, 1) .. " pts" .. pctStr, GSF.COLORS.GREEN_HEX) .. setWarn
+            GSF.ColorText(GSF.FormatSigned(p.delta, 1) .. " pts" .. pctStr, GSF.COLORS.GREEN_HEX) .. altStr .. setWarn
         )
     end
 end
@@ -255,14 +260,16 @@ local function AppendComparisonToTooltip(tooltip, link)
             .. GSF.ColorText("Currently Equipped", GSF.COLORS.WHITE_HEX)
         )
         local eqData = GetOrComputeTooltipData(link, mode, specKey)
-        AppendPartyUpgradeLines(tooltip, eqData and eqData.partyUps)
+        local isCompactPref = (GearSimForeverDB and GearSimForeverDB.compactTooltip ~= false)
+        AppendPartyUpgradeLines(tooltip, eqData and eqData.partyUps, (not isCompactPref) or IsExpandModifierDown())
         return
     end
 
     local data = GetOrComputeTooltipData(link, mode, specKey)
     local cmp = data.cmp
     if not cmp then
-        AppendPartyUpgradeLines(tooltip, data.partyUps)
+        local isCompactPref = (GearSimForeverDB and GearSimForeverDB.compactTooltip ~= false)
+        AppendPartyUpgradeLines(tooltip, data.partyUps, (not isCompactPref) or IsExpandModifierDown())
         return
     end
 
@@ -361,7 +368,7 @@ local function AppendComparisonToTooltip(tooltip, link)
         )
     end
 
-    AppendPartyUpgradeLines(tooltip, data.partyUps)
+    AppendPartyUpgradeLines(tooltip, data.partyUps, expanded)
 
     if expanded and cmp.specialNotes and #cmp.specialNotes > 0 then
         for i = 1, math.min(2, #cmp.specialNotes) do

@@ -205,6 +205,8 @@ function PS.FindPartyUpgrades(link)
         if member then
             local cmp = GSF.Scorer.CompareItemForMember(link, member)
             if cmp and cmp.delta > 0.5 then
+                local altMode = ((member.level or 60) < 60) and "ST" or "AOE"
+                local altCmp = GSF.Scorer.CompareItemForMember(link, member, altMode)
                 table.insert(results, {
                     name      = member.name,
                     classFile = member.classFile,
@@ -212,6 +214,8 @@ function PS.FindPartyUpgrades(link)
                     delta     = cmp.delta,
                     pct       = cmp.pct,
                     breaksSet = cmp.breaksSet,
+                    altLabel  = (altMode == "ST") and "ST" or "AoE",
+                    altDelta  = altCmp and altCmp.delta or nil,
                 })
             end
         end

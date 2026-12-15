@@ -819,7 +819,7 @@ function Scorer.CheckOffSpecUpgrade(link, bag, slot, ignoreLevel)
 end
 
 -- Compare any candidate item against a cached party member's equipped gear
-function Scorer.CompareItemForMember(link, member)
+function Scorer.CompareItemForMember(link, member, modeOverride)
     if not link or not member or not member.classFile or not member.slots then return nil end
     local candidate = GSF.StatExtractor.Extract(link)
     if not candidate or not candidate.equipLoc then return nil end
@@ -832,7 +832,7 @@ function Scorer.CompareItemForMember(link, member)
     local slots = EQUIP_LOC_TO_SLOTS[candidate.equipLoc]
     if not slots then return nil end
 
-    local mode = ((member.level or 60) < 60) and "LEVELING" or "ST"
+    local mode = modeOverride or (((member.level or 60) < 60) and "LEVELING" or "ST")
     local specKey = member.specKey
     local specCfg = GSF.GetSpecConfig(member.classFile, specKey)
     local weights = GSF.GetWeights(member.classFile, specKey, mode)

@@ -619,7 +619,7 @@ GSF.FUN_PRESETS = {
             },
         },
         {
-            key = "PROT_AOE_FARM", label = "AoE Prot Farm",
+            key = "PROT_AOE_FARM", label = "AoE Prot Farm", targetMode = "AOE",
             desc = "Consecration & Shield Spike farming build: Spellpower, Block Value, Armor, and Int.",
             weights = {
                 SP = 1.80, STA = 1.80, INT = 1.20, ARMOR = 0.09,
@@ -658,14 +658,14 @@ GSF.FUN_PRESETS = {
     },
     MAGE = {
         {
-            key = "AOE_BLIZZARD", label = "AoE Blizzard Farm",
+            key = "AOE_BLIZZARD", label = "AoE Blizzard Farm", targetMode = "AOE",
             desc = "Max mana pool & survivability (Int/Stam/Spirit/Armor) for large AoE pulls.",
             weights = {
                 INT = 1.55, STA = 1.35, SPI = 0.80, SP = 0.30, ARMOR = 0.06, MP5 = 0.65,
             },
         },
         {
-            key = "POM_PYRO", label = "PoM Pyro Burst",
+            key = "POM_PYRO", label = "PoM Pyro Burst", targetMode = "PVP",
             desc = "Maximum Spell Crit & Spellpower glass-cannon burst build.",
             weights = {
                 SP = 1.00, CRIT = 22.0, HIT = 8.0, INT = 0.45, STA = 0.55, HASTE = 4.0,
@@ -694,7 +694,7 @@ GSF.FUN_PRESETS = {
     },
     ROGUE = {
         {
-            key = "HEMO_BURST", label = "Hemo / Burst PvP",
+            key = "HEMO_BURST", label = "Hemo / Burst PvP", targetMode = "PVP",
             desc = "Slow Main-Hand Hemorrhage & burst PvP build with high Stamina and Crit.",
             weights = {
                 AP = 1.00, AGI = 2.15, STR = 1.05, CRIT = 28.0, HIT = 16.0,
@@ -723,8 +723,14 @@ function GSF.ApplyFunPreset(presetKey)
     end
     if not found or not found.weights then return false end
 
-    -- Override current spec/mode weights with the fun preset (zeroing out unmentioned base stats)
-    local cur = GSF.GetWeights(GSF.GetPlayerClass(), GSF.GetActiveSpec(), GSF.GetActiveMode())
+    -- Auto-switch mode if this preset is tied to a specific mode (e.g. PvP or AoE)
+    local mode = found.targetMode or GSF.GetActiveMode()
+    if found.targetMode and GSF.GetActiveMode() ~= found.targetMode then
+        GearSimForeverCharDB.mode = found.targetMode
+    end
+
+    -- Override weights for that mode (zeroing out unmentioned base stats)
+    local cur = GSF.GetWeights(GSF.GetPlayerClass(), GSF.GetActiveSpec(), mode)
     local updates = {}
     for stat in pairs(cur) do
         updates[stat] = 0
@@ -732,7 +738,10 @@ function GSF.ApplyFunPreset(presetKey)
     for stat, w in pairs(found.weights) do
         updates[stat] = w
     end
-    GSF.SetCustomWeightsBatch(updates)
+    GSF.SetCustomWeightsBatch(updates, nil, nil, nil, mode)
+    local modeName = (mode == "ST" and "Single Target") or (mode == "AOE" and "AoE") or (mode == "PVP" and "PvP / Twink") or "Leveling"
+    GSF.Print(string.format("Applied fun preset %s to %s mode (Reset to Defaults anytime).",
+        GSF.ColorText(found.label, GSF.COLORS.ACCENT_HEX), GSF.ColorText(modeName, GSF.COLORS.WHITE_HEX)))
     return true
 end
 

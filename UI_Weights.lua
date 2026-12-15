@@ -438,7 +438,7 @@ function UI.BuildWeightsTab(f, sidebar)
                             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
                             GameTooltip:AddLine(self._tipTitle or "Fun Build Preset", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
                             GameTooltip:AddLine(self._tipDesc, 0.86, 0.90, 0.94, true)
-                            GameTooltip:AddLine("Click to apply onto your active spec (Reset anytime).", 0.65, 0.72, 0.80, true)
+                            GameTooltip:AddLine(self._tipHint or "Click to apply onto your active mode (Reset anytime).", 0.65, 0.72, 0.80, true)
                             GameTooltip:Show()
                         end
                     end)
@@ -482,6 +482,12 @@ function UI.BuildWeightsTab(f, sidebar)
                 row.txt:SetText(GSF.ColorText(fp.label, hex) .. GSF.ColorText(" [Fun]", GSF.COLORS.MUTED_HEX))
                 row._tipTitle = fp.label .. " (Built-In Fun Preset)"
                 row._tipDesc = fp.desc
+                if fp.targetMode then
+                    local mLbl = (fp.targetMode == "PVP" and "PvP / Twink") or (fp.targetMode == "AOE" and "AoE") or fp.targetMode
+                    row._tipHint = "Auto-switches to " .. mLbl .. " mode & applies weights (Reset anytime)."
+                else
+                    row._tipHint = "Applies weights to your currently active mode (Reset anytime)."
+                end
                 row:SetScript("OnClick", function()
                     activePresetName = fp.label
                     presetMenuFrame:Hide()

@@ -409,6 +409,7 @@ local ACCOUNT_DEFAULTS = {
     showMinimapButton = true,
     minimapAngle = 215,
     showBagArrows = true,
+    sellGuard = true,
     showEnchantBadges = true,
     showQuestLootHighlights = true,
     hideUnreleased = true,
@@ -423,6 +424,7 @@ local ACCOUNT_DEFAULTS = {
 local CHAR_DEFAULTS = {
     mode = nil, -- nil => auto ("LEVELING" if <60, else "ST")
     specOverride = "AUTO",
+    offSpec = "OFF",         -- "OFF", "ANY", "PVP", or a specKey (e.g. "HOLY", "PROTECTION")
     customWeights = {},      -- [profileKey] = { STAT = weight, ... }
     savedWeightPresets = {}, -- [presetName] = { STAT = weight, ... }
     wishlist = {},           -- [itemID] = true
@@ -666,6 +668,35 @@ end
 function GSF.SetActiveSpec(specKey)
     GearSimForeverCharDB.specOverride = specKey or "AUTO"
     GSF.FireCallback("PROFILE_CHANGED")
+end
+
+function GSF.GetOffSpecTarget()
+    local val = GearSimForeverCharDB and GearSimForeverCharDB.offSpec
+    if not val or val == "" then return "OFF" end
+    return val
+end
+
+function GSF.SetOffSpecTarget(offSpecKey)
+    GearSimForeverCharDB.offSpec = offSpecKey or "OFF"
+    GSF.FireCallback("PROFILE_CHANGED")
+end
+
+function GSF.GetOffSpecOptions()
+    local opts = { { key = "OFF", label = "Off" } }
+    local classData = GSF.Profiles and GSF.Profiles[GSF.GetPlayerClass()]
+    if classData and classData.specs then
+        local seen = {}
+        for _, spKey in ipairs(classData.tabToSpec or {}) do
+            local sp = classData.specs[spKey]
+            if sp and not seen[spKey] then
+                seen[spKey] = true
+                table.insert(opts, { key = spKey, label = sp.label or spKey })
+            end
+        end
+    end
+    table.insert(opts, { key = "PVP", label = "PvP / Twink" })
+    table.insert(opts, { key = "ANY", label = "Any Other Spec" })
+    return opts
 end
 
 -- Wishlist helpers

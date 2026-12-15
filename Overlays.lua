@@ -36,7 +36,7 @@ end
 -- =============================================================================
 -- 1. BAG UPGRADE ARROWS (Coalesced, Lightweight Textures, Reuses FindBagUpgrades)
 -- =============================================================================
-local bagArrowCache = {} -- [button] = { edges, badgeBg, arrow }
+local bagArrowCache = {} -- [button] = { edges, badgeBg, arrow, warnBg, warnText }
 local bagRefreshScheduled = false
 
 local function GetOrCreateBagArrow(button)
@@ -58,7 +58,19 @@ local function GetOrCreateBagArrow(button)
     arrow:SetVertexColor(0.25, 1.00, 0.62, 1.0)
     arrow:Hide()
 
-    entry = { edges = edges, badgeBg = badgeBg, arrow = arrow }
+    -- Subtle bottom-right "!" warning badge when equipping would break an active 2pc+ set bonus
+    local warnBg = button:CreateTexture(nil, "OVERLAY", nil, 6)
+    warnBg:SetSize(13, 13)
+    warnBg:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -1, 1)
+    warnBg:SetColorTexture(0.22, 0.15, 0.02, 0.94)
+    warnBg:Hide()
+
+    local warnText = button:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    warnText:SetPoint("CENTER", warnBg, "CENTER", 0, 0)
+    warnText:SetText("|cffffd147!|r")
+    warnText:Hide()
+
+    entry = { edges = edges, badgeBg = badgeBg, arrow = arrow, warnBg = warnBg, warnText = warnText }
     bagArrowCache[button] = entry
     return entry
 end
@@ -69,6 +81,8 @@ local function HideBagArrow(button)
         SetEdgesColor(entry.edges, 0, 0, 0, 0, false)
         entry.badgeBg:Hide()
         entry.arrow:Hide()
+        if entry.warnBg then entry.warnBg:Hide() end
+        if entry.warnText then entry.warnText:Hide() end
     end
 end
 
@@ -77,26 +91,44 @@ local function DoRefreshBagArrows()
     local enabled = (not GearSimForeverDB) or (GearSimForeverDB.showBagArrows ~= false)
 
     -- Build O(1) upgrade lookup keyed by "bag:slot":
-    -- "NOW" = equippable upgrade (emerald green), "FUTURE" = higher-level upgrade saved for later (amber/gold)
+    -- "NOW" = equippable upgrade (emerald green), "FUTURE" = higher-level upgrade (amber/gold),
+    -- "OFFSPEC" = tracked off-spec upgrade (violet)
     local upgradeSlots = {}
+    local setBreakSlots = {}
     if enabled then
         local mode = GSF.GetActiveMode()
         local specKey = GSF.GetActiveSpec()
+        local offSpecTarget = GSF.GetOffSpecTarget and GSF.GetOffSpecTarget() or "OFF"
         local upgrades = GSF.Scorer.FindBagUpgrades(mode, specKey)
         for _, u in ipairs(upgrades) do
             if u.bag and u.slot then
-                upgradeSlots[u.bag .. ":" .. u.slot] = "NOW"
+                local k = u.bag .. ":" .. u.slot
+                upgradeSlots[k] = "NOW"
+                if u.comparison and u.comparison.breaksSet then
+                    setBreakSlots[k] = true
+                end
             end
         end
         local pLvl = GSF.GetPlayerLevel()
         for _, bagEntry in ipairs(GSF.Scorer.GetBagItems()) do
             local key = bagEntry.bag and bagEntry.slot and (bagEntry.bag .. ":" .. bagEntry.slot)
             local it = bagEntry.item
-            if key and not upgradeSlots[key] and it and it.reqLevel and it.reqLevel > pLvl then
-                if GSF.StatExtractor.CanPlayerEquip(it, true) then
-                    local cmp = GSF.Scorer.CompareItem(it.link, mode, specKey, true, bagEntry.bag, bagEntry.slot)
-                    if cmp and cmp.verdict == "UPGRADE" then
-                        upgradeSlots[key] = "FUTURE"
+            if key and not upgradeSlots[key] and it then
+                if it.reqLevel and it.reqLevel > pLvl then
+                    if GSF.StatExtractor.CanPlayerEquip(it, true) then
+                        local cmp = GSF.Scorer.CompareItem(it.link, mode, specKey, true, bagEntry.bag, bagEntry.slot)
+                        if cmp and cmp.verdict == "UPGRADE" then
+                            upgradeSlots[key] = "FUTURE"
+                            if cmp.breaksSet then setBreakSlots[key] = true end
+                        end
+                    end
+                elseif offSpecTarget ~= "OFF" and GSF.Scorer.CheckOffSpecUpgrade then
+                    if GSF.StatExtractor.CanPlayerEquip(it, false) then
+                        local osUp = GSF.Scorer.CheckOffSpecUpgrade(it.link, bagEntry.bag, bagEntry.slot, false)
+                        if osUp then
+                            upgradeSlots[key] = "OFFSPEC"
+                            if osUp.breaksSet then setBreakSlots[key] = true end
+                        end
                     end
                 end
             end
@@ -105,7 +137,8 @@ local function DoRefreshBagArrows()
 
     local function UpdateBtn(button, bag, slot)
         if not button then return end
-        local kind = (enabled and bag and slot) and upgradeSlots[bag .. ":" .. slot] or nil
+        local key = (enabled and bag and slot) and (bag .. ":" .. slot) or nil
+        local kind = key and upgradeSlots[key] or nil
         if kind == "NOW" then
             local entry = GetOrCreateBagArrow(button)
             SetEdgesColor(entry.edges, 0.22, 0.95, 0.58, 0.92, true)
@@ -113,6 +146,9 @@ local function DoRefreshBagArrows()
             entry.arrow:SetVertexColor(0.25, 1.00, 0.62, 1.0)
             entry.badgeBg:Show()
             entry.arrow:Show()
+            local warn = setBreakSlots[key] == true
+            entry.warnBg:SetShown(warn)
+            entry.warnText:SetShown(warn)
         elseif kind == "FUTURE" then
             local entry = GetOrCreateBagArrow(button)
             SetEdgesColor(entry.edges, 0.96, 0.72, 0.18, 0.92, true)
@@ -120,6 +156,19 @@ local function DoRefreshBagArrows()
             entry.arrow:SetVertexColor(1.00, 0.80, 0.25, 1.0)
             entry.badgeBg:Show()
             entry.arrow:Show()
+            local warn = setBreakSlots[key] == true
+            entry.warnBg:SetShown(warn)
+            entry.warnText:SetShown(warn)
+        elseif kind == "OFFSPEC" then
+            local entry = GetOrCreateBagArrow(button)
+            SetEdgesColor(entry.edges, 0.72, 0.48, 1.00, 0.90, true)
+            entry.badgeBg:SetColorTexture(0.14, 0.07, 0.22, 0.92)
+            entry.arrow:SetVertexColor(0.78, 0.56, 1.00, 1.0)
+            entry.badgeBg:Show()
+            entry.arrow:Show()
+            local warn = setBreakSlots[key] == true
+            entry.warnBg:SetShown(warn)
+            entry.warnText:SetShown(warn)
         else
             HideBagArrow(button)
         end
@@ -477,6 +526,134 @@ local function CreateMinimapButton()
 end
 
 -- =============================================================================
+-- 5. TAINT-FREE UPGRADE SELL GUARD (Instant Zero-Cost Buyback + Confirm Popup)
+-- =============================================================================
+local confirmedSellLinks = {} -- [link] = true for the current merchant visit
+local pendingSellGuard = nil  -- { link, reason, expires }
+
+local function FindItemInBagsByLink(targetLink)
+    for bag = 0, (NUM_BAG_SLOTS or 4) do
+        local numSlots = GSF.API.GetContainerNumSlots(bag) or 0
+        for slot = 1, numSlots do
+            if GSF.API.GetContainerItemLink(bag, slot) == targetLink then
+                return bag, slot
+            end
+        end
+    end
+    return nil, nil
+end
+
+local function GetSellGuardReason(link, bag, slot)
+    if not link then return nil end
+    local item = GSF.StatExtractor.Extract(link)
+    if not item or not GSF.Scorer.EQUIP_LOC_TO_SLOTS[item.equipLoc] then return nil end
+
+    local mode = GSF.GetActiveMode()
+    local specKey = GSF.GetActiveSpec()
+    local pLvl = GSF.GetPlayerLevel()
+
+    -- 1. Main-spec equippable upgrade
+    if GSF.StatExtractor.CanPlayerEquip(item, false) then
+        local cmp = GSF.Scorer.CompareItem(link, mode, specKey, false, bag, slot)
+        if cmp and cmp.verdict == "UPGRADE" then
+            local pctStr = cmp.pct and (" (" .. GSF.FormatSigned(cmp.pct, 1) .. "%)") or ""
+            return string.format("|cff38f294Main-Spec Upgrade (%s pts%s)|r", GSF.FormatSigned(cmp.delta, 1), pctStr)
+        end
+    end
+
+    -- 2. Higher-level future upgrade saved in bags
+    if item.reqLevel and item.reqLevel > pLvl and GSF.StatExtractor.CanPlayerEquip(item, true) then
+        local cmp = GSF.Scorer.CompareItem(link, mode, specKey, true, bag, slot)
+        if cmp and cmp.verdict == "UPGRADE" then
+            return string.format("|cffffcc40Higher-Level Upgrade (Req Lvl %d, %s pts)|r", item.reqLevel, GSF.FormatSigned(cmp.delta, 1))
+        end
+    end
+
+    -- 3. Tracked Off-Spec upgrade
+    if GSF.Scorer.CheckOffSpecUpgrade and GSF.StatExtractor.CanPlayerEquip(item, false) then
+        local osUp = GSF.Scorer.CheckOffSpecUpgrade(link, bag, slot, false)
+        if osUp then
+            return string.format("|cffb88cffOff-Spec Upgrade (%s, %s pts)|r", osUp.label or "Off-Spec", GSF.FormatSigned(osUp.delta, 1))
+        end
+    end
+
+    return nil
+end
+
+StaticPopupDialogs["GSF_SELL_GUARD"] = {
+    text = "|cff1aa6b7GearSim Forever — Upgrade Sell Guard|r\n\n%s\n\nThis item is a %s.\nIt was safely bought back. Sell it anyway?",
+    button1 = "Keep Item",
+    button2 = "Sell Anyway",
+    OnAccept = function()
+        -- Keep Item: already safely back in bag!
+    end,
+    OnCancel = function(_, data, reason)
+        if reason ~= "clicked" then return end
+        if not data or not data.link then return end
+        if not (MerchantFrame and MerchantFrame:IsShown()) or InCombatLockdown() then return end
+        confirmedSellLinks[data.link] = true
+        local b, s = FindItemInBagsByLink(data.link)
+        if b and s then
+            if C_Container and C_Container.UseContainerItem then
+                C_Container.UseContainerItem(b, s)
+            elseif UseContainerItem then
+                UseContainerItem(b, s)
+            end
+        end
+    end,
+    timeout = 0,
+    whileDead = false,
+    hideOnEscape = true,
+    preferredIndex = 3,
+}
+
+local function TryRecoverPendingSale()
+    if not pendingSellGuard then return end
+    if GetTime() > (pendingSellGuard.expires or 0) or not (MerchantFrame and MerchantFrame:IsShown()) then
+        pendingSellGuard = nil
+        return
+    end
+    if not GetNumBuybackItems or not GetBuybackItemLink or not BuybackItem then
+        pendingSellGuard = nil
+        return
+    end
+    local n = GetNumBuybackItems() or 0
+    for i = n, 1, -1 do
+        local bbLink = GetBuybackItemLink(i)
+        if bbLink == pendingSellGuard.link then
+            local saved = pendingSellGuard
+            pendingSellGuard = nil
+            BuybackItem(i)
+            StaticPopup_Show("GSF_SELL_GUARD", saved.link, saved.reason, { link = saved.link })
+            return
+        end
+    end
+end
+
+local function OnAttemptSellContainerItem(bag, slot)
+    if not GearSimForeverDB or GearSimForeverDB.sellGuard == false then return end
+    if not (MerchantFrame and MerchantFrame:IsShown()) then return end
+    if InCombatLockdown() then return end
+    if not bag or not slot then return end
+
+    local link = GSF.API.GetContainerItemLink(bag, slot)
+    if not link or confirmedSellLinks[link] then return end
+
+    local reason = GetSellGuardReason(link, bag, slot)
+    if not reason then return end
+
+    pendingSellGuard = {
+        link    = link,
+        reason  = reason,
+        expires = GetTime() + 2.5,
+    }
+    if C_Timer and C_Timer.After then
+        C_Timer.After(0.12, TryRecoverPendingSale)
+        C_Timer.After(0.35, TryRecoverPendingSale)
+    end
+end
+
+-- =============================================================================
 -- EVENT WIRING
 -- =============================================================================
 local ovFrame = CreateFrame("Frame")
@@ -484,6 +661,8 @@ ovFrame:RegisterEvent("QUEST_COMPLETE")
 ovFrame:RegisterEvent("QUEST_DETAIL")
 ovFrame:RegisterEvent("START_LOOT_ROLL")
 ovFrame:RegisterEvent("CANCEL_LOOT_ROLL")
+ovFrame:RegisterEvent("MERCHANT_UPDATE")
+ovFrame:RegisterEvent("MERCHANT_CLOSED")
 
 ovFrame:SetScript("OnEvent", function(_, event)
     if event == "QUEST_COMPLETE" or event == "QUEST_DETAIL" then
@@ -498,6 +677,11 @@ ovFrame:SetScript("OnEvent", function(_, event)
         else
             OV.RefreshLootRolls()
         end
+    elseif event == "MERCHANT_UPDATE" then
+        TryRecoverPendingSale()
+    elseif event == "MERCHANT_CLOSED" then
+        pendingSellGuard = nil
+        wipe(confirmedSellLinks)
     end
 end)
 
@@ -512,6 +696,11 @@ GSF.RegisterCallback("ADDON_READY", function()
         hooksecurefunc("ContainerFrame_Update", function()
             OV.RefreshBagArrows()
         end)
+    end
+    if C_Container and C_Container.UseContainerItem then
+        hooksecurefunc(C_Container, "UseContainerItem", OnAttemptSellContainerItem)
+    elseif UseContainerItem then
+        hooksecurefunc("UseContainerItem", OnAttemptSellContainerItem)
     end
 end)
 

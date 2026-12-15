@@ -5,10 +5,11 @@ All notable changes to **GearSim Forever** are documented here.
 ## [1.0.1] — Unreleased
 
 ### Added
-- _TBD_
+- **Upgrade Sell Guard (Default ON):** Taint-free merchant protection that instantly buys back and prompts for confirmation if you accidentally try to vendor a main-spec, higher-level, or tracked off-spec bag upgrade. Toggleable in Settings.
+- **Off-Spec / Secondary-Spec Bag Tracking:** Choose a secondary spec (or PvP / Any Other Spec) per character in Settings to highlight off-spec bag upgrades with a subtle violet border & arrow and protect them with Sell Guard.
 
 ### Improved
-- _TBD_
+- **Player Set-Bonus Break Warnings:** Equipped 2pc+ set-bonus breaks now show a `[breaks set]` tag right on the tooltip verdict line (matching PartySync) and a subtle yellow `!` corner pip on bag upgrade icons.
 
 ### Fixed
 - _TBD_

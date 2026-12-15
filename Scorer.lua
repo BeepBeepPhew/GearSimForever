@@ -412,11 +412,14 @@ local function BuildComparison(oldSetup, newSetup, mode, specKey, summaryLabel, 
         end
     end
     local warnedSets = {}
+    local breaksSet = nil
     for _, entry in ipairs(oldSetup) do
         local it = entry.item
         if it and it.setName and (it.setEquipped or 0) >= 2 and not newSetNames[it.setName] and not warnedSets[it.setName] then
             warnedSets[it.setName] = true
-            table.insert(capAlerts, string.format("May break set bonus: %s (%d/%d equipped)", it.setName, it.setEquipped, it.setTotal or it.setEquipped))
+            local setTag = string.format("%s (%d/%d)", it.setName, it.setEquipped, it.setTotal or it.setEquipped)
+            if not breaksSet then breaksSet = setTag end
+            table.insert(capAlerts, string.format("May break set bonus: %s equipped", setTag))
         end
     end
 
@@ -475,6 +478,7 @@ local function BuildComparison(oldSetup, newSetup, mode, specKey, summaryLabel, 
         replacedItems = replacedItems,
         statDiffs     = statDiffs,
         capAlerts     = capAlerts,
+        breaksSet     = breaksSet,
         specialNotes  = specialNotes,
     }
 end
@@ -766,6 +770,52 @@ function Scorer.FindOtherSpecUpgrades(link, mode, activeSpecKey)
 
     table.sort(results, function(a, b) return a.delta > b.delta end)
     return results
+end
+
+-- Check whether an item is an upgrade for the player's configured Off-Spec / Secondary Spec target
+function Scorer.CheckOffSpecUpgrade(link, bag, slot, ignoreLevel)
+    local target = GSF.GetOffSpecTarget and GSF.GetOffSpecTarget() or "OFF"
+    if not target or target == "OFF" or not link then return nil end
+
+    local activeMode = GSF.GetActiveMode()
+    local activeSpec = GSF.GetActiveSpec()
+
+    if target == "PVP" then
+        if activeMode == "PVP" then return nil end
+        local cmp = Scorer.CompareItem(link, "PVP", activeSpec, ignoreLevel, bag, slot)
+        if cmp and cmp.verdict == "UPGRADE" then
+            return {
+                specKey   = "PVP",
+                label     = "PvP",
+                delta     = cmp.delta,
+                pct       = cmp.pct,
+                breaksSet = cmp.breaksSet,
+            }
+        end
+        return nil
+    elseif target == "ANY" then
+        local others = Scorer.FindOtherSpecUpgrades(link, activeMode, activeSpec)
+        if others and #others > 0 then
+            return others[1]
+        end
+        return nil
+    else
+        if target == activeSpec then return nil end
+        local classData = GSF.Profiles and GSF.Profiles[GSF.GetPlayerClass()]
+        local spCfg = classData and classData.specs and classData.specs[target]
+        if not spCfg then return nil end
+        local cmp = Scorer.CompareItem(link, activeMode, target, ignoreLevel, bag, slot)
+        if cmp and cmp.verdict == "UPGRADE" then
+            return {
+                specKey   = target,
+                label     = spCfg.label or target,
+                delta     = cmp.delta,
+                pct       = cmp.pct,
+                breaksSet = cmp.breaksSet,
+            }
+        end
+        return nil
+    end
 end
 
 -- Compare any candidate item against a cached party member's equipped gear

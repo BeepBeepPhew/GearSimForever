@@ -77,8 +77,9 @@ end
 
 local function GetOrComputeTooltipData(link, mode, specKey)
     local strip = (not GearSimForeverDB) or (GearSimForeverDB.stripEnchants ~= false)
+    local offSpec = (GSF.GetOffSpecTarget and GSF.GetOffSpecTarget()) or "OFF"
     local evalLink = strip and (GSF.StatExtractor.StripEnchantFromLink(link) or link) or link
-    local key = evalLink .. "|" .. mode .. "|" .. specKey .. "|" .. (strip and "S" or "E")
+    local key = evalLink .. "|" .. mode .. "|" .. specKey .. "|" .. (strip and "S" or "E") .. "|" .. offSpec
     local cached = tipCache[key]
     if cached then
         return cached
@@ -92,6 +93,10 @@ local function GetOrComputeTooltipData(link, mode, specKey)
         altCmp = GSF.Scorer.CompareItem(link, altMode, specKey)
     end
     local otherSpecs = cmp and GSF.Scorer.FindOtherSpecUpgrades(link, mode, specKey) or nil
+    local offSpecPvP = nil
+    if cmp and offSpec == "PVP" and mode ~= "PVP" and GSF.Scorer.CheckOffSpecUpgrade then
+        offSpecPvP = GSF.Scorer.CheckOffSpecUpgrade(link, nil, nil, true)
+    end
     local partyUps = (GSF.PartySync and GSF.PartySync.FindPartyUpgrades) and GSF.PartySync.FindPartyUpgrades(link) or nil
 
     cached = {
@@ -99,6 +104,7 @@ local function GetOrComputeTooltipData(link, mode, specKey)
         altMode    = altMode,
         altCmp     = altCmp,
         otherSpecs = otherSpecs,
+        offSpecPvP = offSpecPvP,
         partyUps   = partyUps,
     }
     tipCache[key] = cached
@@ -180,9 +186,10 @@ local function AppendComparisonToTooltip(tooltip, link)
                      or (cmp.verdict == "DOWNGRADE" and "Downgrade")
                      or "Sidegrade"
 
+    local setBreakTag = cmp.breaksSet and GSF.ColorText(" [breaks set]", GSF.COLORS.YELLOW_HEX) or ""
     tooltip:AddDoubleLine(
         GSF.ColorText("GearSim", GSF.COLORS.ACCENT_HEX) .. GSF.ColorText(" (" .. specLabel .. " • " .. modeDisplay .. ")", GSF.COLORS.MUTED_HEX),
-        GSF.ColorText(verdictWord .. ": " .. GSF.FormatSigned(cmp.delta, 1) .. pctStr, vHex) .. altText
+        GSF.ColorText(verdictWord .. ": " .. GSF.FormatSigned(cmp.delta, 1) .. pctStr, vHex) .. setBreakTag .. altText
     )
 
     if cmp.summaryLabel then
@@ -218,14 +225,26 @@ local function AppendComparisonToTooltip(tooltip, link)
     end
 
     if data.otherSpecs and #data.otherSpecs > 0 then
+        local tracked = (GSF.GetOffSpecTarget and GSF.GetOffSpecTarget()) or "OFF"
         local parts = {}
         for _, os in ipairs(data.otherSpecs) do
             local pStr = os.pct and (" (" .. GSF.FormatSigned(os.pct, 1) .. "%)") or ""
-            table.insert(parts, os.label .. " " .. GSF.FormatSigned(os.delta, 1) .. pStr)
+            local star = (tracked == os.specKey or tracked == "ANY") and "*" or ""
+            table.insert(parts, star .. os.label .. " " .. GSF.FormatSigned(os.delta, 1) .. pStr)
         end
         tooltip:AddLine(
             "  " .. GSF.ColorText("Other spec upgrade: ", GSF.COLORS.MUTED_HEX)
             .. GSF.ColorText(table.concat(parts, ", "), GSF.COLORS.GREEN_HEX),
+            1, 1, 1, true
+        )
+    end
+
+    if data.offSpecPvP then
+        local os = data.offSpecPvP
+        local pStr = os.pct and (" (" .. GSF.FormatSigned(os.pct, 1) .. "%)") or ""
+        tooltip:AddLine(
+            "  " .. GSF.ColorText("Off-Spec (PvP) upgrade: ", GSF.COLORS.MUTED_HEX)
+            .. GSF.ColorText(GSF.FormatSigned(os.delta, 1) .. pStr, "b88cff"),
             1, 1, 1, true
         )
     end

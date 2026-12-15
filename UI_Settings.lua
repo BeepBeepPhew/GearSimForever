@@ -26,7 +26,7 @@ function UI.BuildSettingsTab(f, sidebar)
     scroll:SetClipsChildren(true)
 
     local child = CreateFrame("Frame", nil, scroll)
-    child:SetSize(640, 476)
+    child:SetSize(640, 500)
     scroll:SetScrollChild(child)
     scroll:SetScript("OnMouseWheel", function(self, delta)
         local cur = self:GetVerticalScroll()
@@ -131,7 +131,7 @@ function UI.BuildSettingsTab(f, sidebar)
     -- =========================================================================
     local leftCard = CreateFrame("Frame", nil, child, "BackdropTemplate")
     leftCard:SetPoint("TOPLEFT", 0, -130)
-    leftCard:SetSize(310, 324)
+    leftCard:SetSize(310, 356)
     UI.StyleBox(leftCard, nil, nil, "PANEL")
 
     leftCard.hdr = leftCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -189,12 +189,54 @@ function UI.BuildSettingsTab(f, sidebar)
             f.RefreshSettingsTab()
         end)
 
+    settingsPanel.rowSellGuard = CreateToggleRow(leftCard, -254, "Upgrade Sell Guard",
+        "Upgrade Sell Guard (Zero-Taint)", "Prevents accidentally vendoring main-spec, higher-level, or tracked off-spec bag upgrades by instantly buying them back and asking for confirmation.",
+        function()
+            GearSimForeverDB.sellGuard = not (GearSimForeverDB.sellGuard ~= false)
+            GSF.FireCallback("SETTINGS_CHANGED")
+            f.RefreshSettingsTab()
+        end)
+
+    -- Off-Spec / Secondary-Spec Bag Tracking cycler at bottom of Left Card
+    local offSpecRow = CreateFrame("Frame", nil, leftCard)
+    offSpecRow:SetPoint("TOPLEFT", 12, -296)
+    offSpecRow:SetPoint("TOPRIGHT", -12, -296)
+    offSpecRow:SetHeight(48)
+    offSpecRow:EnableMouse(true)
+
+    local offSpecLbl = offSpecRow:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    offSpecLbl:SetPoint("TOPLEFT", 2, 0)
+    offSpecLbl:SetText(GSF.ColorText("Off-Spec Bag Tracking (This Character)", GSF.COLORS.MUTED_HEX))
+
+    local offSpecBtn = UI.CreateButton(offSpecRow, 178, 24, "Off", function()
+        local opts = GSF.GetOffSpecOptions()
+        local cur = GSF.GetOffSpecTarget()
+        local nextKey = "OFF"
+        for i, opt in ipairs(opts) do
+            if opt.key == cur then
+                nextKey = opts[(i % #opts) + 1].key
+                break
+            end
+        end
+        GSF.SetOffSpecTarget(nextKey)
+        f.RefreshSettingsTab()
+    end)
+    offSpecBtn:SetPoint("TOPLEFT", 0, -18)
+    offSpecRow:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine("Off-Spec Bag Tracking", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
+        GameTooltip:AddLine("Highlight bag upgrades for a secondary spec (or PvP set) with a subtle violet border & arrow, and protect them with Upgrade Sell Guard so you don't accidentally vendor or disenchant them.", 0.86, 0.90, 0.94, true)
+        GameTooltip:Show()
+    end)
+    offSpecRow:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    settingsPanel.offSpecBtn = offSpecBtn
+
     -- =========================================================================
     -- RIGHT CARD: Overlays & Gear Browser (5 toggles + Default Level Filter)
     -- =========================================================================
     local rightCard = CreateFrame("Frame", nil, child, "BackdropTemplate")
     rightCard:SetPoint("TOPLEFT", leftCard, "TOPRIGHT", 12, 0)
-    rightCard:SetSize(310, 324)
+    rightCard:SetSize(310, 356)
     UI.StyleBox(rightCard, nil, nil, "PANEL")
 
     rightCard.hdr = rightCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -352,6 +394,17 @@ function UI.BuildSettingsTab(f, sidebar)
         SetToggleLabel(settingsPanel.rowParty,          GearSimForeverDB.showPartyUpgrades ~= false)
         SetToggleLabel(settingsPanel.rowUnreleasedGear, GearSimForeverDB.hideUnreleased ~= false)
         SetToggleLabel(settingsPanel.rowUnreleasedEnch, GearSimForeverDB.hideUnreleasedEnchants ~= false)
+        SetToggleLabel(settingsPanel.rowSellGuard,      GearSimForeverDB.sellGuard ~= false)
+
+        if settingsPanel.offSpecBtn then
+            local curOS = GSF.GetOffSpecTarget()
+            local osLabel = "Off"
+            for _, opt in ipairs(GSF.GetOffSpecOptions()) do
+                if opt.key == curOS then osLabel = opt.label break end
+            end
+            local osHex = (curOS ~= "OFF") and "b88cff" or GSF.COLORS.MUTED_HEX
+            settingsPanel.offSpecBtn.label:SetText(GSF.ColorText(osLabel, osHex))
+        end
 
         SetToggleLabel(settingsPanel.rowCharBtn,        GearSimForeverDB.showCharButton ~= false)
         SetToggleLabel(settingsPanel.rowMinimap,        GearSimForeverDB.showMinimapButton ~= false)

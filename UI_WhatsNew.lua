@@ -8,7 +8,7 @@ local UI = GSF.UI
 GSF.CHANGELOG = {
     {
         version = "1.0.1",
-        date    = "In Development",
+        date    = "2026-12-16",
         summary = "Quality-of-life protections, off-spec bag tracking, set-bonus warnings, and an in-game changelog.",
         sections = {
             {

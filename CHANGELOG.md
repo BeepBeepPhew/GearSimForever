@@ -2,7 +2,7 @@
 
 All notable changes to **GearSim Forever** are documented here.
 
-## [1.0.1] — Unreleased
+## [1.0.1] — 2026-12-16
 
 ### Added
 - **Compact Tooltip Mode (Default) with Configurable Expand Key (`Alt` / `Shift` / `Ctrl`) & Plain-English Takeaway:** Hovering items now shows a clean summary (verdict, plain-English trade-off like *"More damage, less survivability"*, and critical alerts) — hold **`Alt`** (configurable in Settings, or switch to always-Detailed) to expand the full stat breakdown in place.

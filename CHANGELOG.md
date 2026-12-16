@@ -16,22 +16,23 @@ All notable changes to **GearSim Forever** are documented here.
 ## [1.0.1] — 2026-12-16
 
 ### Added
-- **Compact Tooltip Mode (Default) with Configurable Expand Key (`Alt` / `Shift` / `Ctrl`) & Plain-English Takeaway:** Hovering items now shows a clean summary (verdict, plain-English trade-off like *"More damage, less survivability"*, and critical alerts) — hold **`Alt`** (configurable in Settings, or switch to always-Detailed) to expand the full stat breakdown in place.
-- **Cross-Mode Upgrades in Tooltip:** Automatically surfaces an `Other modes:` line whenever an item is an upgrade for another mode (e.g., slightly worse in Leveling, but a big upgrade in Single Target & AoE).
-- **Upgrade Sell Guard (Default ON) & Optional Unbound BoE Guard (Default OFF):** Zero-taint merchant protection that blocks right-click selling of main-spec, higher-level, or tracked off-spec bag upgrades — plus an optional rarity-filtered setting (`Off` / `Uncommon+` / `Rare+` / `Epic+`) to also guard unbound BoE items meant for the Auction House.
+- **Compact Tooltip Mode (Default) with Configurable Expand Key (Alt / Shift / Ctrl) & Plain-English Takeaway:** Hovering items now shows a clean summary (verdict, plain-English trade-off like *"More damage, less survivability"*, and critical alerts) — hold **Alt** (configurable in Settings, or switch to always-Detailed) to expand the full stat breakdown in place.
+- **Cross-Mode Upgrades in Tooltip:** Automatically surfaces an *"Other modes:"* line whenever an item is an upgrade for another mode (e.g., slightly worse in Leveling, but a big upgrade in Single Target & AoE).
+- **Upgrade Sell Guard (Default ON) & Optional Unbound BoE Guard (Default OFF):** Zero-taint merchant protection that blocks right-click selling of main-spec, higher-level, or tracked off-spec bag upgrades — plus an optional rarity-filtered setting (Off / Uncommon+ / Rare+ / Epic+) to also guard unbound BoE items meant for the Auction House.
 - **Off-Spec / Secondary-Spec Bag Tracking:** Choose a secondary spec (or PvP / Any Other Spec) per character in Settings to highlight off-spec bag upgrades with a subtle violet border & arrow and protect them with Sell Guard.
-- **What's New / Changelog Modal:** Non-invasive, theme-aware version history viewer accessible anytime via the sidebar `What's New` button (with a subtle `NEW` indicator after updates), the Guide tab, or `/gsf whatsnew`.
-- **Passive Vendor Price / Honor / BG Mark Scanner & Background Sync (`VendorSync.lua`):** Automatically records real gold, Honor, and BG Mark costs whenever you open a merchant (normalizing for Reputation & PvP Rank discounts), displays them in `Gear to Get`, and silently shares discoveries with guild/party/raid peers (toggleable in Settings).
+- **What's New / Changelog Modal:** Non-invasive, theme-aware version history viewer accessible anytime via the sidebar **What's New** button (with a subtle NEW indicator after updates), the Guide tab, or `/gsf whatsnew`.
+- **Passive Vendor Price / Honor / BG Mark Scanner & Background Sync:** Automatically records real gold, Honor, and BG Mark costs whenever you open a merchant (normalizing for Reputation & PvP Rank discounts), displays them in **Gear to Get**, and silently shares discoveries with guild/party/raid peers (toggleable in Settings).
 - **13 Built-In Niche Weight Presets:** Added curated niche weight presets across all 9 classes (Fury-Prot DW Tank, 2H Glass Cannon, Shockadin, AoE Prot Farm, Shaman Tank, Spellhance, Smite DPS, AoE Blizzard Farm, PoM Pyro Burst, Drain Tank, Melee Survival, Hemo/Burst PvP, and HotW Hybrid) inside **Stat Weights → Presets** — keeping the Spec dropdown pure and Readiness curves accurate.
-- **Tiered Quest Zone Filter (`Gear to Get`):** Selecting **Quests** now reveals an **All Zones** dropdown listing your faction's quest zones in the active level bracket (sorted by level tier with live upgrade counts, including 0-upgrade zones).
+- **Tiered Quest Zone Filter (Gear to Get):** Selecting **Quests** now reveals an **All Zones** dropdown listing your faction's quest zones in the active level bracket (sorted by level tier with live upgrade counts, including 0-upgrade zones).
 
 ### Improved
-- **Player Set-Bonus Break Warnings:** Equipped 2pc+ set-bonus breaks now show a `[breaks set]` tag right on the tooltip verdict line (matching PartySync) and a subtle yellow `!` corner pip on bag upgrade icons.
+- **Player Set-Bonus Break Warnings:** Equipped 2pc+ set-bonus breaks now show a **[breaks set]** tag right on the tooltip verdict line (matching PartySync) and a subtle yellow **!** corner pip on bag upgrade icons.
+- **Expanded Party Upgrades:** Holding your expand key (**Alt**) also displays each teammate's secondary mode delta (ST / AoE) inline while keeping the default view strictly 1 line per teammate.
 
 ### Fixed
-- **Relic Slot (Totem / Libram / Idol) Readiness:** Excluded class Relics (which grant spell-specific effects rather than raw stats) from the raw-stat Readiness benchmark so Shamans, Paladins, and Druids no longer receive a false `0%` `Ranged / Wand` penalty, and updated Slot 18 labels to be class-aware (`Totem` / `Libram` / `Idol` / `Wand` / `Ranged`).
-- **Window Layering (Z-Fighting):** Enabled `SetToplevel(true)` and `SetClampedToScreen(true)` on GearSim Forever frames so they no longer interleave with other open addon windows.
-- **Gear to Get Empty Details & BG Bracket Clarity:** Replaced the misleading `"Click any item on the left..."` text when zero items match filters, and renamed the `Twink / PvP` dropdown to `BG Bracket: Off` with a clear hover tooltip.
+- **Relic Slot (Totem / Libram / Idol) Readiness:** Excluded class Relics (which grant spell-specific effects rather than raw stats) from the raw-stat Readiness benchmark so Shamans, Paladins, and Druids no longer receive a false 0% Ranged/Wand penalty, and updated Slot 18 labels to be class-aware (Totem / Libram / Idol / Wand / Ranged).
+- **Window Layering (Z-Fighting):** Enabled top-level frame layering on GearSim Forever windows so they no longer interleave with other open addon windows.
+- **Gear to Get Empty Details & BG Bracket Clarity:** Replaced the misleading *"Click any item on the left..."* text when zero items match filters, hid **BG Bracket** outside PvP mode, and clarified **Upgrades Only** / **All (By Score)**.
 
 ## [1.0.0] — 2026-12-13
 

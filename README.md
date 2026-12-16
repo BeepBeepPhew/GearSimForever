@@ -1,4 +1,4 @@
-# GearSim Forever (`v1.0.1`)
+# GearSim Forever (`v1.0.2`)
 
 A transparent, zero-taint gear & enchant advisor addon built specifically for **World of Warcraft: Forever** (`Interface: 16001`, `AllowLoadGameType: camelot, standard`).
 
@@ -49,7 +49,7 @@ No black-box scores — every recommendation shows the **exact stat changes, poi
 ## Installation
 
 ### Standard Release Install
-1. Download `GearSimForever-v1.0.1.zip`.
+1. Download `GearSimForever-v1.0.2.zip`.
 2. Extract the `GearSimForever` folder into your WoW Forever AddOns directory:
    ```
    <WoW Install>\_forever_\Interface\AddOns\GearSimForever

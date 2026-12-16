@@ -2,6 +2,17 @@
 
 All notable changes to **GearSim Forever** are documented here.
 
+## [1.0.2] — Unreleased
+
+### Added
+- _TBD_
+
+### Improved
+- _TBD_
+
+### Fixed
+- _TBD_
+
 ## [1.0.1] — 2026-12-16
 
 ### Added

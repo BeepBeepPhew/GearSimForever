@@ -111,9 +111,9 @@ def build_jobs():
     # ROGUE
     rog_apl = json.loads(fetch_text("ui/specs/rogue/dps/apls/default.apl.json"))
     for sp, t_var, gear_p in [
-        ("COMBAT",        "SinisterTalents", "ui/specs/rogue/dps/gear_sets/sinister.gear.json"),
-        ("ASSASSINATION", "MutilateTalents", "ui/specs/rogue/dps/gear_sets/muti.gear.json"),
-        ("SUBTLETY",      "HemoTalents",     "ui/specs/rogue/dps/gear_sets/hemo.gear.json"),
+        ("COMBAT",        "SinisterTalents", "ui/specs/rogue/dps/gear_sets/sinister/sinister_preraid.gear.json"),
+        ("ASSASSINATION", "MutilateTalents", "ui/specs/rogue/dps/gear_sets/muti/muti_preraid.gear.json"),
+        ("SUBTLETY",      "HemoTalents",     "ui/specs/rogue/dps/gear_sets/hemo/hemo_preraid.gear.json"),
     ]:
         t = extract_talent_from_presets("ui/specs/rogue/dps/presets.ts", t_var)
         jobs.append(("ROGUE", sp, "melee", "ClassRogue", "RaceHuman", t,

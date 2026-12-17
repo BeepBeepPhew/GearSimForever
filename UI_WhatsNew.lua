@@ -8,7 +8,7 @@ local UI = GSF.UI
 GSF.CHANGELOG = {
     {
         version = "1.0.3",
-        date    = "In Development",
+        date    = "2026-12-17",
         summary = "Database refresh synced with WoW Forever 1.60.1.71427 hotfixes (wowsims/forever v1.0.82 + QuestieDB).",
         sections = {
             {

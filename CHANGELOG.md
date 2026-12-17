@@ -2,7 +2,7 @@
 
 All notable changes to **GearSim Forever** are documented here.
 
-## [1.0.3] — Unreleased
+## [1.0.3] — 2026-12-17
 
 ### Updated
 - **WoW Forever 1.60.1.71427 Database Sync (wowsims/forever v1.0.82 + QuestieDB):** Refreshed **GearDB** and **EnchantDB** with the latest WoW Forever hotfixes through December 17, 2026 — expanding **Gear to Get** by 305 newly indexed items (5,626 total across Dungeons, Raids, Quests, Crafting, and Vendors).

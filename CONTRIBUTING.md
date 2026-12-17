@@ -23,6 +23,18 @@ Thanks for helping improve **GearSim Forever**! Below are the core engineering r
    - **Rule:** Whenever you add, improve, or fix any user-facing addon feature in `CHANGELOG.md`, you **must** also add the matching entry to `GSF.CHANGELOG` in `UI_WhatsNew.lua` before releasing.
    - **CurseForge Formatting:** Avoid inline backticks (`` ` ``) on UI labels in `CHANGELOG.md` (CurseForge renders every backtick as a chunky gray code box). Use **bold** or plain text for UI labels and reserve backticks strictly for slash commands (e.g., `/gsf whatsnew`).
 
+## Update & Maintenance Cadence
+
+GearSim Forever uses an **event-driven** release cadence rather than forced weekly updates:
+
+- **Zero update needed (handled live by the client):**
+  - Item stat buffs/nerfs (e.g., raid gear tuning) — `StatExtractor.lua` reads live item stats directly from the WoW client, never hardcoded offline.
+  - Boss HP/damage tuning, consumable recipe material changes, and quest/NPC bugfixes.
+- **When to refresh data & cut a release (typically every 2–4 weeks):**
+  1. **`wowsims/forever` updates** with major class/talent reworks or newly added raid/quest/vendor item IDs in `db.json` → run `python tools/update_all.py`, verify the diff, and tag a patch release.
+  2. **New Raid Phase / content unlock** → update `hideUnreleased` phase flags if needed and re-run `tools/update_all.py`.
+  3. **Bug reports or high-value QoL improvements** from CurseForge / GitHub Issues → ship a targeted hotfix tag.
+
 ## Release Checklist
 
 1. Bump version in `GearSimForever.toc` (`## Version:`), `Core.lua` (`GSF.VERSION`), and `README.md`.

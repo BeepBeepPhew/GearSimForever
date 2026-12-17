@@ -5415,17 +5415,19 @@ function GDB.GetQuestZonesForLevelRange(minLvl, maxLvl)
     local myF = (pFac == 'Alliance' and 'A') or (pFac == 'Horde' and 'H') or nil
 
     local byZone = {}
-    for lvl = minLvl, maxLvl do
+    local scanTop = math.min(60, maxLvl + 8)
+    for lvl = minLvl, scanTop do
         local bucket = itemsByLevel[lvl]
         if bucket then
             for _, rec in ipairs(bucket) do
-                if rec.c == 'QUEST'
+                local inRange = (lvl <= maxLvl) or (rec.c == 'QUEST' and rec.qm and rec.qm >= minLvl and rec.qm <= maxLvl)
+                if inRange and rec.c == 'QUEST'
                    and (not rec.f or not myF or rec.f == myF)
                    and (not hideUnreleased or (rec.ph or 1) <= 1)
                    and rec.s and not rec.s:find('^Vendor:') then
                     local zone = rec.s:match('%(([^%(%)]+)%)%s*$')
                     if zone and zone ~= '' then
-                        local qLvl = rec.ql or rec.l or lvl
+                        local qLvl = rec.qm or rec.ql or rec.l or lvl
                         local z = byZone[zone]
                         if not z then
                             z = { name = zone, minL = qLvl, maxL = qLvl }
@@ -5467,13 +5469,13 @@ function GDB.FindRecommendedUpgrades(mode, specKey, categoryFilter, minLvl, maxL
     local hideUnreleased = (GearSimForeverDB and GearSimForeverDB.hideUnreleased ~= false)
     local pFac = UnitFactionGroup and UnitFactionGroup('player')
     local myF = (pFac == 'Alliance' and 'A') or (pFac == 'Horde' and 'H') or nil
-    -- In BiS/Twink mode, peek up to +8 levels for reqLvl=0 quest rewards whose exact pickup level (qm) <= maxLvl!
-    local scanTop = bisMode and math.min(60, maxLvl + 8) or maxLvl
+    -- Always peek up to +8 levels for quest rewards whose exact pickup level (qm) falls inside [minLvl, maxLvl]!
+    local scanTop = math.min(60, maxLvl + 8)
     for lvl = scanTop, minLvl, -1 do
         local bucket = itemsByLevel[lvl]
         if bucket then
             for _, rec in ipairs(bucket) do
-                local inRange = (lvl <= maxLvl) or (bisMode and rec.c == 'QUEST' and rec.qm and rec.qm <= maxLvl)
+                local inRange = (lvl <= maxLvl) or (rec.c == 'QUEST' and rec.qm and rec.qm >= minLvl and rec.qm <= maxLvl)
                 if inRange
                    and (not rec.f or not myF or rec.f == myF)
                    and (not hideUnreleased or (rec.ph or 1) <= 1)

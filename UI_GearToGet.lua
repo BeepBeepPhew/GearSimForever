@@ -866,7 +866,8 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
         local cmp = rec.comparison
         local lines = {}
         if rec.isBiS and rec.rawScore then
-            table.insert(lines, GSF.ColorText(string.format("BRACKET BiS SCORE: %.1f pts", rec.rawScore), GSF.COLORS.ACCENT_HEX))
+            local scoreHdr = (activeTwinkKey ~= "NONE") and "BRACKET BiS SCORE: " or "ITEM SCORE: "
+            table.insert(lines, GSF.ColorText(string.format("%s%.1f pts", scoreHdr, rec.rawScore or 0), GSF.COLORS.ACCENT_HEX))
             if cmp and cmp.delta and cmp.delta > 0.25 then
                 table.insert(lines, GSF.ColorText("Also Upgrade over Worn: " .. GSF.FormatSigned(cmp.delta, 1) .. " pts", GSF.COLORS.GREEN_HEX))
             end

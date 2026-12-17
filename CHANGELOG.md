@@ -4,14 +4,9 @@ All notable changes to **GearSim Forever** are documented here.
 
 ## [1.0.2] — Unreleased
 
-### Added
-- _TBD_
-
-### Improved
-- _TBD_
-
 ### Fixed
-- _TBD_
+- **Quest Upgrades Missing in Upgrades Only Mode:** Fixed a bug where quest rewards whose pickup level falls inside your level band (e.g. Staff of Westfall: Quest Lvl 22, Pickup Lvl 14+ inside Lvl 4–16) were only scanned in **All (By Score)** mode and skipped in **Upgrades Only** mode. Both modes and the **All Zones** dropdown now consistently include quests by pickup level.
+- **Detail Header Wording:** Changed the score heading in **All (By Score)** mode from *"BRACKET BiS SCORE"* to *"ITEM SCORE"* outside of BG Brackets.
 
 ## [1.0.1] — 2026-12-16
 

@@ -105,7 +105,7 @@ def calibrate_one(spec_tuple):
 
     out = {}
     for mode_name, n_targets in [("ST", 1), ("AOE", 3)]:
-        enc = copy.deepcopy(solo["encounter"])
+        enc = copy.deepcopy(solo.get("encounter") or {"duration": 180, "targets": [{"level": 63}]})
         if n_targets > 1 and enc.get("targets"):
             t0 = copy.deepcopy(enc["targets"][0])
             enc["targets"] = [copy.deepcopy(t0) for _ in range(n_targets)]

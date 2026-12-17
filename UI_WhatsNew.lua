@@ -7,6 +7,20 @@ local UI = GSF.UI
 -- Structured release notes (newest first)
 GSF.CHANGELOG = {
     {
+        version = "1.0.3",
+        date    = "In Development",
+        summary = "Database refresh synced with WoW Forever 1.60.1.71427 hotfixes (wowsims/forever v1.0.82 + QuestieDB).",
+        sections = {
+            {
+                heading = "Updated",
+                color   = "38d6e8",
+                items   = {
+                    "WoW Forever Database Sync (v1.0.82): Refreshed GearDB and EnchantDB with the latest WoW Forever hotfixes through Dec 17, 2026 — adding 305 newly indexed items (5,626 total) across Dungeons, Raids, Quests, Crafting, and Vendors.",
+                },
+            },
+        },
+    },
+    {
         version = "1.0.2",
         date    = "2026-12-17",
         summary = "Fixes quest pickup-level scanning in Upgrades Only mode and cleans up release packaging.",

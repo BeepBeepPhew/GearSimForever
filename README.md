@@ -1,4 +1,4 @@
-# GearSim Forever (`v1.0.2`)
+# GearSim Forever (`v1.0.3`)
 
 [![CurseForge](https://img.shields.io/badge/CurseForge-GearSim%20Forever-f16436?style=flat-square&logo=curseforge)](https://www.curseforge.com/wow/addons/gearsim-forever)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue?style=flat-square)](LICENSE)
@@ -16,7 +16,7 @@ No black-box scores — every recommendation shows the **exact stat changes, poi
 - **4 Fight Modes:** **Single Target**, **AoE**, **Leveling**, and **PvP / Twink** (with automatic spec detection and manual spec override).
 - **Compact Tooltip Mode (Default) + Configurable Expand Key:** Hovering any item shows a crisp verdict, a plain-English takeaway (*"More damage, less survivability"* / *"Stronger across the board"*), and critical alerts — hold **Alt** (configurable to `Alt` / `Shift` / `Ctrl`, or switch to always-Detailed in Settings) to expand the full per-stat breakdown in place.
 - **Cross-Mode Upgrades:** Automatically surfaces an *"Other modes:"* line when an item is an upgrade for another mode (e.g., slightly worse in Leveling, but a big upgrade in Single Target & AoE).
-- **WoWSims Forever Calibration & 13 Built-In Niche Presets:** Level 60 ST & AoE weights for all 16 DPS/Tank specs are calibrated directly against `wowsims/forever` (`v1.0.45`), plus tuned Leveling, Healing, PvP/Twink curves, 1-click Raid Resist presets, and 13 built-in niche presets (Fury-Prot, Shockadin, Shaman Tank, AoE Blizzard Farm, Hemo PvP, etc.) under **Stat Weights → Presets**.
+- **WoWSims Forever Calibration & 13 Built-In Niche Presets:** Level 60 ST & AoE weights for all 16 DPS/Tank specs are calibrated against `wowsims/forever` (`v1.0.82` database synced), plus tuned Leveling, Healing, PvP/Twink curves, 1-click Raid Resist presets, and 13 built-in niche presets (Fury-Prot, Shockadin, Shaman Tank, AoE Blizzard Farm, Hemo PvP, etc.) under **Stat Weights → Presets**.
 - **Cap Alerts, Set-Bonus Protection & Procs:** Tracks live Hit Cap & Tank 440 Defense, strips enchants by default (**Base Stats Only**), warns `[breaks set]` on tooltips & bag icons when replacing an equipped 2pc+ set piece, averages timed On-Use bursts, and scores iconic procs (`[Est. Proc]`).
 
 ### 2. Smart 1H+OH / Dual-Wield vs. 2H Pairing
@@ -35,7 +35,7 @@ No black-box scores — every recommendation shows the **exact stat changes, poi
 - **Dual PvP Readiness:** In PvP / Twink mode, tracks both **Open-World PvP** and your active **BG Bracket** (`10–19` through `60`).
 
 ### 5. Gear to Get, `Where to Go?`, Quest Zones & Vendor Price Sync
-- **5,311 Named Items** across Classic & WoW Forever Dungeons, Raids, Quests, and Crafting.
+- **5,626 Named Items** across Classic & WoW Forever Dungeons, Raids, Quests, and Crafting.
 - **`Where to Go?` Recommender:** Ranks your top Dungeons (merging boss drops + dungeon quests, with `[Low Drop]` tags for trash/world drops), Outdoor Quest Zones, and Crafting/AH viability (`[You Craft]` badges, BoP-aware, `My Profs` filter).
 - **Tiered Quest Zone Filter, Exact Quest Levels & Native Map Pins:** Faction-aware **All Zones** dropdown sorted by level tier, exact QuestieDB pickup levels & chain status (`Completed`, `In Log`, `On Prereq`, `Ready`, `Chain`), and 1-click **Pin on Map** / **Pin Chain Start** via native Blizzard Waypoints + 3D SuperTrack arrows.
 - **Passive Vendor Price / Honor / BG Mark Scanner & Background Sync (`VendorSync.lua`):** Automatically records real gold, Honor, and BG Mark costs whenever you visit a merchant (normalizing for Reputation & PvP Rank discounts), displays them in **Gear to Get**, and silently syncs discoveries with guild/party/raid peers.

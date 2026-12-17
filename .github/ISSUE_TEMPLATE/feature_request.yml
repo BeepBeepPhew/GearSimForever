@@ -1,0 +1,17 @@
+name: Feature or Stat Weight Suggestion
+description: Suggest a new QoL feature, UI improvement, or class/spec weight tweak
+labels: ["enhancement"]
+body:
+  - type: input
+    id: character
+    attributes:
+      label: Relevant Class / Spec / Level (optional)
+      placeholder: e.g. Lvl 60 Protection Paladin — ST / AoE
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Idea & Motivation
+      description: What problem does this solve, and how would you expect it to work?
+    validations:
+      required: true

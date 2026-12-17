@@ -8,8 +8,10 @@ manual-changelog:
 
 ignore:
   - .github
+  - .agent
   - tools
   - assets
+  - CONTRIBUTING.md
   - .gitignore
   - .pkgmeta
   - "*.zip"

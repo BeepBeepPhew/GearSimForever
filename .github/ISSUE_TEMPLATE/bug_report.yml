@@ -1,0 +1,34 @@
+name: Bug Report
+description: Report a Lua error, scoring bug, UI glitch, or incorrect item/quest source
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: GearSim Forever Version
+      placeholder: e.g. v1.0.2
+    validations:
+      required: true
+
+  - type: input
+    id: character
+    attributes:
+      label: Class, Level, Spec & Active Mode
+      placeholder: e.g. Lvl 34 Enhancement Shaman — Leveling mode
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and how to reproduce it (include item names/links if relevant).
+    validations:
+      required: true
+
+  - type: textarea
+    id: error_log
+    attributes:
+      label: Lua Error / `/gsf debug` Output (optional)
+      description: Paste any Lua error message (from BugSack/chat) or the output of `/gsf debug`.
+      render: text

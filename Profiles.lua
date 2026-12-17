@@ -195,16 +195,17 @@ GSF.Profiles = {
                 hitCap = 8,
                 hitOverflowFactor = 0.38, -- DW white hits still scale past 8% cap up to 27%
                 modes = {
+                    -- Calibrated via wowsimcli v1.0.82 (post Dec 15 Warrior patch)
                     ST = {
-                        WEAPON_DPS = 7.20, WEAPON_SPEED = 3.00,
-                        STR = 2.15, AP = 1.00, AGI = 1.45,
-                        HIT = 30.0, CRIT = 25.0, HASTE = 17.0,
+                        WEAPON_DPS = 7.40, WEAPON_SPEED = 3.00,
+                        STR = 2.20, AP = 1.00, AGI = 1.70,
+                        HIT = 28.0, CRIT = 28.5, HASTE = 16.0,
                         STA = 0.08, ARMOR = 0.005,
                     },
                     AOE = {
-                        WEAPON_DPS = 7.80, WEAPON_SPEED = 4.20,
-                        STR = 2.15, AP = 1.00, AGI = 1.50,
-                        HIT = 25.0, CRIT = 27.0, HASTE = 15.0,
+                        WEAPON_DPS = 8.00, WEAPON_SPEED = 4.20,
+                        STR = 2.15, AP = 1.00, AGI = 1.55,
+                        HIT = 24.0, CRIT = 35.0, HASTE = 18.0,
                         STA = 0.08,
                     },
                     LEVELING = {
@@ -221,16 +222,17 @@ GSF.Profiles = {
                 hitCap = 8,
                 hitOverflowFactor = 0.0,
                 modes = {
+                    -- Calibrated via wowsimcli v1.0.82 (150% Mortal Strike + Spearing Strike patch)
                     ST = {
-                        WEAPON_DPS = 8.00, WEAPON_SPEED = 6.50,
-                        STR = 2.15, AP = 1.00, AGI = 1.40,
-                        HIT = 29.0, CRIT = 26.0, HASTE = 15.0,
+                        WEAPON_DPS = 8.80, WEAPON_SPEED = 6.80,
+                        STR = 2.20, AP = 1.00, AGI = 1.76,
+                        HIT = 28.0, CRIT = 34.0, HASTE = 15.5,
                         STA = 0.08,
                     },
                     AOE = {
-                        WEAPON_DPS = 8.50, WEAPON_SPEED = 8.00,
-                        STR = 2.15, AP = 1.00, AGI = 1.45,
-                        HIT = 24.0, CRIT = 28.0, HASTE = 13.0,
+                        WEAPON_DPS = 9.20, WEAPON_SPEED = 8.20,
+                        STR = 2.15, AP = 1.00, AGI = 1.65,
+                        HIT = 24.0, CRIT = 33.0, HASTE = 18.0,
                         STA = 0.08,
                     },
                     LEVELING = {

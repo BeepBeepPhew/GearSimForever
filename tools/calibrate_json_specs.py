@@ -126,7 +126,8 @@ def build_jobs():
     ]:
         t = extract_talent_from_presets("ui/specs/warrior/dps/presets.ts", t_var)
         jobs.append(("WARRIOR", sp, "melee", "ClassWarrior", "RaceHuman", t,
-                     json.loads(fetch_text(gear_p)), json.loads(fetch_text(apl_p)), {"dpsWarrior": {"options": {}}}))
+                     json.loads(fetch_text(gear_p)), json.loads(fetch_text(apl_p)),
+                     {"dpsWarrior": {"options": {"classOptions": {"startingRage": 0}}}}))
 
     return jobs
 

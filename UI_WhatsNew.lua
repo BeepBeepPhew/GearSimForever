@@ -16,6 +16,7 @@ GSF.CHANGELOG = {
                 color   = "38d6e8",
                 items   = {
                     "WoW Forever Database Sync (v1.0.82): Refreshed GearDB and EnchantDB with the latest WoW Forever hotfixes through Dec 17, 2026 — adding 305 newly indexed items (5,626 total) across Dungeons, Raids, Quests, Crafting, and Vendors.",
+                    "Warrior ST & AoE Calibration (v1.0.82): Recalibrated Level 60 Arms and Fury Warrior stat weights for the Dec 15 Mortal Strike (150% weapon damage) and Spearing Strike patch.",
                 },
             },
         },

@@ -6,6 +6,7 @@ All notable changes to **GearSim Forever** are documented here.
 
 ### Updated
 - **WoW Forever 1.60.1.71427 Database Sync (wowsims/forever v1.0.82 + QuestieDB):** Refreshed **GearDB** and **EnchantDB** with the latest WoW Forever hotfixes through December 17, 2026 — expanding **Gear to Get** by 305 newly indexed items (5,626 total across Dungeons, Raids, Quests, Crafting, and Vendors).
+- **Warrior ST & AoE Calibration (v1.0.82):** Recalibrated Level 60 Arms and Fury Warrior stat weights against `wowsimcli` v1.0.82 following the December 15 Mortal Strike (150% weapon damage) and Spearing Strike changes (higher Crit, Agility, Haste, and 2H Weapon DPS scaling).
 
 ## [1.0.2] — 2026-12-17
 

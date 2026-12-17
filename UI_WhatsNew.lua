@@ -7,6 +7,21 @@ local UI = GSF.UI
 -- Structured release notes (newest first)
 GSF.CHANGELOG = {
     {
+        version = "1.0.2",
+        date    = "2026-12-17",
+        summary = "Fixes quest pickup-level scanning in Upgrades Only mode and cleans up release packaging.",
+        sections = {
+            {
+                heading = "Fixed",
+                color   = "ffd147",
+                items   = {
+                    "Quest Upgrades Missing in Upgrades Only Mode: Quest rewards whose exact pickup level falls inside your active level band (such as Staff of Westfall: Quest Lvl 22, Pickup 14+ inside Lvl 4-16) now appear consistently in both Upgrades Only and All (By Score) modes, as well as the All Zones dropdown.",
+                    "Detail Header Wording: Updated the score heading in All (By Score) mode from 'BRACKET BiS SCORE' to 'ITEM SCORE' outside of BG Brackets.",
+                },
+            },
+        },
+    },
+    {
         version = "1.0.1",
         date    = "2026-12-16",
         summary = "Quality-of-life protections, off-spec bag tracking, set-bonus warnings, and an in-game changelog.",

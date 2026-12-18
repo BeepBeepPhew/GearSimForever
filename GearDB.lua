@@ -5928,6 +5928,245 @@ function GDB.FindRecommendedUpgrades(mode, specKey, categoryFilter, minLvl, maxL
     return results, pendingCount
 end
 
+-- =============================================================================
+-- INCREMENTAL TIME-SLICED SCANNER (Zero FPS hitches on Pre-BiS / 60 BiS!)
+-- =============================================================================
+local activeScan = nil
+
+local function BuildResultRecord(scan, rec, item, cmp, rawScore)
+    local myF = scan.myF
+    local effSrc = (myF == 'A' and rec.sa) or rec.s
+    local effM = (myF == 'A' and rec.sa) and rec.ma or rec.m
+    local effX = (myF == 'A' and rec.sa) and rec.xa or rec.x
+    local effY = (myF == 'A' and rec.sa) and rec.ya or rec.y
+    return {
+        item       = item,
+        comparison = cmp,
+        rawScore   = rawScore,
+        isBiS      = scan.bisMode and true or nil,
+        source     = effSrc,
+        category   = rec.c,
+        recLevel   = rec.l,
+        qMin       = rec.qm,
+        qLvl       = rec.ql,
+        qid        = rec.qid,
+        pq         = rec.pq,
+        chainLen   = rec.cl,
+        chainStart = rec.cn,
+        startMapID = rec.sm,
+        startMapX  = rec.sx,
+        startMapY  = rec.sy,
+        mapID      = effM,
+        mapX       = effX,
+        mapY       = effY,
+        profession = rec.p,
+        recipeName = rec.rn,
+        recipeSrc  = rec.rs,
+        repReq     = rec.rep,
+    }
+end
+
+local function EvaluateScanRecord(scan, rec, link)
+    if not rec or not link or scan.seenIDs[rec.id] then return false end
+    scan.seenIDs[rec.id] = true
+    local item = GSF.StatExtractor.Extract(link)
+    if not item or not GSF.StatExtractor.CanClassEquip(item, scan.classToken, scan.effLvl, true) then
+        return false
+    end
+    if scan.bisMode then
+        local req = item.reqLevel or 0
+        local questOk = (rec.c ~= 'QUEST') or (not rec.qm) or (rec.qm <= scan.maxLvl)
+        if req <= scan.maxLvl and questOk then
+            local role = 'NORMAL'
+            if item.equipLoc == 'INVTYPE_2HWEAPON' then role = 'TWOHAND'
+            elseif item.equipLoc == 'INVTYPE_WEAPON' or item.equipLoc == 'INVTYPE_WEAPONMAINHAND' then role = 'MH'
+            elseif item.equipLoc == 'INVTYPE_WEAPONOFFHAND' or item.equipLoc == 'INVTYPE_SHIELD' or item.equipLoc == 'INVTYPE_HOLDABLE' then role = 'OH' end
+            local rawScore = GSF.Scorer.ScoreItem(item, scan.weights, scan.specCfg, role, scan.specKey, scan.classToken) or 0
+            if rawScore > 0.5 then
+                local cmp = (scan.altMember
+                    and GSF.Scorer.CompareItemForMember(link, scan.altMember, scan.mode, true)
+                    or GSF.Scorer.CompareItem(link, scan.mode, scan.specKey, true)) or {
+                    delta = 0, pct = nil, verdict = 'SIDEGRADE',
+                    summaryLabel = 'Bracket BiS Target', statDiffs = {}, capAlerts = {}, specialNotes = {},
+                }
+                table.insert(scan.results, BuildResultRecord(scan, rec, item, cmp, rawScore))
+                scan.dirty = true
+                return true
+            end
+        end
+    else
+        local cmp = scan.altMember
+            and GSF.Scorer.CompareItemForMember(link, scan.altMember, scan.mode, true)
+            or GSF.Scorer.CompareItem(link, scan.mode, scan.specKey, true)
+        if cmp and cmp.verdict == 'UPGRADE' then
+            table.insert(scan.results, BuildResultRecord(scan, rec, item, cmp, nil))
+            scan.dirty = true
+            return true
+        end
+    end
+    return false
+end
+
+function GDB.InvalidateScan()
+    activeScan = nil
+end
+
+-- Merge a single newly-cached item directly into activeScan without rescanning the DB!
+function GDB.OnItemInfoReceived(itemID)
+    if not activeScan or not itemID then return false end
+    local w = activeScan.waiting[itemID]
+    if not w then return false end
+    local _, link = GSF.API.GetItemInfo(itemID)
+    if not link then return false end
+    activeScan.waiting[itemID] = nil
+    activeScan.waitingCount = math.max(0, (activeScan.waitingCount or 0) - 1)
+    EvaluateScanRecord(activeScan, w.rec, link)
+    return true
+end
+
+-- Start or advance an incremental time-sliced scan (<= budgetMs per frame, never re-scores evaluated items)
+function GDB.StartOrStepScan(queryKey, mode, specKey, minLvl, maxLvl, bisMode, targetSnap, excludeRaid, budgetMs)
+    mode = mode or (targetSnap and targetSnap.mode) or GSF.GetActiveMode()
+    specKey = specKey or (targetSnap and targetSnap.spec) or GSF.GetActiveSpec()
+    minLvl, maxLvl = ClampLevelBounds(minLvl, maxLvl)
+    budgetMs = budgetMs or 4.0
+
+    if not activeScan or activeScan.key ~= queryKey then
+        local classToken = (targetSnap and targetSnap.class) or GSF.GetPlayerClass()
+        local specCfg = GSF.GetSpecConfig(classToken, specKey)
+        local weights = targetSnap
+            and GSF.GetWeights(classToken, specKey, mode, targetSnap.customWeights, true)
+            or GSF.GetWeights(classToken, specKey, mode)
+        local baseLvl = (targetSnap and targetSnap.level) or GSF.GetPlayerLevel()
+        local effLvl = bisMode and maxLvl or math.max(baseLvl, maxLvl)
+        local altMember = nil
+        if targetSnap then
+            altMember = {
+                classFile     = classToken,
+                level         = effLvl,
+                specKey       = specKey,
+                mode          = mode,
+                slots         = targetSnap.slots or {},
+                customWeights = targetSnap.customWeights,
+                strictLevel   = false,
+            }
+        end
+        local hideUnreleased = (GearSimForeverDB and GearSimForeverDB.hideUnreleased ~= false)
+        local pFac = (targetSnap and targetSnap.faction) or (UnitFactionGroup and UnitFactionGroup('player'))
+        local myF = (pFac == 'Alliance' and 'A') or (pFac == 'Horde' and 'H') or nil
+
+        local queue = {}
+        local scanTop = math.min(60, maxLvl + 8)
+        for lvl = scanTop, minLvl, -1 do
+            local bucket = itemsByLevel[lvl]
+            if bucket then
+                for _, rec in ipairs(bucket) do
+                    local inRange = (lvl <= maxLvl) or (rec.c == 'QUEST' and rec.qm and rec.qm >= minLvl and rec.qm <= maxLvl)
+                    if inRange
+                       and (not excludeRaid or rec.c ~= 'RAID')
+                       and (not rec.f or not myF or rec.f == myF)
+                       and (not hideUnreleased or (rec.ph or 1) <= 1) then
+                        table.insert(queue, rec)
+                    end
+                end
+            end
+        end
+
+        activeScan = {
+            key          = queryKey,
+            mode         = mode,
+            specKey      = specKey,
+            minLvl       = minLvl,
+            maxLvl       = maxLvl,
+            bisMode      = bisMode,
+            classToken   = classToken,
+            specCfg      = specCfg,
+            weights      = weights,
+            effLvl       = effLvl,
+            altMember    = altMember,
+            myF          = myF,
+            queue        = queue,
+            cursor       = 1,
+            results      = {},
+            seenIDs      = {},
+            waiting      = {},
+            waitingCount = 0,
+            dirty        = false,
+            done         = false,
+        }
+    end
+
+    local scan = activeScan
+    local now = GetTime()
+    local t0 = debugprofilestop and debugprofilestop() or 0
+    local processed = 0
+    local qLen = #scan.queue
+
+    -- 1. Process next time-sliced chunk of the candidate queue (including InstantClassMayEquip)
+    while scan.cursor <= qLen do
+        local rec = scan.queue[scan.cursor]
+        scan.cursor = scan.cursor + 1
+        processed = processed + 1
+        if not scan.seenIDs[rec.id] and not scan.waiting[rec.id] and InstantClassMayEquip(rec.id, scan.effLvl, scan.classToken) then
+            local _, link = GSF.API.GetItemInfo(rec.id)
+            if link then
+                EvaluateScanRecord(scan, rec, link)
+            else
+                scan.waiting[rec.id] = { rec = rec, reqAt = 0 }
+                scan.waitingCount = scan.waitingCount + 1
+            end
+        end
+        if (processed % 5 == 0) and debugprofilestop and (debugprofilestop() - t0) >= budgetMs then
+            break
+        end
+    end
+
+    -- 2. Drain any newly-cached waiting items, politely request next batch of 25, and drop dead IDs (>4.5s)
+    local newlyRequested = 0
+    if scan.waitingCount > 0 then
+        local toRemove = nil
+        for id, w in pairs(scan.waiting) do
+            local _, link = GSF.API.GetItemInfo(id)
+            if link then
+                EvaluateScanRecord(scan, w.rec, link)
+                toRemove = toRemove or {}
+                table.insert(toRemove, id)
+            elseif w.reqAt == 0 then
+                if newlyRequested < 25 then
+                    w.reqAt = now
+                    GSF.API.RequestLoadItemDataByID(id)
+                    newlyRequested = newlyRequested + 1
+                end
+            elseif (now - w.reqAt) >= 4.5 then
+                toRemove = toRemove or {}
+                table.insert(toRemove, id)
+            end
+        end
+        if toRemove then
+            for _, id in ipairs(toRemove) do
+                if scan.waiting[id] then
+                    scan.waiting[id] = nil
+                    scan.waitingCount = math.max(0, scan.waitingCount - 1)
+                end
+            end
+        end
+    end
+
+    if scan.dirty then
+        if scan.bisMode then
+            table.sort(scan.results, function(a, b) return (a.rawScore or 0) > (b.rawScore or 0) end)
+        else
+            table.sort(scan.results, function(a, b) return a.comparison.delta > b.comparison.delta end)
+        end
+        scan.dirty = false
+    end
+
+    local remainingQueue = math.max(0, qLen - scan.cursor + 1)
+    local pendingTotal = remainingQueue + scan.waitingCount
+    scan.done = (pendingTotal == 0)
+    return scan.results, pendingTotal, (remainingQueue > 0)
+end
+
 -- Fast O(wishlist) lookup: ONLY evaluates pinned items, never scans all 5,247 items!
 function GDB.FindWishlistItems(mode, specKey)
     mode = mode or GSF.GetActiveMode()

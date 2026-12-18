@@ -355,7 +355,22 @@ local function ParseTooltipData(link, result)
 
         -- Parse Equip: / Use: / Chance on hit: lines (CASE-INSENSITIVE!)
         if lower:find("^equip:") then
-            local matchedStat = false
+            -- Never parse temporary/conditional Equip: procs (e.g. Argent Defender's "50% block for 10 sec"
+            -- or "have a chance to increase ... for X sec") as permanent passive stats!
+            local isProcEquip = lower:find("for %d+%s*sec")
+                or lower:find("when struck")
+                or lower:find("when hit")
+                or lower:find("have a chance")
+                or lower:find("has a %d*%%?%s*chance")
+                or lower:find("chance on ")
+                or lower:find("on melee")
+                or lower:find("on spell")
+                or lower:find("on ranged")
+
+            if isProcEquip then
+                table.insert(result.specialEffects, left)
+            else
+                local matchedStat = false
 
             -- 1. Split Healing + Damage ("Increases healing done by up to 67 and damage done by up to 22 for all magical spells and effects.")
             local splitHeal, splitDmg = lower:match("healing done by up to (%d+) and damage done by up to (%d+)")
@@ -375,6 +390,18 @@ local function ParseTooltipData(link, result)
                     if val then
                         result.stats.SP   = math.max(result.stats.SP   or 0, val)
                         result.stats.HEAL = math.max(result.stats.HEAL or 0, val)
+                    end
+                    matchedStat = true
+                end
+            end
+
+            -- 2b. Pure Spell Damage ("Increases damage done by magical spells and effects by up to 9.")
+            if not matchedStat then
+                local pureDmg = lower:match("increases damage done by magical spells.-by up to (%d+)")
+                if pureDmg then
+                    local val = tonumber(pureDmg)
+                    if val then
+                        result.stats.SP = math.max(result.stats.SP or 0, val)
                     end
                     matchedStat = true
                 end
@@ -515,6 +542,7 @@ local function ParseTooltipData(link, result)
             if not matchedStat then
                 table.insert(result.specialEffects, left)
             end
+            end -- not isProcEquip
         elseif lower:find("^use:") then
             local evaluated = ParseOnUseEffect(lower, result)
             if not evaluated then

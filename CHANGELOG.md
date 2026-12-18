@@ -2,6 +2,16 @@
 
 All notable changes to **GearSim Forever** are documented here.
 
+## [1.1.1] — 2026-12-18
+
+### Improved
+- **Faction-Filtered Character Switcher & Alt Vault (Opt-In Cross-Faction Toggle):** The **Character Switcher** and **Settings → Alt Vault & Tooltip Tracking** now show **same-faction characters only** by default. Added an opt-in **Show Opposite-Faction Alts in Switcher & List** toggle (default OFF) that displays opposite-faction alts with subtle blue **[A]** / **[Alliance]** or red **[H]** / **[Horde]** tags while keeping BoE pulling and tooltip alerts strictly same-faction.
+- **Full WoWSims Forever v1.0.92 Weight Recalibration:** Updated Level 60 ST & AoE stat weights across all calibrated DPS/Tank specs against `wowsimcli` v1.0.92 (including Arcane/Fire/Frost Mage hotfixes, Elemental & Enhancement Shaman, BM/MM/Survival Hunter, Affliction/Demo/Destruction Warlock, Shadow Priest, Balance Druid, Assassination/Subtlety Rogue, and Protection Paladin), plus added practical Intellect weight floors for Enhancement Shaman & Retribution Paladin ST/AoE and Spell Power scaling for Enhancement Leveling.
+
+### Fixed
+- **Zero-Lag Incremental Gear to Get Scanner (Pre-BiS / 60 BiS Performance):** Replaced the synchronous full-bracket rescan loop in **Gear to Get** with a time-sliced incremental scanner (`<= 4ms` per frame). Each item is now scored at most once per query instead of re-scoring the entire 52–60 bracket every 1.2 seconds, uncached items load in polite batches of 25 (with clean 4.5s dead-ID timeouts so the loading counter counts down smoothly), **Pre-BiS** skips Raid items upfront, and background scanning pauses immediately when you leave the tab or close GearSim.
+- **Temporary Equip Procs & Pure Spell Damage Parsing:** Fixed two `StatExtractor.lua` parser bugs — conditional/temporary `Equip:` procs (such as **Argent Defender**'s *"50% block for 10 sec"*) are no longer scored as permanent passive stats, and WoW Forever's pure Spell Damage lines (*"Increases damage done by magical spells and effects by up to X"*) no longer show a duplicate `* Losing:` unparsed-effect warning.
+
 ## [1.1.0] — 2026-12-18
 
 ### Added

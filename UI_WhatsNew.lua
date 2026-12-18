@@ -7,6 +7,29 @@ local UI = GSF.UI
 -- Structured release notes (newest first)
 GSF.CHANGELOG = {
     {
+        version = "1.1.1",
+        date    = "2026-12-18",
+        summary = "Zero-lag incremental Pre-BiS / Gear to Get scanner and same-faction filtering by default for the Character Switcher & Alt Vault.",
+        sections = {
+            {
+                heading = "Improved",
+                color   = "38d6e8",
+                items   = {
+                    "Faction-Filtered Character Switcher & Alt Vault: Both the Character Switcher and Settings -> Alt Vault & Tooltip Tracking now show same-faction characters only by default. Added an opt-in 'Show Opposite-Faction Alts in Switcher & List' toggle (default OFF) with [A]/[H] faction badges while keeping BoE pulling and tooltip alerts strictly same-faction.",
+                    "Full WoWSims Forever v1.0.92 Weight Recalibration: Updated Level 60 ST & AoE stat weights across all calibrated DPS/Tank specs against wowsimcli v1.0.92 (Mage hotfixes, Elemental & Enhancement Shaman, Hunter, Warlock, Shadow Priest, Balance Druid, Rogue, and Prot Paladin), plus practical Intellect floors for Enhancement Shaman & Retribution Paladin ST/AoE.",
+                },
+            },
+            {
+                heading = "Fixed",
+                color   = "ffd147",
+                items   = {
+                    "Zero-Lag Incremental Gear to Get Scanner (Pre-BiS / 60 BiS): Replaced the synchronous full-bracket rescan with a time-sliced incremental scanner (<= 4ms per frame). Items are scored once per query instead of re-scoring the whole 52-60 bracket every 1.2s, uncached items batch in 25s with smooth countdowns, Pre-BiS skips Raid items upfront, and scanning pauses immediately when closing GearSim.",
+                    "Temporary Equip Procs & Pure Spell Damage Parsing: Conditional/timed Equip procs (such as Argent Defender's temporary 50% block proc) are no longer scored as permanent passive stats, and WoW Forever pure Spell Damage lines no longer show a duplicate '* Losing:' warning.",
+                },
+            },
+        },
+    },
+    {
         version = "1.1.0",
         date    = "2026-12-18",
         summary = "Classic Bank tracking, Alt Vault (BoE Pull & opt-in Tooltip Push), Character Switcher, and WoW Forever 1.60.1.71542 DB sync.",

@@ -1,4 +1,4 @@
-# GearSim Forever (`v1.1.0`)
+# GearSim Forever (`v1.1.1`)
 
 [![CurseForge](https://img.shields.io/badge/CurseForge-GearSim%20Forever-f16436?style=flat-square&logo=curseforge)](https://www.curseforge.com/wow/addons/gearsim-forever)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue?style=flat-square)](LICENSE)

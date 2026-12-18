@@ -289,30 +289,39 @@ function Vault.IsViewingAlt()
     return isAlt == true
 end
 
--- Sorted list of all cached characters on the current realm (self first, then alts by level desc, name asc)
-function Vault.GetRealmCharacters()
+-- Sorted list of cached characters on the current realm (self first, then alts by level desc, name asc)
+-- Respects GearSimForeverDB.showCrossFactionAlts (default OFF: same faction only) unless includeAllFactions is passed.
+function Vault.GetRealmCharacters(includeAllFactions)
     local out = {}
     if not GearSimForeverDB or not GearSimForeverDB.vault then return out end
     local realmTbl = GearSimForeverDB.vault[GetRealmKey()]
     if not realmTbl then return out end
 
+    local allowCrossFac = (includeAllFactions == true) or (GearSimForeverDB.showCrossFactionAlts == true)
     local selfName = GetCharName()
+    local selfFac = GetPlayerFaction()
     for name, rec in pairs(realmTbl) do
         if type(rec) == "table" then
-            table.insert(out, {
-                name          = rec.name or name,
-                class         = rec.class or "WARRIOR",
-                level         = rec.level or 1,
-                faction       = rec.faction or "Neutral",
-                spec          = rec.spec or "DEFAULT",
-                mode          = rec.mode or "LEVELING",
-                trackUpgrades = (rec.trackUpgrades ~= false),
-                bankScanned   = rec.bankScanned == true,
-                bankUpdatedAt = rec.bankUpdatedAt or 0,
-                updatedAt     = rec.updatedAt or 0,
-                isSelf        = (name == selfName),
-                snapshot      = rec,
-            })
+            local recFac = rec.faction or "Neutral"
+            local isSelf = (name == selfName)
+            local sameFac = isSelf or (recFac == "Neutral" or selfFac == "Neutral" or recFac == selfFac)
+            if allowCrossFac or sameFac then
+                table.insert(out, {
+                    name          = rec.name or name,
+                    class         = rec.class or "WARRIOR",
+                    level         = rec.level or 1,
+                    faction       = recFac,
+                    sameFaction   = sameFac,
+                    spec          = rec.spec or "DEFAULT",
+                    mode          = rec.mode or "LEVELING",
+                    trackUpgrades = (rec.trackUpgrades ~= false),
+                    bankScanned   = rec.bankScanned == true,
+                    bankUpdatedAt = rec.bankUpdatedAt or 0,
+                    updatedAt     = rec.updatedAt or 0,
+                    isSelf        = isSelf,
+                    snapshot      = rec,
+                })
+            end
         end
     end
 

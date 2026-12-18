@@ -382,6 +382,9 @@ local SLOT_FILTERS = {
 function UI.InvalidateGearQueryCache()
     gearQueryCache.key = nil
     gearQueryCache.raw = nil
+    if GSF.GearDB and GSF.GearDB.InvalidateScan then
+        GSF.GearDB.InvalidateScan()
+    end
 end
 
 function UI.HideGearToGetPopups()
@@ -563,33 +566,46 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
         end
     end
     local isWishlistView = (gearToGetFilter == "WISHLIST")
-    local rawUpgrades, pending
+    local rawUpgrades, pending, hasMoreQueue
 
     if isWishlistView then
         rawUpgrades, pending = GSF.GearDB.FindWishlistItems(mode, specKey)
+        hasMoreQueue = false
     else
         local hideU = (GearSimForeverDB and GearSimForeverDB.hideUnreleased ~= false) and "1" or "0"
         local bisFlag = gearToGetBiSMode and "1" or "0"
         local myProfFlag = (GearSimForeverDB and GearSimForeverDB.onlyMyProfessions == true) and "1" or "0"
+        local excludeRaid = (gearToGetPreset == "PREBIS")
         local cacheKey = table.concat({
-            curViewKey, mode, specKey, tostring(gearToGetMinLvl), tostring(gearToGetMaxLvl), hideU, bisFlag, myProfFlag, isAltView and tostring(viewSnap.updatedAt or 0) or GetEquipSignature()
+            curViewKey, mode, specKey, tostring(gearToGetMinLvl), tostring(gearToGetMaxLvl), hideU, bisFlag, myProfFlag, excludeRaid and "NR" or "AR", isAltView and tostring(viewSnap.updatedAt or 0) or GetEquipSignature()
         }, ":")
         if (not isBackgroundRefresh) and gearQueryCache.key == cacheKey and gearQueryCache.raw and gearQueryCache.pending == 0 then
             rawUpgrades = gearQueryCache.raw
             pending = 0
+            hasMoreQueue = false
+        elseif GSF.GearDB and GSF.GearDB.StartOrStepScan then
+            rawUpgrades, pending, hasMoreQueue = GSF.GearDB.StartOrStepScan(
+                cacheKey, mode, specKey, gearToGetMinLvl, gearToGetMaxLvl,
+                gearToGetBiSMode, isAltView and viewSnap or nil, excludeRaid, 4.0
+            )
+            gearQueryCache.key = cacheKey
+            gearQueryCache.raw = rawUpgrades
+            gearQueryCache.pending = pending or 0
         else
             rawUpgrades, pending = GSF.GearDB.FindRecommendedUpgrades(mode, specKey, "ALL", gearToGetMinLvl, gearToGetMaxLvl, gearToGetBiSMode, isAltView and viewSnap or nil)
             gearQueryCache.key = cacheKey
             gearQueryCache.raw = rawUpgrades
             gearQueryCache.pending = pending or 0
+            hasMoreQueue = false
         end
     end
     lastGearPending = pending or 0
 
-    -- Gentle continuation timer so background loading never stalls after tab switches or dead IDs
+    -- Time-sliced continuation: fast 30ms steps while chewing local queue (<=4ms/frame), polite 0.35s steps while waiting on server cache; pauses immediately when tab/window is hidden!
     if lastGearPending > 0 and not pendingTimerActive and C_Timer and C_Timer.After then
         pendingTimerActive = true
-        C_Timer.After(1.6, function()
+        local delay = hasMoreQueue and 0.03 or 0.35
+        C_Timer.After(delay, function()
             pendingTimerActive = false
             if UI.mainFrame and UI.mainFrame:IsShown() and UI.mainFrame.getGearPanel and UI.mainFrame.getGearPanel:IsShown() and lastGearPending > 0 then
                 UI.RefreshGearToGetTab(true)

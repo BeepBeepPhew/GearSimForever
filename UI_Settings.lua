@@ -446,14 +446,27 @@ function UI.BuildSettingsTab(f, sidebar)
         end)
     settingsPanel.rowAltTooltip:SetPoint("TOPRIGHT", -12, -36)
 
+    settingsPanel.rowCrossFactionAlts = CreateToggleRow(altCard, -72, "Show Opposite-Faction Alts in Switcher & List",
+        "Show Opposite-Faction Alts (Opt-In)", "When OFF (default), only characters of your current faction appear in the Character Switcher and the list below. Note: BoE upgrade pulling and tooltip alerts are always same-faction only.",
+        function()
+            GearSimForeverDB.showCrossFactionAlts = not (GearSimForeverDB.showCrossFactionAlts == true)
+            if not GearSimForeverDB.showCrossFactionAlts and GSF.Vault and GSF.Vault.ResetViewedChar then
+                GSF.Vault.ResetViewedChar()
+            end
+            GSF.FireCallback("SETTINGS_CHANGED")
+            GSF.FireCallback("VAULT_UPDATED")
+            f.RefreshSettingsTab()
+        end)
+    settingsPanel.rowCrossFactionAlts:SetPoint("TOPRIGHT", -12, -72)
+
     altCard.note = altCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    altCard.note:SetPoint("TOPLEFT", 14, -74)
+    altCard.note:SetPoint("TOPLEFT", 14, -110)
     altCard.note:SetWidth(602); altCard.note:SetJustifyH("LEFT")
     altCard.note:SetText(GSF.ColorText("Choose which alts receive tooltip upgrade alerts. Unchecked alts (e.g. bank mules) still supply BoEs to Gear -> Alts.", GSF.COLORS.MUTED_HEX))
 
     altCard.rows = {}
     altCard.emptyTxt = altCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    altCard.emptyTxt:SetPoint("TOPLEFT", 14, -104)
+    altCard.emptyTxt:SetPoint("TOPLEFT", 14, -140)
     altCard.emptyTxt:SetText(GSF.ColorText("Log into your other characters on this realm to populate the Alt Vault.", GSF.COLORS.MUTED_HEX))
     altCard.emptyTxt:Hide()
 
@@ -531,13 +544,16 @@ function UI.BuildSettingsTab(f, sidebar)
         if settingsPanel.rowAltTooltip then
             SetToggleLabel(settingsPanel.rowAltTooltip, GearSimForeverDB.showAltUpgradesInTooltip == true)
         end
+        if settingsPanel.rowCrossFactionAlts then
+            SetToggleLabel(settingsPanel.rowCrossFactionAlts, GearSimForeverDB.showCrossFactionAlts == true)
+        end
         if settingsPanel.altCard and GSF.Vault and GSF.Vault.GetRealmCharacters then
             local chars = GSF.Vault.GetRealmCharacters()
             for _, r in ipairs(settingsPanel.altCard.rows) do r:Hide() end
             if #chars == 0 then
                 settingsPanel.altCard.emptyTxt:Show()
-                settingsPanel.altCard:SetHeight(134)
-                child:SetHeight(704)
+                settingsPanel.altCard:SetHeight(170)
+                child:SetHeight(740)
             else
                 settingsPanel.altCard.emptyTxt:Hide()
                 for idx, ch in ipairs(chars) do
@@ -583,7 +599,7 @@ function UI.BuildSettingsTab(f, sidebar)
                     end
 
                     row:ClearAllPoints()
-                    row:SetPoint("TOPLEFT", 12, -100 - ((idx - 1) * 30))
+                    row:SetPoint("TOPLEFT", 12, -136 - ((idx - 1) * 30))
                     row._charName = ch.name
                     row._tracked = ch.trackUpgrades == true
 
@@ -595,9 +611,15 @@ function UI.BuildSettingsTab(f, sidebar)
                         and ("Bank: " .. GSF.Vault.FormatAge(ch.bankUpdatedAt))
                         or "Bank: not scanned"
                     local selfTag = ch.isSelf and GSF.ColorText(" [Current]", GSF.COLORS.ACCENT_HEX) or ""
+                    local facTag = ""
+                    if not ch.sameFaction and ch.faction and ch.faction ~= "Neutral" then
+                        local fHex = (ch.faction == "Alliance") and "4D9BFF" or "F25555"
+                        facTag = GSF.ColorText(" [" .. ch.faction .. "]", fHex)
+                    end
                     row.label:SetText(
                         GSF.ColorText(ch.name, cHex)
                         .. GSF.ColorText(string.format("  (Lvl %d %s • %s)", ch.level or 1, spLbl, bankStr), GSF.COLORS.MUTED_HEX)
+                        .. facTag
                         .. selfTag
                     )
                     if ch.trackUpgrades then
@@ -608,7 +630,7 @@ function UI.BuildSettingsTab(f, sidebar)
                     row.delBtn:SetShown(not ch.isSelf)
                     row:Show()
                 end
-                local cardH = 108 + (#chars * 30)
+                local cardH = 144 + (#chars * 30)
                 settingsPanel.altCard:SetHeight(cardH)
                 child:SetHeight(564 + cardH + 16)
             end

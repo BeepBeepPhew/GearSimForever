@@ -733,7 +733,12 @@ local function CreateMainFrame()
 
             row.icon:SetTexture((ct and ct.CREST_ICON) or SPEC_ICONS.AUTO)
             local youTag = ch.isSelf and GSF.ColorText(" [You]", GSF.COLORS.GREEN_HEX) or ""
-            row.nameTxt:SetText(GSF.ColorText(ch.name, cHex) .. youTag)
+            local facTag = ""
+            if not ch.sameFaction and ch.faction and ch.faction ~= "Neutral" then
+                local fHex = (ch.faction == "Alliance") and "4D9BFF" or "F25555"
+                facTag = GSF.ColorText(" [" .. ch.faction:sub(1, 1) .. "]", fHex)
+            end
+            row.nameTxt:SetText(GSF.ColorText(ch.name, cHex) .. facTag .. youTag)
             row.lvlTxt:SetText(GSF.ColorText("Lvl " .. (ch.level or 1), GSF.COLORS.WHITE_HEX))
             row.subTxt:SetText(GSF.ColorText(spLbl .. " • " .. bankStr, GSF.COLORS.MUTED_HEX))
 
@@ -908,17 +913,20 @@ function UI.Toggle()
     end
 end
 
--- Smooth 1.2s debounced auto-refresh for Gear to Get when uncached items arrive
+-- Incremental auto-merge for Gear to Get when uncached items arrive (never rescans already-scored items!)
 local itemInfoFrame = CreateFrame("Frame")
 itemInfoFrame:RegisterEvent("GET_ITEM_INFO_RECEIVED")
 local refreshPending = false
-itemInfoFrame:SetScript("OnEvent", function()
+itemInfoFrame:SetScript("OnEvent", function(_, _, itemID)
+    if GSF.GearDB and GSF.GearDB.OnItemInfoReceived and itemID then
+        GSF.GearDB.OnItemInfoReceived(itemID)
+    end
     if not UI.mainFrame or not UI.mainFrame:IsShown() or activeTab ~= "GETGEAR" then return end
     if not UI.HasPendingGearItems() then return end
     if refreshPending then return end
     refreshPending = true
     if C_Timer and C_Timer.After then
-        C_Timer.After(1.2, function()
+        C_Timer.After(0.25, function()
             refreshPending = false
             if UI.mainFrame and UI.mainFrame:IsShown() and activeTab == "GETGEAR" then
                 UI.RefreshGearToGetTab(true)

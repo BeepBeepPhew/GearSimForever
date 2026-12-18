@@ -2,7 +2,7 @@
 local ADDON_NAME, GSF = ...
 _G.GearSimForever = GSF
 
-GSF.VERSION = "1.1.0"
+GSF.VERSION = "1.1.1"
 GSF.ADDON_NAME = ADDON_NAME
 
 -- 5 selectable UI themes with crests & ornamental art (live-swappable in Settings)
@@ -407,6 +407,7 @@ local ACCOUNT_DEFAULTS = {
     showBothModesInTooltip = true,
     showPartyUpgrades = true,
     showAltUpgradesInTooltip = false, -- Opt-in: show unbound BoE upgrades for tracked alts in tooltips
+    showCrossFactionAlts = false,     -- Opt-in: show opposite-faction alts in Character Switcher & Alt Vault list
     stripEnchants = true,
     showCharButton = true,
     showMinimapButton = true,

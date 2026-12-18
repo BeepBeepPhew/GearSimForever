@@ -103,6 +103,7 @@ end
 
 -- Return "DONE", "INLOG" (on reward quest), "ONPRE" (on prereq quest), "READY" (prereq done), "CHAIN", or nil
 local function GetQuestChainState(rec)
+    if GSF.Vault and GSF.Vault.IsViewingAlt and GSF.Vault.IsViewingAlt() then return nil end
     if not rec or rec.category ~= "QUEST" then return nil end
     if rec.qid and IsQuestCompleted(rec.qid) then
         return "DONE"
@@ -529,8 +530,25 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
     for _, row in ipairs(panel.rows) do row:Hide() end
 
     EnsureDefaultLevelRange()
-    local mode = GSF.GetActiveMode()
-    local specKey = GSF.GetActiveSpec()
+    local viewSnap, isAltView = nil, false
+    if GSF.Vault and GSF.Vault.GetViewedChar then
+        viewSnap, isAltView = GSF.Vault.GetViewedChar()
+    end
+    local mode = (isAltView and viewSnap and viewSnap.mode) or GSF.GetActiveMode()
+    local specKey = (isAltView and viewSnap and viewSnap.spec) or GSF.GetActiveSpec()
+
+    -- When switching to/from an alt in MYLVL preset, re-center level bounds around the viewed character's level
+    local curViewKey = (isAltView and viewSnap and viewSnap.name) or "__SELF__"
+    if panel._lastViewCharKey ~= curViewKey then
+        panel._lastViewCharKey = curViewKey
+        if gearToGetPreset == "MYLVL" then
+            local vLvl = (isAltView and viewSnap and viewSnap.level) or GSF.GetPlayerLevel()
+            local below = (GearSimForeverDB and tonumber(GearSimForeverDB.myLvlBelow)) or 6
+            local above = (GearSimForeverDB and tonumber(GearSimForeverDB.myLvlAbove)) or 6
+            gearToGetMinLvl = math.max(1, vLvl - below)
+            gearToGetMaxLvl = (vLvl < 10) and math.max(15, vLvl + above) or math.min(60, vLvl + above)
+        end
+    end
 
     -- Auto-snap to BG bracket ONLY when transitioning into PvP mode (so user preset clicks in PvP mode are never overridden!)
     if mode ~= lastGearToGetMode then
@@ -554,13 +572,13 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
         local bisFlag = gearToGetBiSMode and "1" or "0"
         local myProfFlag = (GearSimForeverDB and GearSimForeverDB.onlyMyProfessions == true) and "1" or "0"
         local cacheKey = table.concat({
-            mode, specKey, tostring(gearToGetMinLvl), tostring(gearToGetMaxLvl), hideU, bisFlag, myProfFlag, GetEquipSignature()
+            curViewKey, mode, specKey, tostring(gearToGetMinLvl), tostring(gearToGetMaxLvl), hideU, bisFlag, myProfFlag, isAltView and tostring(viewSnap.updatedAt or 0) or GetEquipSignature()
         }, ":")
         if (not isBackgroundRefresh) and gearQueryCache.key == cacheKey and gearQueryCache.raw and gearQueryCache.pending == 0 then
             rawUpgrades = gearQueryCache.raw
             pending = 0
         else
-            rawUpgrades, pending = GSF.GearDB.FindRecommendedUpgrades(mode, specKey, "ALL", gearToGetMinLvl, gearToGetMaxLvl, gearToGetBiSMode)
+            rawUpgrades, pending = GSF.GearDB.FindRecommendedUpgrades(mode, specKey, "ALL", gearToGetMinLvl, gearToGetMaxLvl, gearToGetBiSMode, isAltView and viewSnap or nil)
             gearQueryCache.key = cacheKey
             gearQueryCache.raw = rawUpgrades
             gearQueryCache.pending = pending or 0
@@ -589,9 +607,9 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
         end
     end
     table.sort(availableDungeons)
-    local playerProfs = GSF.GetPlayerProfessions and GSF.GetPlayerProfessions() or {}
+    local playerProfs = (isAltView and viewSnap and viewSnap.profs) or (GSF.GetPlayerProfessions and GSF.GetPlayerProfessions()) or {}
     local onlyMyProf = (GearSimForeverDB and GearSimForeverDB.onlyMyProfessions == true)
-    local pLvl = GSF.GetPlayerLevel()
+    local pLvl = (isAltView and viewSnap and viewSnap.level) or GSF.GetPlayerLevel()
     local isStarterPlanning = (pLvl < 10 and gearToGetPreset == "MYLVL")
     local isPlanningFuture = gearToGetBiSMode or gearToGetPreset == "PREBIS" or gearToGetPreset == "BIS60" or isStarterPlanning
     local feasibleCap = isPlanningFuture and gearToGetMaxLvl or math.min(60, pLvl + 1)
@@ -1048,7 +1066,25 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
         row:SetPoint("TOPLEFT", 0, -((i - 1) * 42))
         row.icon:SetTexture(rec.item.icon)
         local starPrefix = (rec.item.itemID and GSF.IsWishlisted(rec.item.itemID)) and GSF.ColorText("* ", GSF.COLORS.YELLOW_HEX) or ""
-        row.name:SetText(starPrefix .. (rec.item.link or rec.item.name))
+        local ownedTag = ""
+        if rec.item.itemID and GSF.Vault then
+            local inBank = isAltView
+                and (GSF.Vault.HasItemInSnapshotBank and GSF.Vault.HasItemInSnapshotBank(viewSnap, rec.item.itemID))
+                or (GSF.Vault.HasItemInBank and GSF.Vault.HasItemInBank(rec.item.itemID))
+            if inBank then
+                ownedTag = GSF.ColorText(" [In Bank]", GSF.COLORS.ACCENT_HEX)
+            elseif GSF.Vault.FindAltBoEOwner then
+                local altOwner = GSF.Vault.FindAltBoEOwner(
+                    rec.item.itemID,
+                    isAltView and viewSnap and viewSnap.faction or nil,
+                    isAltView and viewSnap and viewSnap.name or nil
+                )
+                if altOwner then
+                    ownedTag = GSF.ColorText(" [On " .. altOwner .. "]", GSF.COLORS.YELLOW_HEX)
+                end
+            end
+        end
+        row.name:SetText(starPrefix .. (rec.item.link or rec.item.name) .. ownedTag)
         local craftBadge = (rec.profession and playerProfs[rec.profession]) and GSF.ColorText(" [You Craft]", GSF.COLORS.GREEN_HEX) or ""
         local recDngRow, isDngQuestRow = GetRecordDungeon(rec)
         local kindBadge = ""

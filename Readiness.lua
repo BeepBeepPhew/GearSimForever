@@ -374,15 +374,24 @@ local MILESTONE_DEFS = {
     { lvl = 65, label = "60 Raid",    short = "Raid",  desc = "Molten Core, BWL, AQ & Naxxramas tier." },
 }
 
--- Main entry point: evaluate player's live equipped gear against their level & the 1-60 curve
-function RD.EvaluatePlayer(mode, specKey)
-    local classToken = GSF.GetPlayerClass()
-    mode = mode or GSF.GetActiveMode()
-    specKey = specKey or GSF.GetActiveSpec()
+-- Main entry point: evaluate player's live equipped gear (or a cached alt snapshot) against their level & the 1-60 curve
+function RD.EvaluatePlayer(mode, specKey, snap)
+    local classToken = (snap and snap.class) or GSF.GetPlayerClass()
+    mode = mode or (snap and snap.mode) or GSF.GetActiveMode()
+    specKey = specKey or (snap and snap.spec) or GSF.GetActiveSpec()
     local specCfg = GSF.GetSpecConfig(classToken, specKey)
-    local rawWeights = GSF.GetWeights(classToken, specKey, mode)
+    local rawWeights = snap
+        and GSF.GetWeights(classToken, specKey, mode, snap.customWeights, true)
+        or GSF.GetWeights(classToken, specKey, mode)
     local cleanW = CleanWeightsForReadiness(rawWeights)
-    local lvl = math.max(1, math.min(60, GSF.GetPlayerLevel() or 1))
+    local lvl = math.max(1, math.min(60, (snap and snap.level) or GSF.GetPlayerLevel() or 1))
+
+    local function GetSlotLink(slotID)
+        if snap then
+            return snap.slots and snap.slots[slotID] or nil
+        end
+        return GetInventoryItemLink("player", slotID)
+    end
 
     local equippedTotal = 0
     local benchTotal = 0
@@ -391,7 +400,7 @@ function RD.EvaluatePlayer(mode, specKey)
     -- 1. Armor & Jewelry slots
     for _, s in ipairs(ARMOR_SLOTS) do
         local isActive = (lvl >= s.unlock)
-        local link = GetInventoryItemLink("player", s.id)
+        local link = GetSlotLink(s.id)
         local eqScore = 0
         local eqName = nil
         if link then
@@ -423,8 +432,8 @@ function RD.EvaluatePlayer(mode, specKey)
     end
 
     -- 2. Weapon pair (Slots 16 + 17)
-    local mhLink = GetInventoryItemLink("player", 16)
-    local ohLink = GetInventoryItemLink("player", 17)
+    local mhLink = GetSlotLink(16)
+    local ohLink = GetSlotLink(17)
     local wEqScore = 0
     local wName = nil
     if mhLink then
@@ -462,7 +471,7 @@ function RD.EvaluatePlayer(mode, specKey)
     -- 3. Ranged / Wand / Relic (Slot 18)
     local rBench = ScoreVirtualRanged(lvl, cleanW, specCfg, specKey, classToken) or 0
     if rBench > 0.5 then
-        local rLink = GetInventoryItemLink("player", 18)
+        local rLink = GetSlotLink(18)
         local rEqScore = 0
         local rName = nil
         if rLink then

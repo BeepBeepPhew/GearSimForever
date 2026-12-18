@@ -106,10 +106,16 @@ function UI.RefreshWeightsTab()
 
     for _, row in ipairs(panel.rows) do row:Hide() end
 
-    local classFile = GSF.GetPlayerClass()
-    local specKey = GSF.GetActiveSpec()
-    local mode = GSF.GetActiveMode()
-    local weights = GSF.GetWeights(classFile, specKey, mode)
+    local snap, isAlt = nil, false
+    if GSF.Vault and GSF.Vault.GetViewedChar then
+        snap, isAlt = GSF.Vault.GetViewedChar()
+    end
+    local classFile = (isAlt and snap and snap.class) or GSF.GetPlayerClass()
+    local specKey = (isAlt and snap and snap.spec) or GSF.GetActiveSpec()
+    local mode = (isAlt and snap and snap.mode) or GSF.GetActiveMode()
+    local weights = (isAlt and snap)
+        and GSF.GetWeights(classFile, specKey, mode, snap.customWeights, true)
+        or GSF.GetWeights(classFile, specKey, mode)
     local specCfg = GSF.GetSpecConfig(classFile, specKey)
 
     local specLabel = (specCfg and specCfg.label) or specKey
@@ -117,12 +123,19 @@ function UI.RefreshWeightsTab()
     local roleKey = (specCfg and specCfg.weaponRole) or "CASTER"
     local roleLabel = ROLE_LABELS[roleKey] or roleKey
     local hitCap = GSF.Scorer.GetEffectiveHitCap(specCfg, mode)
-    local isCustom = HasCustomWeightsForActive(classFile, specKey, mode)
+    local isCustom = isAlt and (snap and snap.customWeights ~= nil) or HasCustomWeightsForActive(classFile, specKey, mode)
 
-    panel.subTitle:SetText(GSF.ColorText(
-        string.format("%s • %s  —  Use - / + or type an exact value to customize", specLabel, modeLabel),
-        GSF.COLORS.MUTED_HEX
-    ))
+    if isAlt and snap then
+        panel.subTitle:SetText(GSF.ColorText(
+            string.format("Viewing %s (%s • %s)  —  Frozen Snapshot (Read-Only)", snap.name or "Alt", specLabel, modeLabel),
+            GSF.COLORS.YELLOW_HEX
+        ))
+    else
+        panel.subTitle:SetText(GSF.ColorText(
+            string.format("%s • %s  —  Use - / + or type an exact value to customize", specLabel, modeLabel),
+            GSF.COLORS.MUTED_HEX
+        ))
+    end
 
     -- Update Right Column Card 1: Active Profile
     if panel.profileCard then
@@ -284,9 +297,26 @@ function UI.RefreshWeightsTab()
 
         row.edit._stat = entry.stat
         row.edit._lastCommitted = entry.weight
+        if panel.profileCard.resetBtn then
+            panel.profileCard.resetBtn:SetEnabled(not isAlt)
+            panel.profileCard.resetBtn:SetAlpha(isAlt and 0.45 or 1)
+        end
+        if panel.profileCard.presetBtn then
+            panel.profileCard.presetBtn:SetEnabled(not isAlt)
+            panel.profileCard.presetBtn:SetAlpha(isAlt and 0.45 or 1)
+        end
+        if panel.resistBtns then
+            for _, rb in ipairs(panel.resistBtns) do
+                rb:SetEnabled(not isAlt)
+                rb:SetAlpha(isAlt and 0.45 or 1)
+            end
+        end
         if not row.edit:HasFocus() then
             row.edit:SetText(string.format("%.2f", entry.weight))
         end
+        row.edit:EnableMouse(not isAlt)
+        row.plusBtn:SetShown(not isAlt)
+        row.minusBtn:SetShown(not isAlt)
         row:Show()
         yOffset = yOffset + 32
     end

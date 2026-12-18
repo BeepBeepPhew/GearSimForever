@@ -2,7 +2,7 @@
 local ADDON_NAME, GSF = ...
 _G.GearSimForever = GSF
 
-GSF.VERSION = "1.0.3"
+GSF.VERSION = "1.1.0"
 GSF.ADDON_NAME = ADDON_NAME
 
 -- 5 selectable UI themes with crests & ornamental art (live-swappable in Settings)
@@ -406,6 +406,7 @@ local ACCOUNT_DEFAULTS = {
     tooltipExpandKey = "ALT", -- "ALT", "SHIFT", or "CTRL"
     showBothModesInTooltip = true,
     showPartyUpgrades = true,
+    showAltUpgradesInTooltip = false, -- Opt-in: show unbound BoE upgrades for tracked alts in tooltips
     stripEnchants = true,
     showCharButton = true,
     showMinimapButton = true,
@@ -415,6 +416,7 @@ local ACCOUNT_DEFAULTS = {
     sellGuardBoEMinQuality = 0, -- 0 = Off, 2 = Uncommon+, 3 = Rare+, 4 = Epic+
     vendorSync = true,
     vendorPrices = {}, -- [itemID] = { g = baseCopper, a = {{id/c, n}}, npc, t, s }
+    vault = {},        -- [realm][charName] = { class, level, faction, spec, mode, slots, bags, bank, ... }
     showEnchantBadges = true,
     showQuestLootHighlights = true,
     hideUnreleased = true,

@@ -801,7 +801,7 @@ local function BuildPvPWeights(specCfg)
     return out
 end
 
-function GSF.GetWeights(classFile, specKey, mode)
+function GSF.GetWeights(classFile, specKey, mode, overrideWeights, ignoreCharDB)
     classFile = classFile or GSF.GetPlayerClass()
     specKey = specKey or GSF.GetActiveSpec()
     mode = mode or GSF.GetActiveMode()
@@ -813,8 +813,11 @@ function GSF.GetWeights(classFile, specKey, mode)
     end
     local base = specCfg.modes[mode] or specCfg.modes.ST or {}
 
-    local key = GSF.GetProfileKey(classFile, specKey, mode)
-    local overrides = GearSimForeverCharDB and GearSimForeverCharDB.customWeights and GearSimForeverCharDB.customWeights[key]
+    local overrides = overrideWeights
+    if not overrides and not ignoreCharDB then
+        local key = GSF.GetProfileKey(classFile, specKey, mode)
+        overrides = GearSimForeverCharDB and GearSimForeverCharDB.customWeights and GearSimForeverCharDB.customWeights[key]
+    end
     if not overrides then
         return base
     end

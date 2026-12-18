@@ -6,8 +6,11 @@ local UI = GSF.UI
 
 local selectedItem = nil
 local selectedIsBag = false
+local selectedSource = nil -- "BAG", "BANK", or "ALT"
+local selectedOwnerInfo = nil -- { ownerName, ownerClass, locLabel }
 local selectedBag, selectedBagSlot = nil, nil
 local selectedSlotID = nil
+local activeUpgradeSource = "BAGS" -- "BAGS", "BANK", or "ALTS"
 
 local LEFT_SLOTS = {
     { id = 1,  name = "Head" },
@@ -75,14 +78,23 @@ local function EquipBagSlotSafe(bag, slot, targetSlotID, pairBag, pairSlot, pair
     end
 end
 
--- Build compact spec-relevant live stat & cap summary strip (12.0 secret-value safe)
-local function BuildLiveStatStrip(specKey, mode)
-    local specCfg = GSF.GetSpecConfig(GSF.GetPlayerClass(), specKey)
-    local hit = GSF.Scorer.GetPlayerHitPercent(specCfg) or 0
+-- Build compact spec-relevant live stat & cap summary strip (12.0 secret-value safe; supports alt snapshots!)
+local function BuildLiveStatStrip(specKey, mode, snap)
+    local classFile = (snap and snap.class) or GSF.GetPlayerClass()
+    local specCfg = GSF.GetSpecConfig(classFile, specKey)
+    local st = snap and snap.statStrip
+    local hit = st and (st.hit or 0) or (GSF.Scorer.GetPlayerHitPercent(specCfg) or 0)
     local hitCap = GSF.Scorer.GetEffectiveHitCap(specCfg, mode)
     local parts = {}
 
     local function SafeStat(idx)
+        if st then
+            if idx == 2 then return st.agi or 0
+            elseif idx == 3 then return st.sta or 0
+            elseif idx == 4 then return st.int or 0
+            elseif idx == 5 then return st.spi or 0 end
+            return 0
+        end
         if not UnitStat then return 0 end
         local ok, _, eff = pcall(UnitStat, "player", idx)
         local n = ok and GSF.SafeNumber(eff) or nil
@@ -90,6 +102,7 @@ local function BuildLiveStatStrip(specKey, mode)
     end
 
     local function SafeSpellBonus()
+        if st then return st.sp or 0 end
         local maxDmg = 0
         if GetSpellBonusDamage then
             for school = 2, 7 do
@@ -102,6 +115,7 @@ local function BuildLiveStatStrip(specKey, mode)
     end
 
     local function SafeHealBonus()
+        if st then return st.heal or 0 end
         if not GetSpellBonusHealing then return 0 end
         local ok, val = pcall(GetSpellBonusHealing)
         local n = ok and GSF.SafeNumber(val) or nil
@@ -109,6 +123,7 @@ local function BuildLiveStatStrip(specKey, mode)
     end
 
     local function SafeCrit(isSpell)
+        if st then return isSpell and (st.scrit or 0) or (st.crit or 0) end
         if isSpell and GetSpellCritChance then
             local ok, val = pcall(GetSpellCritChance, 2)
             local n = ok and GSF.SafeNumber(val) or nil
@@ -147,8 +162,8 @@ local function BuildLiveStatStrip(specKey, mode)
             table.insert(tipLines, string.format("Hit Cap (%s): %d%% target for current mode.", mode, hitCap))
         end
     elseif role == "TANK_1H_SHIELD" or role == "FERAL_BEAR" then
-        local armor = 0
-        if UnitArmor then
+        local armor = st and (st.armor or 0) or 0
+        if not st and UnitArmor then
             local ok, _, eff = pcall(UnitArmor, "player")
             local n = ok and GSF.SafeNumber(eff) or nil
             if n then armor = math.floor(n) end
@@ -166,7 +181,9 @@ local function BuildLiveStatStrip(specKey, mode)
     else
         local ap = 0
         local isRanged = (role == "RANGED_STATSTICK")
-        if isRanged and UnitRangedAttackPower then
+        if st then
+            ap = isRanged and (st.rap or 0) or (st.ap or 0)
+        elseif isRanged and UnitRangedAttackPower then
             local ok, base, pos, neg = pcall(UnitRangedAttackPower, "player")
             local bn = ok and GSF.SafeNumber(base) or nil
             if bn then ap = math.floor(bn + GSF.SafeNumber(pos, 0) + GSF.SafeNumber(neg, 0)) end
@@ -198,9 +215,11 @@ local function BuildLiveStatStrip(specKey, mode)
 end
 
 -- Populate the right-hand "What Changes & Why" card
-function UI.ShowWhyInspection(item, cmp, isBag, bag, bagSlot, slotID)
+function UI.ShowWhyInspection(item, cmp, isBag, bag, bagSlot, slotID, source, ownerInfo)
     selectedItem = item
     selectedIsBag = (isBag == true) or (cmp ~= nil)
+    selectedSource = source or (selectedIsBag and "BAG" or nil)
+    selectedOwnerInfo = ownerInfo
     selectedBag = bag
     selectedBagSlot = bagSlot
     selectedSlotID = slotID
@@ -235,6 +254,26 @@ function UI.ShowWhyInspection(item, cmp, isBag, bag, bagSlot, slotID)
         if cmp.summaryLabel then
             table.insert(lines, GSF.ColorText(cmp.summaryLabel, GSF.COLORS.MUTED_HEX))
         end
+        if selectedSource == "BANK" then
+            local snap, isAlt = nil, false
+            if GSF.Vault and GSF.Vault.GetViewedChar then snap, isAlt = GSF.Vault.GetViewedChar() end
+            local bankHint
+            if isAlt and snap then
+                bankHint = "Location: " .. (snap.name or "Alt") .. "'s Bank"
+            else
+                bankHint = (GSF.Vault and GSF.Vault.IsBankOpen and GSF.Vault.IsBankOpen())
+                    and "Location: Your Bank (open now)"
+                    or "Location: Your Bank (visit a banker to withdraw)"
+            end
+            table.insert(lines, GSF.ColorText(bankHint, GSF.COLORS.ACCENT_HEX))
+        elseif selectedSource == "ALT" and selectedOwnerInfo then
+            local locStr = string.format(
+                "Location: %s (%s) — Unbound BoE",
+                selectedOwnerInfo.ownerName or "Alt",
+                selectedOwnerInfo.locLabel or "Bank"
+            )
+            table.insert(lines, GSF.ColorText(locStr, GSF.COLORS.ACCENT_HEX))
+        end
 
         table.insert(lines, " ")
         table.insert(lines, GSF.ColorText("Why:", GSF.COLORS.ACCENT_HEX))
@@ -259,17 +298,22 @@ function UI.ShowWhyInspection(item, cmp, isBag, bag, bagSlot, slotID)
         end
     else
         -- Inspecting an equipped slot: derive exact slotRole from selectedSlotID (fixes MH/OH scoring!)
-        local mode = GSF.GetActiveMode()
-        local specKey = GSF.GetActiveSpec()
-        local specCfg = GSF.GetSpecConfig(GSF.GetPlayerClass(), specKey)
-        local weights = GSF.GetWeights(GSF.GetPlayerClass(), specKey, mode)
+        local snap, isAlt = nil, false
+        if GSF.Vault and GSF.Vault.GetViewedChar then snap, isAlt = GSF.Vault.GetViewedChar() end
+        local classFile = (isAlt and snap and snap.class) or GSF.GetPlayerClass()
+        local mode = (isAlt and snap and snap.mode) or GSF.GetActiveMode()
+        local specKey = (isAlt and snap and snap.spec) or GSF.GetActiveSpec()
+        local specCfg = GSF.GetSpecConfig(classFile, specKey)
+        local weights = (isAlt and snap)
+            and GSF.GetWeights(classFile, specKey, mode, snap.customWeights, true)
+            or GSF.GetWeights(classFile, specKey, mode)
         local role = "NORMAL"
         if selectedSlotID == 16 then
             role = (item.equipLoc == "INVTYPE_2HWEAPON") and "TWOHAND" or "MH"
         elseif selectedSlotID == 17 then
             role = "OH"
         end
-        local total, pts = GSF.Scorer.ScoreItem(item, weights, specCfg, role, specKey)
+        local total, pts = GSF.Scorer.ScoreItem(item, weights, specCfg, role, specKey, classFile)
 
         table.insert(lines, GSF.ColorText("Currently Equipped  •  Value: " .. string.format("%.1f pts", total), GSF.COLORS.WHITE_HEX))
         table.insert(lines, " ")
@@ -295,13 +339,29 @@ function UI.ShowWhyInspection(item, cmp, isBag, bag, bagSlot, slotID)
             table.insert(lines, GSF.ColorText("* " .. eff, GSF.COLORS.YELLOW_HEX))
         end
 
-        if selectedSlotID and GSF.Scorer.FindBagItemsForSlot then
-            local slotBags = GSF.Scorer.FindBagItemsForSlot(selectedSlotID, mode, specKey)
+        if selectedSlotID then
+            local slotBags = (isAlt and snap and GSF.Scorer.FindSnapshotItemsForSlot)
+                and GSF.Scorer.FindSnapshotItemsForSlot(snap, "bags", selectedSlotID, mode, specKey)
+                or (GSF.Scorer.FindBagItemsForSlot and GSF.Scorer.FindBagItemsForSlot(selectedSlotID, mode, specKey))
             if slotBags and #slotBags > 0 then
                 table.insert(lines, " ")
-                table.insert(lines, GSF.ColorText("Also in your bags for this slot:", GSF.COLORS.ACCENT_HEX))
+                table.insert(lines, GSF.ColorText(isAlt and "Also in bags for this slot:" or "Also in your bags for this slot:", GSF.COLORS.ACCENT_HEX))
                 for i = 1, math.min(4, #slotBags) do
                     local sb = slotBags[i]
+                    local d = sb.comparison.delta or 0
+                    local dHex = (d > 0.25 and GSF.COLORS.GREEN_HEX) or (d < -0.25 and GSF.COLORS.RED_HEX) or GSF.COLORS.YELLOW_HEX
+                    table.insert(lines, "  " .. (sb.item.name or "Item") .. " " .. GSF.ColorText("(" .. GSF.FormatSigned(d, 1) .. " pts)", dHex))
+                end
+            end
+
+            local slotBank = (isAlt and snap and GSF.Scorer.FindSnapshotItemsForSlot)
+                and GSF.Scorer.FindSnapshotItemsForSlot(snap, "bank", selectedSlotID, mode, specKey)
+                or (GSF.Scorer.FindBankItemsForSlot and GSF.Scorer.FindBankItemsForSlot(selectedSlotID, mode, specKey))
+            if slotBank and #slotBank > 0 then
+                table.insert(lines, " ")
+                table.insert(lines, GSF.ColorText(isAlt and "Also in bank for this slot:" or "Also in your bank for this slot:", GSF.COLORS.ACCENT_HEX))
+                for i = 1, math.min(4, #slotBank) do
+                    local sb = slotBank[i]
                     local d = sb.comparison.delta or 0
                     local dHex = (d > 0.25 and GSF.COLORS.GREEN_HEX) or (d < -0.25 and GSF.COLORS.RED_HEX) or GSF.COLORS.YELLOW_HEX
                     table.insert(lines, "  " .. (sb.item.name or "Item") .. " " .. GSF.ColorText("(" .. GSF.FormatSigned(d, 1) .. " pts)", dHex))
@@ -311,7 +371,7 @@ function UI.ShowWhyInspection(item, cmp, isBag, bag, bagSlot, slotID)
 
         -- Recommended Enchant section for this equipped slot (always last in body so Best/Budget buttons sit directly underneath!)
         -- Always read the live unstripped inventory link so Base Stats Only never hides your applied enchant!
-        if selectedSlotID and GSF.EnchantDB and GSF.EnchantDB.GetRecommendationsForSlot then
+        if (not isAlt) and selectedSlotID and GSF.EnchantDB and GSF.EnchantDB.GetRecommendationsForSlot then
             local liveSlotLink = GetInventoryItemLink("player", selectedSlotID) or item.link
             local eRec = GSF.EnchantDB.GetRecommendationsForSlot(selectedSlotID, item.equipLoc, mode, specKey, liveSlotLink)
             if eRec and eRec.best then
@@ -366,9 +426,10 @@ function UI.ShowWhyInspection(item, cmp, isBag, bag, bagSlot, slotID)
     panel.scrollChild:SetHeight(math.max(120, textH + extraH + 16))
     panel.scroll:SetVerticalScroll(0)
 
-    -- Show 1-click Equip button ONLY if the item is still in that bag slot & is an upgrade/bag item
+    -- Show 1-click Equip button ONLY if viewing self & item is still in a player bag slot
+    local isViewingAlt = GSF.Vault and GSF.Vault.IsViewingAlt and GSF.Vault.IsViewingAlt()
     local showEquip = false
-    if selectedIsBag and selectedBag and selectedBagSlot then
+    if (not isViewingAlt) and selectedIsBag and selectedSource == "BAG" and selectedBag and selectedBagSlot then
         local liveLink = GSF.API.GetContainerItemLink(selectedBag, selectedBagSlot)
         if liveLink and liveLink == item.link then
             local hasPair = cmp and cmp.pairedBag and cmp.pairedSlot
@@ -394,6 +455,8 @@ end
 function UI.ClearGearSelection()
     selectedItem = nil
     selectedIsBag = false
+    selectedSource = nil
+    selectedOwnerInfo = nil
     selectedBag, selectedBagSlot = nil, nil
     selectedSlotID = nil
 end
@@ -436,7 +499,11 @@ function UI.RefreshModelBackdrop()
     local showArt = (not GearSimForeverDB) or (GearSimForeverDB.showTalentArt ~= false)
 
     if showArt then
-        local key = (GSF.GetPlayerClass() or "WARRIOR") .. "_" .. (GSF.GetActiveSpec() or "DEFAULT")
+        local snap, isAlt = nil, false
+        if GSF.Vault and GSF.Vault.GetViewedChar then snap, isAlt = GSF.Vault.GetViewedChar() end
+        local cls = (isAlt and snap and snap.class) or GSF.GetPlayerClass() or "WARRIOR"
+        local sp = (isAlt and snap and snap.spec) or GSF.GetActiveSpec() or "DEFAULT"
+        local key = cls .. "_" .. sp
         local prefix = SPEC_TALENT_BG[key]
         if prefix then
             local base = "Interface\\TalentFrame\\" .. prefix .. "-"
@@ -452,24 +519,66 @@ function UI.RefreshModelBackdrop()
 end
 
 function UI.RefreshGearTab(f, mode, specKey, updateModel)
-    if updateModel and f.model then
-        f.model:SetUnit("player")
-        if f.model.ResetCameraView then
-            f.model:ResetCameraView()
+    -- Allow safe 1-arg call UI.RefreshGearTab(false) from callbacks/buttons
+    if type(f) ~= "table" then
+        updateModel = (f == true)
+        f = UI.mainFrame
+        if not f then return end
+    end
+
+    local snap, isAlt = nil, false
+    if GSF.Vault and GSF.Vault.GetViewedChar then
+        snap, isAlt = GSF.Vault.GetViewedChar()
+    end
+    mode = mode or (isAlt and snap and snap.mode) or GSF.GetActiveMode()
+    specKey = specKey or (isAlt and snap and snap.spec) or GSF.GetActiveSpec()
+
+    if f.model then
+        if isAlt then
+            f.model:Hide()
         else
-            f.model:SetFacing(0.15)
+            f.model:Show()
+            if updateModel or f.model._lastRenderedKey ~= "__SELF__" then
+                f.model._lastRenderedKey = "__SELF__"
+                f.model:SetUnit("player")
+                if f.model.ResetCameraView then
+                    f.model:ResetCameraView()
+                else
+                    f.model:SetFacing(0.15)
+                end
+            end
+        end
+    end
+
+    if f.altEmblem then
+        if isAlt and snap then
+            local cls = snap.class or "WARRIOR"
+            local cc = RAID_CLASS_COLORS and RAID_CLASS_COLORS[cls]
+            local cHex = (cc and cc.colorStr and cc.colorStr:sub(3)) or GSF.COLORS.WHITE_HEX
+            local ct = GSF.CLASS_THEMES and GSF.CLASS_THEMES[cls]
+            local spCfg = GSF.GetSpecConfig and GSF.GetSpecConfig(cls, specKey)
+            local spLbl = (spCfg and spCfg.label) or specKey or ""
+            local age = (GSF.Vault and GSF.Vault.FormatAge and snap.updatedAt) and GSF.Vault.FormatAge(snap.updatedAt) or "recently"
+
+            f.altEmblem.crest:SetTexture((ct and ct.CREST_ICON) or "Interface\\Icons\\INV_Misc_Gear_01")
+            f.altEmblem.nameTxt:SetText(GSF.ColorText(snap.name or "Alt", cHex))
+            f.altEmblem.specTxt:SetText(GSF.ColorText(string.format("Lvl %d • %s", snap.level or 1, spLbl), GSF.COLORS.WHITE_HEX))
+            f.altEmblem.ageTxt:SetText(GSF.ColorText("Cached Snapshot • " .. age, GSF.COLORS.MUTED_HEX))
+            f.altEmblem:Show()
+        else
+            f.altEmblem:Hide()
         end
     end
     UI.RefreshModelBackdrop()
 
     if f.statStripText then
-        local stripText, tipLines = BuildLiveStatStrip(specKey, mode)
+        local stripText, tipLines = BuildLiveStatStrip(specKey, mode, isAlt and snap or nil)
         f.statStripText:SetText(stripText)
         f._statStripTips = tipLines
     end
 
     if f.readinessBar and GSF.Readiness and GSF.Readiness.EvaluatePlayer then
-        local rd = GSF.Readiness.EvaluatePlayer(mode, specKey)
+        local rd = GSF.Readiness.EvaluatePlayer(mode, specKey, isAlt and snap or nil)
         f._lastReadiness = rd
         local barPct = (rd.isPvP and rd.bgPct) or rd.pct or 0
         local fillFrac = math.max(0.03, math.min(1.0, barPct / 100))
@@ -497,8 +606,16 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
         if UI.RefreshReadinessModal then UI.RefreshReadinessModal(rd) end
     end
 
-    local upgrades = GSF.Scorer.FindBagUpgrades(mode, specKey)
-    local bagCount = #GSF.Scorer.GetBagItems()
+    local upgrades = (isAlt and snap and GSF.Scorer.FindSnapshotUpgrades)
+        and GSF.Scorer.FindSnapshotUpgrades(snap, "bags", mode, specKey)
+        or GSF.Scorer.FindBagUpgrades(mode, specKey)
+    local bankUpgrades = (isAlt and snap and GSF.Scorer.FindSnapshotUpgrades)
+        and GSF.Scorer.FindSnapshotUpgrades(snap, "bank", mode, specKey)
+        or ((GSF.Scorer.FindBankUpgrades and GSF.Scorer.FindBankUpgrades(mode, specKey)) or {})
+    local altUpgrades = (GSF.Scorer.FindAltBoEUpgrades and GSF.Scorer.FindAltBoEUpgrades(isAlt and snap or nil, mode, specKey)) or {}
+    local bagCount = isAlt and ((snap and snap.bags and #snap.bags) or 0) or #GSF.Scorer.GetBagItems()
+    local bankSnap = isAlt and snap or (GSF.Vault and GSF.Vault.GetSelfSnapshot and GSF.Vault.GetSelfSnapshot())
+    local bankScanned = bankSnap and bankSnap.bankScanned == true
     local slotsWithUpgrade = {}
     for _, u in ipairs(upgrades) do
         local sList = GSF.Scorer.EQUIP_LOC_TO_SLOTS[u.item.equipLoc]
@@ -508,8 +625,15 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
     end
 
     for _, slotBtn in ipairs(f.slotButtons) do
-        local link = GetInventoryItemLink("player", slotBtn.slotID)
-        local tex = GetInventoryItemTexture("player", slotBtn.slotID)
+        local link, tex
+        if isAlt then
+            link = snap and snap.slots and snap.slots[slotBtn.slotID] or nil
+            -- Use GetItemInfoInstant for synchronous icon lookup even before full item data is cached!
+            tex = link and (select(5, GSF.API.GetItemInfoInstant(link)) or select(10, GSF.API.GetItemInfo(link))) or nil
+        else
+            link = GetInventoryItemLink("player", slotBtn.slotID)
+            tex = GetInventoryItemTexture("player", slotBtn.slotID)
+        end
         if tex then
             slotBtn.icon:SetTexture(tex)
             slotBtn.icon:SetDesaturated(false)
@@ -536,7 +660,7 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
             slotBtn.upDot:SetShown(slotsWithUpgrade[slotBtn.slotID] == true)
         end
         if slotBtn.enchDot then
-            local showEnch = (not GearSimForeverDB) or (GearSimForeverDB.showEnchantBadges ~= false)
+            local showEnch = (not isAlt) and ((not GearSimForeverDB) or (GearSimForeverDB.showEnchantBadges ~= false))
             local shown = false
             if showEnch and link and GSF.EnchantDB and GSF.EnchantDB.GetRecommendationsForSlot then
                 local _, _, itemQ, _, _, _, _, _, equipLoc = GSF.API.GetItemInfo(link)
@@ -573,7 +697,12 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
 
     -- If an equipped slot is currently selected in the Why card, refresh it live (e.g. right after enchanting!)
     if selectedSlotID and not selectedIsBag then
-        local liveLink = GetInventoryItemLink("player", selectedSlotID)
+        local liveLink
+        if isAlt then
+            liveLink = snap and snap.slots and snap.slots[selectedSlotID] or nil
+        else
+            liveLink = GetInventoryItemLink("player", selectedSlotID)
+        end
         if liveLink then
             local liveItem = GSF.StatExtractor.Extract(liveLink)
             if liveItem then
@@ -582,30 +711,101 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
         end
     end
 
-    f.statusPill._upgradeCount = #upgrades
-    if #upgrades == 0 then
+    f.statusPill._upgradeCount = isAlt and 0 or #upgrades
+    local extraNotes = {}
+    if #bankUpgrades > 0 then
+        table.insert(extraNotes, GSF.ColorText(string.format("%d in Bank", #bankUpgrades), GSF.COLORS.ACCENT_HEX))
+    end
+    if #altUpgrades > 0 then
+        table.insert(extraNotes, GSF.ColorText(string.format("%d on Alts", #altUpgrades), GSF.COLORS.YELLOW_HEX))
+    end
+    local extraStr = (#extraNotes > 0) and (GSF.ColorText(" • ", GSF.COLORS.MUTED_HEX) .. table.concat(extraNotes, GSF.ColorText(" • ", GSF.COLORS.MUTED_HEX))) or ""
+
+    if isAlt and snap then
+        f.statusPill:Hide()
+        local age = (GSF.Vault and GSF.Vault.FormatAge and snap.updatedAt) and GSF.Vault.FormatAge(snap.updatedAt) or "recently"
+        local cc = RAID_CLASS_COLORS and RAID_CLASS_COLORS[snap.class]
+        local cHex = (cc and cc.colorStr and cc.colorStr:sub(3)) or GSF.COLORS.WHITE_HEX
+        f.summaryText:SetText(
+            GSF.ColorText("Viewing Alt: ", GSF.COLORS.YELLOW_HEX)
+            .. GSF.ColorText(snap.name or "Alt", cHex)
+            .. GSF.ColorText(string.format(" (Lvl %d • %s)", snap.level or 1, age), GSF.COLORS.MUTED_HEX)
+            .. extraStr
+        )
+    elseif #upgrades == 0 then
         f.statusPill:Hide()
         f.summaryText:SetText(
-            GSF.ColorText("You wear the best gear you have.", GSF.COLORS.WHITE_HEX)
-            .. GSF.ColorText(string.format(" (%d bag items checked)", bagCount), GSF.COLORS.MUTED_HEX)
+            GSF.ColorText("You wear the best gear in your bags.", GSF.COLORS.WHITE_HEX)
+            .. GSF.ColorText(string.format(" (%d checked)", bagCount), GSF.COLORS.MUTED_HEX)
+            .. extraStr
         )
     else
         f.statusPill.label:SetText(GSF.ColorText(#upgrades .. " UPGRADE" .. (#upgrades > 1 and "S" or ""), GSF.COLORS.GREEN_HEX))
         f.statusPill:Show()
         f.summaryText:SetText(
             GSF.ColorText(string.format("Found %d upgrade(s) in your bags.", #upgrades), GSF.COLORS.GREEN_HEX)
+            .. extraStr
             .. GSF.ColorText(" Click one below to see why.", GSF.COLORS.MUTED_HEX)
         )
     end
     if UI.RefreshPartyPill then UI.RefreshPartyPill() end
 
+    -- Update sleek underline tabs (Bags / Bank / Alts) with unmistakable active accent bar + emerald upgrade highlight
+    if f.bagsTabBtn and f.bankTabBtn and f.altsTabBtn then
+        local function StyleUpgradeTab(btn, base, cnt, active)
+            local textHex = active and GSF.COLORS.WHITE_HEX or ((cnt > 0) and GSF.COLORS.GREEN_HEX or GSF.COLORS.MUTED_HEX)
+            local lbl = (cnt > 0)
+                and (GSF.ColorText(base .. " ", textHex) .. GSF.ColorText("(" .. cnt .. ")", GSF.COLORS.GREEN_HEX))
+                or GSF.ColorText(base, textHex)
+            btn.label:SetText(lbl)
+            btn._isActive = active
+            btn._hasUpgrades = (cnt > 0)
+
+            if active then
+                btn.bg:SetColorTexture(GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3], 0.16)
+                btn.bg:Show()
+                btn.underline:SetColorTexture(GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3], 1.0)
+                btn.underline:SetHeight(2)
+                btn.underline:Show()
+            elseif cnt > 0 then
+                btn.bg:SetColorTexture(0.14, 0.72, 0.48, 0.12)
+                btn.bg:Show()
+                btn.underline:SetColorTexture(0.22, 0.95, 0.58, 0.75)
+                btn.underline:SetHeight(1)
+                btn.underline:Show()
+            else
+                btn.bg:Hide()
+                btn.underline:Hide()
+            end
+        end
+        StyleUpgradeTab(f.bagsTabBtn, "Bags", #upgrades, activeUpgradeSource == "BAGS")
+        StyleUpgradeTab(f.bankTabBtn, "Bank", #bankUpgrades, activeUpgradeSource == "BANK")
+        StyleUpgradeTab(f.altsTabBtn, "Alts", #altUpgrades, activeUpgradeSource == "ALTS")
+    end
+
+    local shownList = (activeUpgradeSource == "BANK" and bankUpgrades)
+                   or (activeUpgradeSource == "ALTS" and altUpgrades)
+                   or upgrades
     for _, row in ipairs(f.bagRows) do row:Hide() end
-    if #upgrades == 0 then
+    if #shownList == 0 then
+        if activeUpgradeSource == "BANK" then
+            if not bankScanned then
+                f.noUpgradesText:SetText(GSF.ColorText(isAlt and "Visit a banker on this alt to scan their bank." or "Visit a banker to scan your bank.", GSF.COLORS.MUTED_HEX))
+            else
+                local age = (GSF.Vault and GSF.Vault.FormatAge and bankSnap and bankSnap.bankUpdatedAt)
+                    and GSF.Vault.FormatAge(bankSnap.bankUpdatedAt) or "recently"
+                f.noUpgradesText:SetText(GSF.ColorText("Nothing better in bank.\n(Scanned " .. age .. ")", GSF.COLORS.MUTED_HEX))
+            end
+        elseif activeUpgradeSource == "ALTS" then
+            f.noUpgradesText:SetText(GSF.ColorText("No unbound BoE upgrades found on your other same-faction alts.", GSF.COLORS.MUTED_HEX))
+        else
+            f.noUpgradesText:SetText(GSF.ColorText(isAlt and "Nothing better in this alt's bags." or "Nothing better in your bags right now.", GSF.COLORS.MUTED_HEX))
+        end
         f.noUpgradesText:Show()
         f.bagsScrollChild:SetHeight(60)
     else
         f.noUpgradesText:Hide()
-        for i, u in ipairs(upgrades) do
+        for i, u in ipairs(shownList) do
             local row = f.bagRows[i]
             if not row then
                 row = CreateFrame("Button", nil, f.bagsScrollChild, "BackdropTemplate")
@@ -630,6 +830,13 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
                     if self._item and self._item.link then
                         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
                         GameTooltip:SetHyperlink(self._item.link)
+                        if self._ownerInfo and self._ownerInfo.ownerName then
+                            GameTooltip:AddLine(" ")
+                            GameTooltip:AddLine(
+                                GSF.ColorText("Held by: ", GSF.COLORS.MUTED_HEX)
+                                .. GSF.ColorText(self._ownerInfo.ownerName .. " (" .. (self._ownerInfo.locLabel or "Bank") .. ")", GSF.COLORS.ACCENT_HEX)
+                            )
+                        end
                         GameTooltip:Show()
                     end
                 end)
@@ -640,7 +847,7 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
                 row:SetScript("OnClick", function(self)
                     if self._item then
                         if UI.HandleItemLinkClick(self._item.link) then return end
-                        UI.ShowWhyInspection(self._item, self._cmp, true, self._bag, self._slot, nil)
+                        UI.ShowWhyInspection(self._item, self._cmp, true, self._bag, self._slot, nil, self._source, self._ownerInfo)
                     end
                 end)
 
@@ -650,20 +857,26 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
             row:ClearAllPoints()
             row:SetPoint("TOPLEFT", 0, -((i - 1) * 30))
             row.icon:SetTexture(u.item.icon)
-            row.name:SetText(u.item.name)
+            if u.source == "ALT" and u.ownerName then
+                row.name:SetText(u.item.name .. GSF.ColorText(" (" .. u.ownerName .. ")", GSF.COLORS.MUTED_HEX))
+            else
+                row.name:SetText(u.item.name)
+            end
             row.delta:SetText(GSF.ColorText(GSF.FormatSigned(u.comparison.delta, 1), GSF.COLORS.GREEN_HEX))
             row._item = u.item
             row._cmp = u.comparison
             row._bag = u.bag
             row._slot = u.slot
+            row._source = u.source or "BAG"
+            row._ownerInfo = u.ownerName and { ownerName = u.ownerName, ownerClass = u.ownerClass, locLabel = u.locLabel } or nil
             row:Show()
         end
-        f.bagsScrollChild:SetHeight(math.max(60, (#upgrades * 30) + 6))
+        f.bagsScrollChild:SetHeight(math.max(60, (#shownList * 30) + 6))
         f.bagsScroll:SetVerticalScroll(0)
     end
 
     -- Re-validate selection so equipped items never show stale "Equip Item" button
-    if selectedItem and selectedIsBag then
+    if (not isAlt) and selectedItem and selectedIsBag and selectedSource == "BAG" then
         local liveLink = selectedBag and selectedBagSlot and GSF.API.GetContainerItemLink(selectedBag, selectedBagSlot)
         if not liveLink or liveLink ~= selectedItem.link then
             UI.ClearGearSelection()
@@ -674,16 +887,27 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
         local freshItem = GSF.StatExtractor.Extract(selectedItem.link)
         if freshItem then
             if selectedIsBag then
-                local freshCmp = GSF.Scorer.CompareItem(freshItem.link, mode, specKey, true, selectedBag, selectedBagSlot)
-                UI.ShowWhyInspection(freshItem, freshCmp, true, selectedBag, selectedBagSlot, nil)
+                local freshCmp
+                if isAlt and snap then
+                    freshCmp = GSF.Scorer.CompareItemForMember(freshItem.link, {
+                        classFile = snap.class, level = snap.level or 60, specKey = specKey,
+                        mode = mode, slots = snap.slots or {}, customWeights = snap.customWeights, strictLevel = false,
+                    }, mode, true)
+                else
+                    local isLiveBag = (selectedSource == "BAG")
+                    freshCmp = GSF.Scorer.CompareItem(freshItem.link, mode, specKey, true, isLiveBag and selectedBag or nil, isLiveBag and selectedBagSlot or nil)
+                end
+                UI.ShowWhyInspection(freshItem, freshCmp, true, selectedBag, selectedBagSlot, nil, selectedSource, selectedOwnerInfo)
             else
-                UI.ShowWhyInspection(freshItem, nil, false, nil, nil, selectedSlotID)
+                UI.ShowWhyInspection(freshItem, nil, false, nil, nil, selectedSlotID, nil, nil)
             end
         else
             UI.ShowWhyInspection(nil)
         end
-    elseif #upgrades > 0 then
-        UI.ShowWhyInspection(upgrades[1].item, upgrades[1].comparison, true, upgrades[1].bag, upgrades[1].slot, nil)
+    elseif #shownList > 0 then
+        local first = shownList[1]
+        local ownerInf = first.ownerName and { ownerName = first.ownerName, ownerClass = first.ownerClass, locLabel = first.locLabel } or nil
+        UI.ShowWhyInspection(first.item, first.comparison, true, first.bag, first.slot, nil, first.source or "BAG", ownerInf)
     else
         UI.ShowWhyInspection(nil)
     end
@@ -858,7 +1082,7 @@ function UI.BuildGearTab(f, sidebar)
     artFrame:Hide()
     f.modelBackdrop = { artFrame = artFrame, tl = tl, tr = tr, bl = bl, br = br }
 
-    -- 3D Character Model (closer Blizzard-like framing + Left-Drag rotate, Right-Drag pan, Wheel zoom, Middle-Click reset)
+    -- 3D Character Model (live player; hidden in Alt-View where the Alt Identity Emblem + Talent Art shine)
     local model = CreateFrame("PlayerModel", nil, gearContainer)
     model:SetFrameLevel(pdFrame:GetFrameLevel() + 2)
     model:SetSize(268, 364)
@@ -920,6 +1144,38 @@ function UI.BuildGearTab(f, sidebar)
         ApplyModelCamera(self)
     end)
     f.model = model
+
+    -- Centered Alt Identity Emblem (shown cleanly over the alt's Spec Talent Art in Alt-View)
+    local altEmblem = CreateFrame("Frame", nil, pdFrame, "BackdropTemplate")
+    altEmblem:SetSize(204, 114)
+    altEmblem:SetPoint("CENTER", pdFrame, "CENTER", 0, 14)
+    altEmblem:SetFrameLevel(pdFrame:GetFrameLevel() + 2)
+    UI.StyleBox(altEmblem, nil, nil, "DARK")
+    altEmblem:SetBackdropColor(0.05, 0.06, 0.09, 0.80)
+
+    local crestBg = CreateFrame("Frame", nil, altEmblem, "BackdropTemplate")
+    crestBg:SetSize(38, 38)
+    crestBg:SetPoint("TOP", 0, -12)
+    UI.StyleBox(crestBg, nil, nil, "ELEVATED")
+    altEmblem.crest = crestBg:CreateTexture(nil, "ARTWORK")
+    altEmblem.crest:SetPoint("TOPLEFT", 2, -2)
+    altEmblem.crest:SetPoint("BOTTOMRIGHT", -2, 2)
+    altEmblem.crest:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
+    altEmblem.nameTxt = altEmblem:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    altEmblem.nameTxt:SetPoint("TOP", crestBg, "BOTTOM", 0, -6)
+    altEmblem.nameTxt:SetWidth(188); altEmblem.nameTxt:SetJustifyH("CENTER"); altEmblem.nameTxt:SetWordWrap(false)
+
+    altEmblem.specTxt = altEmblem:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    altEmblem.specTxt:SetPoint("TOP", altEmblem.nameTxt, "BOTTOM", 0, -2)
+    altEmblem.specTxt:SetWidth(188); altEmblem.specTxt:SetJustifyH("CENTER"); altEmblem.specTxt:SetWordWrap(false)
+
+    altEmblem.ageTxt = altEmblem:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    altEmblem.ageTxt:SetPoint("TOP", altEmblem.specTxt, "BOTTOM", 0, -4)
+    altEmblem.ageTxt:SetWidth(188); altEmblem.ageTxt:SetJustifyH("CENTER"); altEmblem.ageTxt:SetWordWrap(false)
+
+    altEmblem:Hide()
+    f.altEmblem = altEmblem
 
     -- 18 Paperdoll Slot Buttons
     f.slotButtons = {}
@@ -1218,23 +1474,81 @@ function UI.BuildGearTab(f, sidebar)
     whyPanel.scrollChild = whyChild
     f.whyPanel = whyPanel
 
-    -- Right Column: "Better in Your Bags" Card
+    -- Right Column: Upgrades Card with sleek full-width underline tab bar (Bags | Bank | Alts)
     local bagsPanel = CreateFrame("Frame", nil, gearContainer, "BackdropTemplate")
     bagsPanel:SetPoint("TOPLEFT", whyPanel, "BOTTOMLEFT", 0, -10)
     bagsPanel:SetPoint("BOTTOMRIGHT", -12, 12)
     bagsPanel:SetClipsChildren(true)
     UI.StyleBox(bagsPanel, nil, nil, "PANEL")
 
-    local bagsTitle = bagsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    bagsTitle:SetPoint("TOPLEFT", 10, -8)
-    bagsTitle:SetText(GSF.ColorText("Better in your bags", GSF.COLORS.WHITE_HEX))
+    local tabBar = CreateFrame("Frame", nil, bagsPanel)
+    tabBar:SetPoint("TOPLEFT", 6, -4)
+    tabBar:SetPoint("TOPRIGHT", -6, -4)
+    tabBar:SetHeight(24)
+
+    local tabDivider = tabBar:CreateTexture(nil, "ARTWORK")
+    tabDivider:SetHeight(1)
+    tabDivider:SetPoint("BOTTOMLEFT", 0, 0)
+    tabDivider:SetPoint("BOTTOMRIGHT", 0, 0)
+    tabDivider:SetColorTexture(1, 1, 1, 0.10)
+
+    local function CreateUpgradeTab(key, label, idx)
+        local btn = CreateFrame("Button", nil, tabBar)
+        btn:SetSize(80, 24)
+        btn:SetPoint("TOPLEFT", (idx - 1) * 82, 0)
+
+        btn.bg = btn:CreateTexture(nil, "BACKGROUND")
+        btn.bg:SetAllPoints()
+        btn.bg:Hide()
+
+        btn.underline = btn:CreateTexture(nil, "OVERLAY")
+        btn.underline:SetPoint("BOTTOMLEFT", 4, 0)
+        btn.underline:SetPoint("BOTTOMRIGHT", -4, 0)
+        btn.underline:SetHeight(2)
+        btn.underline:Hide()
+
+        btn.label = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        btn.label:SetPoint("CENTER", 0, 1)
+        btn.label:SetText(label)
+
+        btn:SetScript("OnEnter", function(self)
+            if not self._isActive then
+                self.bg:SetColorTexture(1, 1, 1, 0.06)
+                self.bg:Show()
+            end
+        end)
+        btn:SetScript("OnLeave", function(self)
+            if not self._isActive then
+                if self._hasUpgrades then
+                    self.bg:SetColorTexture(0.14, 0.72, 0.48, 0.12)
+                    self.bg:Show()
+                else
+                    self.bg:Hide()
+                end
+            end
+        end)
+        btn:SetScript("OnClick", function()
+            if activeUpgradeSource ~= key then
+                activeUpgradeSource = key
+                UI.ClearGearSelection()
+                UI.RefreshGearTab(false)
+            end
+        end)
+        return btn
+    end
+
+    f.bagsTabBtn = CreateUpgradeTab("BAGS", "Bags", 1)
+    f.bankTabBtn = CreateUpgradeTab("BANK", "Bank", 2)
+    f.altsTabBtn = CreateUpgradeTab("ALTS", "Alts", 3)
 
     f.noUpgradesText = bagsPanel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    f.noUpgradesText:SetPoint("TOPLEFT", 10, -30)
+    f.noUpgradesText:SetPoint("TOPLEFT", 10, -34)
+    f.noUpgradesText:SetWidth(240)
+    f.noUpgradesText:SetJustifyH("LEFT")
     f.noUpgradesText:SetText(GSF.ColorText("Nothing better in your bags right now.", GSF.COLORS.MUTED_HEX))
 
     local bagsScroll = CreateFrame("ScrollFrame", nil, bagsPanel)
-    bagsScroll:SetPoint("TOPLEFT", 10, -28)
+    bagsScroll:SetPoint("TOPLEFT", 10, -32)
     bagsScroll:SetPoint("BOTTOMRIGHT", -10, 8)
     bagsScroll:EnableMouseWheel(true)
     bagsScroll:SetClipsChildren(true)

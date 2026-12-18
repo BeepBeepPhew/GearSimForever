@@ -165,12 +165,55 @@ local MODE_SHORT_LABELS = {
 }
 local ALL_MODES_ORDER = { "ST", "AOE", "LEVELING", "PVP" }
 
+local function IsTooltipOwnerBound(tooltip)
+    local owner = tooltip and tooltip.GetOwner and tooltip:GetOwner()
+    if not owner then return false end
+    local bag = owner.GetBagID and owner:GetBagID()
+    local slot = owner.GetID and owner:GetID()
+    if not bag and owner.GetParent then
+        local p = owner:GetParent()
+        if p and p.GetID and slot then
+            local pName = p.GetName and p:GetName()
+            if pName and pName:find("^ContainerFrame") then
+                bag = p:GetID()
+            end
+        end
+    end
+    if bag and slot and C_Container and C_Container.GetContainerItemInfo then
+        local ok, info = pcall(C_Container.GetContainerItemInfo, bag, slot)
+        if ok and info and info.isBound == true then
+            return true
+        end
+    end
+    return false
+end
+
+local function AppendAltUpgradeLines(tooltip, altUps)
+    if not altUps or #altUps == 0 then return end
+    if IsTooltipOwnerBound(tooltip) then return end
+    local parts = {}
+    for i = 1, math.min(3, #altUps) do
+        local a = altUps[i]
+        local cHex = GetClassHex(a.classFile)
+        local pStr = a.pct and (" (" .. GSF.FormatSigned(a.pct, 0) .. "%)") or ""
+        table.insert(parts,
+            GSF.ColorText(a.name, cHex)
+            .. " " .. GSF.ColorText(GSF.FormatSigned(a.delta, 1) .. pStr, GSF.COLORS.GREEN_HEX)
+        )
+    end
+    tooltip:AddLine(
+        "  " .. GSF.ColorText("Alt upgrade: ", GSF.COLORS.MUTED_HEX) .. table.concat(parts, GSF.ColorText(", ", GSF.COLORS.MUTED_HEX)),
+        1, 1, 1, true
+    )
+end
+
 local function GetOrComputeTooltipData(link, mode, specKey)
     local strip = (not GearSimForeverDB) or (GearSimForeverDB.stripEnchants ~= false)
     local showCrossModes = (not GearSimForeverDB) or (GearSimForeverDB.showBothModesInTooltip ~= false)
+    local showAltUps = (GearSimForeverDB and GearSimForeverDB.showAltUpgradesInTooltip == true)
     local offSpec = (GSF.GetOffSpecTarget and GSF.GetOffSpecTarget()) or "OFF"
     local evalLink = strip and (GSF.StatExtractor.StripEnchantFromLink(link) or link) or link
-    local key = evalLink .. "|" .. mode .. "|" .. specKey .. "|" .. (strip and "S" or "E") .. "|" .. (showCrossModes and "M" or "m") .. "|" .. offSpec
+    local key = evalLink .. "|" .. mode .. "|" .. specKey .. "|" .. (strip and "S" or "E") .. "|" .. (showCrossModes and "M" or "m") .. "|" .. (showAltUps and "A" or "a") .. "|" .. offSpec
     local cached = tipCache[key]
     if cached then
         return cached
@@ -200,6 +243,7 @@ local function GetOrComputeTooltipData(link, mode, specKey)
         offSpecPvP = GSF.Scorer.CheckOffSpecUpgrade(link, nil, nil, true)
     end
     local partyUps = (GSF.PartySync and GSF.PartySync.FindPartyUpgrades) and GSF.PartySync.FindPartyUpgrades(link) or nil
+    local altUps = (showAltUps and GSF.Scorer.FindTooltipAltUpgrades) and GSF.Scorer.FindTooltipAltUpgrades(link) or nil
 
     cached = {
         cmp        = cmp,
@@ -207,6 +251,7 @@ local function GetOrComputeTooltipData(link, mode, specKey)
         otherSpecs = otherSpecs,
         offSpecPvP = offSpecPvP,
         partyUps   = partyUps,
+        altUps     = altUps,
     }
     tipCache[key] = cached
     return cached
@@ -270,6 +315,7 @@ local function AppendComparisonToTooltip(tooltip, link)
     if not cmp then
         local isCompactPref = (GearSimForeverDB and GearSimForeverDB.compactTooltip ~= false)
         AppendPartyUpgradeLines(tooltip, data.partyUps, (not isCompactPref) or IsExpandModifierDown())
+        AppendAltUpgradeLines(tooltip, data.altUps)
         return
     end
 
@@ -369,6 +415,7 @@ local function AppendComparisonToTooltip(tooltip, link)
     end
 
     AppendPartyUpgradeLines(tooltip, data.partyUps, expanded)
+    AppendAltUpgradeLines(tooltip, data.altUps)
 
     if expanded and cmp.specialNotes and #cmp.specialNotes > 0 then
         for i = 1, math.min(2, #cmp.specialNotes) do
@@ -464,3 +511,4 @@ GSF.RegisterCallback("GEAR_CHANGED", ClearTipCache)
 GSF.RegisterCallback("PROFILE_CHANGED", ClearTipCache)
 GSF.RegisterCallback("PARTY_CACHE_UPDATED", ClearTipCache)
 GSF.RegisterCallback("SETTINGS_CHANGED", ClearTipCache)
+GSF.RegisterCallback("VAULT_UPDATED", ClearTipCache)

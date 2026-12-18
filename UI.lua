@@ -42,6 +42,7 @@ UI.SwitchTab = SwitchTab
 
 local headerMenuFrame = nil
 local partyPopoverFrame = nil
+local charPopoverFrame = nil
 
 local MODE_ICONS = {
     ST       = "Interface\\Icons\\Ability_Hunter_SniperShot",
@@ -111,6 +112,7 @@ end
 HideHeaderDropdown = function()
     if headerMenuFrame then headerMenuFrame:Hide() end
     if partyPopoverFrame then partyPopoverFrame:Hide() end
+    if charPopoverFrame then charPopoverFrame:Hide() end
 end
 
 local function ShowHeaderDropdown(anchorBtn, items, activeKey, onPick)
@@ -169,6 +171,10 @@ local function ShowHeaderDropdown(anchorBtn, items, activeKey, onPick)
 end
 
 local function OpenModeDropdown(anchorBtn)
+    if GSF.Vault and GSF.Vault.IsViewingAlt and GSF.Vault.IsViewingAlt() then
+        GSF.Print("Viewing an alt snapshot (read-only). Switch back to your current character to change Mode.")
+        return
+    end
     local items = {}
     for _, m in ipairs(GSF.MODES) do
         table.insert(items, { key = m.key, label = m.label, icon = MODE_ICONS[m.key] })
@@ -179,6 +185,10 @@ local function OpenModeDropdown(anchorBtn)
 end
 
 local function OpenSpecDropdown(anchorBtn)
+    if GSF.Vault and GSF.Vault.IsViewingAlt and GSF.Vault.IsViewingAlt() then
+        GSF.Print("Viewing an alt snapshot (read-only). Switch back to your current character to change Spec.")
+        return
+    end
     local classFile = GSF.GetPlayerClass()
     local classData = GSF.Profiles[classFile]
     if not classData or not classData.specs then return end
@@ -326,23 +336,30 @@ function UI.Refresh(updateModel)
     local f = UI.mainFrame
     if not f or not f:IsShown() then return end
 
-    local mode = GSF.GetActiveMode()
-    local specKey = GSF.GetActiveSpec()
-    local specCfg = GSF.GetSpecConfig(GSF.GetPlayerClass(), specKey)
-    local isAuto = (GearSimForeverCharDB and GearSimForeverCharDB.specOverride == "AUTO")
+    local snap, isAlt = nil, false
+    if GSF.Vault and GSF.Vault.GetViewedChar then
+        snap, isAlt = GSF.Vault.GetViewedChar()
+    end
+    local classFile = (isAlt and snap and snap.class) or GSF.GetPlayerClass()
+    local mode = (isAlt and snap and snap.mode) or GSF.GetActiveMode()
+    local specKey = (isAlt and snap and snap.spec) or GSF.GetActiveSpec()
+    local specCfg = GSF.GetSpecConfig(classFile, specKey)
+    local isAuto = (not isAlt) and (GearSimForeverCharDB and GearSimForeverCharDB.specOverride == "AUTO")
 
     local modeLabel = mode
     for _, m in ipairs(GSF.MODES) do
         if m.key == mode then modeLabel = m.label break end
     end
-    f.modeBtn.label:SetText(modeLabel)
+    f.modeBtn.label:SetText(isAlt and GSF.ColorText(modeLabel, GSF.COLORS.MUTED_HEX) or modeLabel)
     if f.modeBtn.icon then f.modeBtn.icon:SetTexture(MODE_ICONS[mode] or SPEC_ICONS.AUTO) end
-    f.specBtn.label:SetText((isAuto and "Auto: " or "") .. ((specCfg and specCfg.label) or specKey))
-    if f.specBtn.icon then f.specBtn.icon:SetTexture(GetSpecIcon(GSF.GetPlayerClass(), specKey)) end
+    local specText = (isAuto and "Auto: " or "") .. ((specCfg and specCfg.label) or specKey)
+    f.specBtn.label:SetText(isAlt and GSF.ColorText(specText, GSF.COLORS.MUTED_HEX) or specText)
+    if f.specBtn.icon then f.specBtn.icon:SetTexture(GetSpecIcon(classFile, specKey)) end
 
     local stripOn = (GearSimForeverDB and GearSimForeverDB.stripEnchants ~= false)
     f.stripBtn.label:SetText("Base Stats Only: " .. (stripOn and "ON" or "OFF"))
     UI.RefreshPartyPill()
+    if UI.RefreshCharSwitcher then UI.RefreshCharSwitcher() end
     if UI.RefreshWhatsNewButton then UI.RefreshWhatsNewButton() end
 
     if activeTab == "GEAR" then
@@ -532,6 +549,7 @@ local function CreateMainFrame()
     UI.StyleBox(sidebar, nil, nil, "PANEL")
 
     f.navButtons = {}
+    f.navOrder = {}
     local navItems = {
         { key = "GEAR",     title = "Gear",         sub = "Worn gear & Why",     icon = "Interface\\Icons\\INV_Chest_Plate06" },
         { key = "GETGEAR",  title = "Gear to Get",  sub = "Upgrade sources",     icon = "Interface\\Icons\\INV_Misc_Map_01" },
@@ -559,6 +577,246 @@ local function CreateMainFrame()
 
         btn:SetScript("OnClick", function() SwitchTab(item.key) end)
         f.navButtons[item.key] = btn
+        table.insert(f.navOrder, btn)
+    end
+
+    -- Top-of-Sidebar Character Switcher (auto-hidden for 1-character accounts; resets on window close!)
+    local charBtn = CreateFrame("Button", nil, sidebar, "BackdropTemplate")
+    charBtn:SetSize(148, 40)
+    charBtn:SetPoint("TOPLEFT", 10, -12)
+    charBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    UI.StyleBox(charBtn, GSF.COLORS.BG_PANEL, GSF.COLORS.BORDER, nil, true)
+
+    local charIc = charBtn:CreateTexture(nil, "ARTWORK")
+    charIc:SetSize(22, 22); charIc:SetPoint("LEFT", 8, 0)
+    charIc:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    charBtn.icon = charIc
+
+    local charNameTxt = charBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    charNameTxt:SetPoint("TOPLEFT", charIc, "TOPRIGHT", 7, 4)
+    charNameTxt:SetWidth(92); charNameTxt:SetJustifyH("LEFT"); charNameTxt:SetWordWrap(false)
+    charBtn.nameTxt = charNameTxt
+
+    local charSubTxt = charBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    charSubTxt:SetPoint("TOPLEFT", charNameTxt, "BOTTOMLEFT", 0, -1)
+    charSubTxt:SetWidth(92); charSubTxt:SetJustifyH("LEFT"); charSubTxt:SetWordWrap(false)
+    charBtn.subTxt = charSubTxt
+
+    local charChev = charBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    charChev:SetPoint("RIGHT", -7, 0)
+    charChev:SetText(GSF.ColorText(">", GSF.COLORS.MUTED_HEX))
+
+    local charDivider = sidebar:CreateTexture(nil, "ARTWORK")
+    charDivider:SetHeight(1)
+    charDivider:SetPoint("TOPLEFT", 12, -59)
+    charDivider:SetPoint("TOPRIGHT", -12, -59)
+    charDivider:SetColorTexture(1, 1, 1, 0.10)
+    charDivider:Hide()
+    f.charSwitchDivider = charDivider
+
+    local function OpenCharSwitcherPopover(anchorBtn)
+        if charPopoverFrame and charPopoverFrame:IsShown() then
+            charPopoverFrame:Hide()
+            return
+        end
+        HideHeaderDropdown()
+        if UI.HideGearToGetPopups then UI.HideGearToGetPopups() end
+        if not (GSF.Vault and GSF.Vault.GetRealmCharacters) then return end
+        local chars = GSF.Vault.GetRealmCharacters()
+        if #chars <= 1 then return end
+
+        if not charPopoverFrame then
+            local pop = CreateFrame("Frame", nil, UI.mainFrame, "BackdropTemplate")
+            pop:SetFrameStrata("DIALOG")
+            pop:SetWidth(262)
+            pop:EnableMouse(true)
+            UI.StyleBox(pop, nil, nil, "DARK")
+
+            pop.hdr = pop:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+            pop.hdr:SetPoint("TOPLEFT", 12, -10)
+            pop.hdr:SetText(GSF.ColorText("Switch Character", GSF.COLORS.ACCENT_HEX))
+
+            pop.hint = pop:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            pop.hint:SetPoint("TOPRIGHT", -12, -12)
+            pop.hint:SetText(GSF.ColorText("Right-click: You", GSF.COLORS.MUTED_HEX))
+
+            local hDiv = pop:CreateTexture(nil, "ARTWORK")
+            hDiv:SetHeight(1)
+            hDiv:SetPoint("TOPLEFT", 8, -30)
+            hDiv:SetPoint("TOPRIGHT", -8, -30)
+            hDiv:SetColorTexture(1, 1, 1, 0.10)
+
+            local scroll = CreateFrame("ScrollFrame", nil, pop)
+            scroll:SetPoint("TOPLEFT", 8, -36)
+            scroll:SetPoint("BOTTOMRIGHT", -8, 8)
+            scroll:EnableMouseWheel(true)
+            scroll:SetClipsChildren(true)
+
+            local child = CreateFrame("Frame", nil, scroll)
+            child:SetSize(242, 100)
+            scroll:SetScrollChild(child)
+            scroll:SetScript("OnMouseWheel", function(self, delta)
+                local cur = self:GetVerticalScroll()
+                local maxS = math.max(0, (child:GetHeight() or 0) - self:GetHeight())
+                self:SetVerticalScroll(math.max(0, math.min(maxS, cur - (delta * 34))))
+            end)
+            UI.AttachScrollbar(scroll, child, 4)
+
+            pop.scroll = scroll
+            pop.scrollChild = child
+            pop.rows = {}
+            charPopoverFrame = pop
+        end
+
+        charPopoverFrame.hdr:SetText(GSF.ColorText("Switch Character", GSF.COLORS.ACCENT_HEX))
+        local snap, isAlt = GSF.Vault.GetViewedChar()
+        local activeName = (isAlt and snap and snap.name) or (UnitName and UnitName("player"))
+
+        for _, r in ipairs(charPopoverFrame.rows) do r:Hide() end
+        local rowH, gap = 38, 4
+        for idx, ch in ipairs(chars) do
+            local row = charPopoverFrame.rows[idx]
+            if not row then
+                row = CreateFrame("Button", nil, charPopoverFrame.scrollChild, "BackdropTemplate")
+                row:SetSize(242, rowH)
+
+                row.icon = row:CreateTexture(nil, "ARTWORK")
+                row.icon:SetSize(24, 24)
+                row.icon:SetPoint("LEFT", 7, 0)
+                row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
+                row.lvlTxt = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+                row.lvlTxt:SetPoint("TOPRIGHT", -8, -6)
+
+                row.nameTxt = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+                row.nameTxt:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", 8, 2)
+                row.nameTxt:SetPoint("RIGHT", row.lvlTxt, "LEFT", -6, 0)
+                row.nameTxt:SetJustifyH("LEFT"); row.nameTxt:SetWordWrap(false)
+
+                row.subTxt = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+                row.subTxt:SetPoint("BOTTOMLEFT", row.icon, "BOTTOMRIGHT", 8, -2)
+                row.subTxt:SetPoint("RIGHT", -8, 0)
+                row.subTxt:SetJustifyH("LEFT"); row.subTxt:SetWordWrap(false)
+
+                row:SetScript("OnEnter", function(self)
+                    self:SetBackdropBorderColor(GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3], 1)
+                end)
+                row:SetScript("OnLeave", function(self)
+                    if self._isSelected then
+                        self:SetBackdropBorderColor(GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3], 1)
+                    else
+                        self:SetBackdropBorderColor(GSF.COLORS.BORDER[1], GSF.COLORS.BORDER[2], GSF.COLORS.BORDER[3], 0.85)
+                    end
+                end)
+                row:SetScript("OnClick", function(self)
+                    charPopoverFrame:Hide()
+                    if self._charName then
+                        GSF.Vault.SetViewedChar(self._charName)
+                    end
+                end)
+                charPopoverFrame.rows[idx] = row
+            end
+
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", 0, -((idx - 1) * (rowH + gap)))
+            row._charName = ch.name
+            row._isSelected = (ch.name == activeName)
+
+            local cc = RAID_CLASS_COLORS and RAID_CLASS_COLORS[ch.class]
+            local cHex = (cc and cc.colorStr and cc.colorStr:sub(3)) or GSF.COLORS.WHITE_HEX
+            local ct = GSF.CLASS_THEMES and GSF.CLASS_THEMES[ch.class]
+            local spCfg = GSF.GetSpecConfig and GSF.GetSpecConfig(ch.class, ch.spec)
+            local spLbl = (spCfg and spCfg.label) or ch.spec or ""
+            local bankStr = ch.bankScanned
+                and ("Bank: " .. GSF.Vault.FormatAge(ch.bankUpdatedAt))
+                or "Bank: not scanned"
+
+            row.icon:SetTexture((ct and ct.CREST_ICON) or SPEC_ICONS.AUTO)
+            local youTag = ch.isSelf and GSF.ColorText(" [You]", GSF.COLORS.GREEN_HEX) or ""
+            row.nameTxt:SetText(GSF.ColorText(ch.name, cHex) .. youTag)
+            row.lvlTxt:SetText(GSF.ColorText("Lvl " .. (ch.level or 1), GSF.COLORS.WHITE_HEX))
+            row.subTxt:SetText(GSF.ColorText(spLbl .. " • " .. bankStr, GSF.COLORS.MUTED_HEX))
+
+            if row._isSelected then
+                UI.StyleBox(row, GSF.COLORS.TAB_ACTIVE_BG, GSF.COLORS.ACCENT, nil, true)
+            else
+                UI.StyleBox(row, GSF.COLORS.BG_PANEL, GSF.COLORS.BORDER, nil, true)
+            end
+            row:Show()
+        end
+
+        local totalContentH = (#chars * (rowH + gap)) - gap
+        local visibleH = math.min(300, totalContentH)
+        charPopoverFrame.scrollChild:SetHeight(math.max(40, totalContentH))
+        charPopoverFrame.scroll:SetVerticalScroll(0)
+        charPopoverFrame:SetHeight(visibleH + 46)
+        charPopoverFrame:ClearAllPoints()
+        charPopoverFrame:SetPoint("TOPLEFT", anchorBtn, "TOPRIGHT", 8, 2)
+        charPopoverFrame:Show()
+    end
+
+    charBtn:SetScript("OnClick", function(self, mouseBtn)
+        if mouseBtn == "RightButton" then
+            if charPopoverFrame then charPopoverFrame:Hide() end
+            if GSF.Vault and GSF.Vault.ResetViewedChar then GSF.Vault.ResetViewedChar() end
+            return
+        end
+        OpenCharSwitcherPopover(self)
+    end)
+    charBtn:SetScript("OnEnter", function(self)
+        self:SetBackdropBorderColor(GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3], 1)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine("Switch Character Snapshot", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
+        GameTooltip:AddLine("Inspect any cached alt's gear, bank, bags, and Gear to Get.\nRight-click to jump back to your current character.\nAutomatically resets to your current character when you close GearSim.", 0.86, 0.90, 0.94, true)
+        GameTooltip:Show()
+    end)
+    charBtn:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+        if UI.RefreshCharSwitcher then UI.RefreshCharSwitcher() end
+    end)
+    charBtn:Hide()
+    f.charSwitchBtn = charBtn
+
+    function UI.RefreshCharSwitcher()
+        if not f.charSwitchBtn or not (GSF.Vault and GSF.Vault.GetRealmCharacters) then return end
+        local chars = GSF.Vault.GetRealmCharacters()
+        local showSwitcher = (#chars > 1)
+
+        -- Position the 5 nav tabs cleanly below the switcher when shown, or at the top for 1-char accounts
+        local startY = showSwitcher and -68 or -14
+        local stepY = showSwitcher and 50 or 54
+        for idx, btn in ipairs(f.navOrder or {}) do
+            btn:ClearAllPoints()
+            btn:SetPoint("TOPLEFT", 10, startY - ((idx - 1) * stepY))
+        end
+        if f.charSwitchDivider then f.charSwitchDivider:SetShown(showSwitcher) end
+
+        if not showSwitcher then
+            f.charSwitchBtn:Hide()
+            if charPopoverFrame then charPopoverFrame:Hide() end
+            return
+        end
+
+        local snap, isAlt = GSF.Vault.GetViewedChar()
+        local dispName = (snap and snap.name) or (UnitName and UnitName("player")) or "Player"
+        local dispClass = (snap and snap.class) or GSF.GetPlayerClass()
+        local dispLvl = (snap and snap.level) or GSF.GetPlayerLevel()
+        local cc = RAID_CLASS_COLORS and RAID_CLASS_COLORS[dispClass]
+        local cHex = (cc and cc.colorStr and cc.colorStr:sub(3)) or GSF.COLORS.WHITE_HEX
+        local ct = GSF.CLASS_THEMES and GSF.CLASS_THEMES[dispClass]
+
+        f.charSwitchBtn.icon:SetTexture((ct and ct.CREST_ICON) or SPEC_ICONS.AUTO)
+        f.charSwitchBtn.nameTxt:SetText(GSF.ColorText(dispName, cHex))
+        if isAlt then
+            f.charSwitchBtn.subTxt:SetText(GSF.ColorText("ALT • Lvl " .. dispLvl, GSF.COLORS.YELLOW_HEX))
+            f.charSwitchBtn._activeHighlight = true
+            UI.StyleBox(f.charSwitchBtn, GSF.COLORS.TAB_ACTIVE_BG, GSF.COLORS.ACCENT, nil, true)
+        else
+            f.charSwitchBtn.subTxt:SetText(GSF.ColorText("Current (" .. #chars .. " chars)", GSF.COLORS.MUTED_HEX))
+            f.charSwitchBtn._activeHighlight = false
+            UI.StyleBox(f.charSwitchBtn, GSF.COLORS.BG_PANEL, GSF.COLORS.BORDER, nil, true)
+        end
+        f.charSwitchBtn:Show()
     end
 
     -- Sidebar Footer: Non-invasive "What's New" version pill (shows subtle NEW badge until viewed)
@@ -626,6 +884,9 @@ local function CreateMainFrame()
     end)
     f:SetScript("OnHide", function()
         HideHeaderDropdown()
+        if GSF.Vault and GSF.Vault.ResetViewedChar then
+            GSF.Vault.ResetViewedChar()
+        end
         if UI.UpdateCharSheetTabSelected then UI.UpdateCharSheetTabSelected() end
     end)
 
@@ -700,4 +961,25 @@ end)
 
 GSF.RegisterCallback("PARTY_CACHE_UPDATED", function()
     UI.RefreshPartyPill()
+end)
+
+GSF.RegisterCallback("VAULT_UPDATED", function()
+    if UI.RefreshCharSwitcher then UI.RefreshCharSwitcher() end
+    if UI.mainFrame and UI.mainFrame:IsShown() then
+        if activeTab == "GEAR" then
+            UI.RefreshGearTab(false)
+        elseif activeTab == "GETGEAR" then
+            UI.RefreshGearToGetTab(true)
+        elseif activeTab == "SETTINGS" and UI.mainFrame.RefreshSettingsTab then
+            UI.mainFrame.RefreshSettingsTab()
+        end
+    end
+end)
+
+GSF.RegisterCallback("VIEWED_CHAR_CHANGED", function()
+    if UI.ClearGearSelection then UI.ClearGearSelection() end
+    if UI.InvalidateGearQueryCache then UI.InvalidateGearQueryCache() end
+    if UI.mainFrame and UI.mainFrame:IsShown() then
+        UI.Refresh(true)
+    end
 end)

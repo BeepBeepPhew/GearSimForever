@@ -744,6 +744,83 @@ function Scorer.FindBagItemsForSlot(slotID, mode, specKey)
     return matches
 end
 
+-- Find all upgrades currently stored in the player's Classic bank snapshot (must be equippable at current level & class)
+function Scorer.FindBankUpgrades(mode, specKey)
+    mode = mode or GSF.GetActiveMode()
+    specKey = specKey or GSF.GetActiveSpec()
+
+    local upgrades = {}
+    if not (GSF.Vault and GSF.Vault.GetBankItems) then
+        return upgrades
+    end
+
+    for _, bankEntry in ipairs(GSF.Vault.GetBankItems()) do
+        local bankItem = bankEntry.item
+        if bankItem and GSF.StatExtractor.CanPlayerEquip(bankItem, false) then
+            local cmp = Scorer.CompareItem(bankItem.link, mode, specKey, false, nil, nil)
+            if cmp and cmp.verdict == "UPGRADE" then
+                table.insert(upgrades, {
+                    item       = bankItem,
+                    bag        = bankEntry.bag,
+                    slot       = bankEntry.slot,
+                    bound      = bankEntry.bound,
+                    source     = "BANK",
+                    comparison = cmp,
+                })
+            end
+        end
+    end
+
+    table.sort(upgrades, function(a, b)
+        return a.comparison.delta > b.comparison.delta
+    end)
+
+    return upgrades
+end
+
+-- Find all equippable bank items that fit a specific inventory slotID (for Paperdoll slot inspection)
+function Scorer.FindBankItemsForSlot(slotID, mode, specKey)
+    mode = mode or GSF.GetActiveMode()
+    specKey = specKey or GSF.GetActiveSpec()
+    local matches = {}
+    if not (GSF.Vault and GSF.Vault.GetBankItems) then
+        return matches
+    end
+
+    for _, bankEntry in ipairs(GSF.Vault.GetBankItems()) do
+        local bankItem = bankEntry.item
+        if bankItem and GSF.StatExtractor.CanPlayerEquip(bankItem, false) then
+            local slots = EQUIP_LOC_TO_SLOTS[bankItem.equipLoc]
+            local fits = false
+            if slots then
+                for _, s in ipairs(slots) do
+                    if s == slotID then fits = true break end
+                end
+            end
+            if not fits and (slotID == 16 or slotID == 17) and WEAPON_EQUIP_LOCS[bankItem.equipLoc] then
+                fits = true
+            end
+            if fits then
+                local cmp = Scorer.CompareItem(bankItem.link, mode, specKey, false, nil, nil)
+                if cmp then
+                    table.insert(matches, {
+                        item       = bankItem,
+                        bag        = bankEntry.bag,
+                        slot       = bankEntry.slot,
+                        source     = "BANK",
+                        comparison = cmp,
+                    })
+                end
+            end
+        end
+    end
+
+    table.sort(matches, function(a, b)
+        return (a.comparison.delta or 0) > (b.comparison.delta or 0)
+    end)
+    return matches
+end
+
 -- Pawn-style cross-spec check: returns ONLY specs (other than activeSpec) where this item is an UPGRADE
 function Scorer.FindOtherSpecUpgrades(link, mode, activeSpecKey)
     local classFile = GSF.GetPlayerClass()
@@ -818,35 +895,50 @@ function Scorer.CheckOffSpecUpgrade(link, bag, slot, ignoreLevel)
     end
 end
 
--- Compare any candidate item against a cached party member's equipped gear
-function Scorer.CompareItemForMember(link, member, modeOverride)
+-- Compare any candidate item against a cached party member's or alt's equipped gear
+function Scorer.CompareItemForMember(link, member, modeOverride, detailed)
     if not link or not member or not member.classFile or not member.slots then return nil end
     local candidate = GSF.StatExtractor.Extract(link)
     if not candidate or not candidate.equipLoc then return nil end
 
-    -- Check class proficiency (allow slightly higher level so dungeon drops near their level still show)
-    if not GSF.StatExtractor.CanClassEquip(candidate, member.classFile, member.level or 60, true) then
+    -- Check class proficiency (allow slightly higher level when not strict, or respect member.strictLevel)
+    if not GSF.StatExtractor.CanClassEquip(candidate, member.classFile, member.level or 60, not member.strictLevel) then
         return nil
     end
 
     local slots = EQUIP_LOC_TO_SLOTS[candidate.equipLoc]
     if not slots then return nil end
 
-    local mode = modeOverride or (((member.level or 60) < 60) and "LEVELING" or "ST")
-    local specKey = member.specKey
+    local mode = modeOverride or member.mode or (((member.level or 60) < 60) and "LEVELING" or "ST")
+    local specKey = member.specKey or member.spec
     local specCfg = GSF.GetSpecConfig(member.classFile, specKey)
-    local weights = GSF.GetWeights(member.classFile, specKey, mode)
+    local weights = GSF.GetWeights(member.classFile, specKey, mode, member.customWeights, true)
     if not specCfg or not weights then return nil end
 
+    -- Guard: if any relevant equipped slot on the member/alt has a link that isn't cached yet,
+    -- request its item data and bail out instead of scoring an uncached item as 0 (empty slot)!
+    local checkSlots = WEAPON_EQUIP_LOCS[candidate.equipLoc] and { 16, 17 } or slots
+    for _, sid in ipairs(checkSlots) do
+        local eqLink = member.slots[sid]
+        if eqLink and not GSF.StatExtractor.Extract(eqLink) then
+            local eqID = GSF.StatExtractor.GetItemIDFromLink and GSF.StatExtractor.GetItemIDFromLink(eqLink)
+            if eqID then GSF.API.RequestLoadItemDataByID(eqID) end
+            return nil
+        end
+    end
+
     local function ScoreLink(eqLink, role)
-        if not eqLink then return 0 end
+        if not eqLink then return 0, {} end
         local it = GSF.StatExtractor.Extract(eqLink)
-        if not it then return 0 end
-        return (Scorer.ScoreItem(it, weights, specCfg, role, specKey, member.classFile))
+        if not it then return 0, {} end
+        return Scorer.ScoreItem(it, weights, specCfg, role, specKey, member.classFile)
     end
 
     local oldScore, newScore = 0, 0
     local replacedItems = {}
+    local oldSetup, newSetup = {}, {}
+    local summaryLabel = nil
+    local targetSlotID = slots[1]
 
     if WEAPON_EQUIP_LOCS[candidate.equipLoc] then
         local mhLink = member.slots[16]
@@ -854,68 +946,97 @@ function Scorer.CompareItemForMember(link, member, modeOverride)
         local mhItem = mhLink and GSF.StatExtractor.Extract(mhLink) or nil
         local ohItem = ohLink and GSF.StatExtractor.Extract(ohLink) or nil
         local mhRole = (mhItem and mhItem.equipLoc == "INVTYPE_2HWEAPON") and "TWOHAND" or "MH"
-        oldScore = ScoreLink(mhLink, mhRole) + ScoreLink(ohLink, "OH")
+        oldScore = (ScoreLink(mhLink, mhRole)) + (ScoreLink(ohLink, "OH"))
+        if mhItem then table.insert(oldSetup, { item = mhItem, role = mhRole }) end
+        if ohItem then table.insert(oldSetup, { item = ohItem, role = "OH" }) end
 
         if candidate.equipLoc == "INVTYPE_2HWEAPON" then
             newScore = (Scorer.ScoreItem(candidate, weights, specCfg, "TWOHAND", specKey, member.classFile))
+            newSetup = { { item = candidate, role = "TWOHAND" } }
+            targetSlotID = 16
             if mhItem then table.insert(replacedItems, mhItem) end
             if ohItem then table.insert(replacedItems, ohItem) end
+            summaryLabel = mhItem and ("vs " .. mhItem.name .. (ohItem and (" + " .. ohItem.name) or "")) or "vs Empty Slot"
         elseif candidate.equipLoc == "INVTYPE_WEAPONOFFHAND" or candidate.equipLoc == "INVTYPE_HOLDABLE" or candidate.equipLoc == "INVTYPE_SHIELD" then
-            local keepMH = (mhItem and mhItem.equipLoc ~= "INVTYPE_2HWEAPON") and ScoreLink(mhLink, "MH") or 0
+            local keepMH = (mhItem and mhItem.equipLoc ~= "INVTYPE_2HWEAPON") and (ScoreLink(mhLink, "MH")) or 0
             newScore = keepMH + (Scorer.ScoreItem(candidate, weights, specCfg, "OH", specKey, member.classFile))
+            if mhItem and mhItem.equipLoc ~= "INVTYPE_2HWEAPON" then
+                table.insert(newSetup, { item = mhItem, role = "MH" })
+            end
+            table.insert(newSetup, { item = candidate, role = "OH" })
+            targetSlotID = 17
             if ohItem then table.insert(replacedItems, ohItem) end
             if mhItem and mhItem.equipLoc == "INVTYPE_2HWEAPON" then table.insert(replacedItems, mhItem) end
+            summaryLabel = ohItem and ("vs " .. ohItem.name) or "vs Empty Off-Hand"
         else
             -- Test BOTH MH placement and (if DW-capable) OH placement!
-            local keepOH = ScoreLink(ohLink, "OH")
+            local keepOH = (ScoreLink(ohLink, "OH"))
             local asMH = (Scorer.ScoreItem(candidate, weights, specCfg, "MH", specKey, member.classFile)) + keepOH
             local asOH = -1e9
             if candidate.equipLoc == "INVTYPE_WEAPON" and mhItem and mhItem.equipLoc ~= "INVTYPE_2HWEAPON"
                and (specCfg.weaponRole == "MELEE_DW" or specCfg.weaponRole == "MELEE_SLOW_MH" or member.classFile == "ROGUE" or member.classFile == "WARRIOR") then
                 if not (candidate.isUnique and mhItem.itemID == candidate.itemID) then
-                    asOH = ScoreLink(mhLink, "MH") + (Scorer.ScoreItem(candidate, weights, specCfg, "OH", specKey, member.classFile))
+                    asOH = (ScoreLink(mhLink, "MH")) + (Scorer.ScoreItem(candidate, weights, specCfg, "OH", specKey, member.classFile))
                 end
             end
             if asOH > asMH then
                 newScore = asOH
+                targetSlotID = 17
+                if mhItem then table.insert(newSetup, { item = mhItem, role = "MH" }) end
+                table.insert(newSetup, { item = candidate, role = "OH" })
                 if ohItem then table.insert(replacedItems, ohItem) end
+                summaryLabel = ohItem and ("vs " .. ohItem.name .. " (OH)") or "vs Empty Off-Hand"
             else
                 newScore = asMH
+                targetSlotID = 16
+                table.insert(newSetup, { item = candidate, role = "MH" })
+                if ohItem then table.insert(newSetup, { item = ohItem, role = "OH" }) end
                 if mhItem then table.insert(replacedItems, mhItem) end
+                summaryLabel = mhItem and ("vs " .. mhItem.name .. " (MH)") or "vs Empty Main Hand"
             end
         end
     elseif #slots == 2 then
         local eq1 = member.slots[slots[1]] and GSF.StatExtractor.Extract(member.slots[slots[1]]) or nil
         local eq2 = member.slots[slots[2]] and GSF.StatExtractor.Extract(member.slots[slots[2]]) or nil
+        local rep = nil
         if candidate.isUnique and eq1 and eq1.itemID == candidate.itemID then
-            oldScore = ScoreLink(member.slots[slots[1]], "NORMAL")
-            table.insert(replacedItems, eq1)
+            oldScore = (ScoreLink(member.slots[slots[1]], "NORMAL"))
+            rep = eq1; targetSlotID = slots[1]
         elseif candidate.isUnique and eq2 and eq2.itemID == candidate.itemID then
-            oldScore = ScoreLink(member.slots[slots[2]], "NORMAL")
-            table.insert(replacedItems, eq2)
+            oldScore = (ScoreLink(member.slots[slots[2]], "NORMAL"))
+            rep = eq2; targetSlotID = slots[2]
         else
-            local s1 = ScoreLink(member.slots[slots[1]], "NORMAL")
-            local s2 = ScoreLink(member.slots[slots[2]], "NORMAL")
+            local s1 = (ScoreLink(member.slots[slots[1]], "NORMAL"))
+            local s2 = (ScoreLink(member.slots[slots[2]], "NORMAL"))
             if s1 <= s2 then
-                oldScore = s1
-                if eq1 then table.insert(replacedItems, eq1) end
+                oldScore = s1; rep = eq1; targetSlotID = slots[1]
             else
-                oldScore = s2
-                if eq2 then table.insert(replacedItems, eq2) end
+                oldScore = s2; rep = eq2; targetSlotID = slots[2]
             end
         end
+        if rep then
+            table.insert(replacedItems, rep)
+            table.insert(oldSetup, { item = rep, role = "NORMAL" })
+        end
+        newSetup = { { item = candidate, role = "NORMAL" } }
         newScore = (Scorer.ScoreItem(candidate, weights, specCfg, "NORMAL", specKey, member.classFile))
+        summaryLabel = rep and ("vs " .. rep.name) or "vs Empty Slot"
     else
         local eq = member.slots[slots[1]] and GSF.StatExtractor.Extract(member.slots[slots[1]]) or nil
-        oldScore = ScoreLink(member.slots[slots[1]], "NORMAL")
+        oldScore = (ScoreLink(member.slots[slots[1]], "NORMAL"))
         newScore = (Scorer.ScoreItem(candidate, weights, specCfg, "NORMAL", specKey, member.classFile))
-        if eq then table.insert(replacedItems, eq) end
+        if eq then
+            table.insert(replacedItems, eq)
+            table.insert(oldSetup, { item = eq, role = "NORMAL" })
+        end
+        newSetup = { { item = candidate, role = "NORMAL" } }
+        summaryLabel = eq and ("vs " .. eq.name) or "vs Empty Slot"
     end
 
     local delta = newScore - oldScore
-    if delta <= 0.5 then return nil end
+    if not detailed and delta <= 0.5 then return nil end
 
-    -- Check if replacing the teammate's equipped piece could break an active 2pc+ set bonus
+    -- Check if replacing the member's equipped piece could break an active 2pc+ set bonus
     local breaksSet = nil
     for _, rep in ipairs(replacedItems) do
         if rep.setName and rep.setName ~= candidate.setName then
@@ -934,11 +1055,234 @@ function Scorer.CompareItemForMember(link, member, modeOverride)
     end
 
     local pct = (oldScore > 0.01) and ((delta / oldScore) * 100) or nil
+    if not detailed then
+        return {
+            delta     = delta,
+            pct       = pct,
+            breaksSet = breaksSet,
+        }
+    end
+
+    -- Build full statDiffs & verdict for rich "What Changes & Why" display in Alt-View
+    local oldStats, newStats = {}, {}
+    local oldPts, newPts = {}, {}
+    for _, entry in ipairs(oldSetup) do
+        local _, pMap = Scorer.ScoreItem(entry.item, weights, specCfg, entry.role, specKey, member.classFile)
+        for st, v in pairs(entry.item.stats or {}) do oldStats[st] = (oldStats[st] or 0) + v end
+        for st, p in pairs(pMap or {}) do oldPts[st] = (oldPts[st] or 0) + p end
+    end
+    for _, entry in ipairs(newSetup) do
+        local _, pMap = Scorer.ScoreItem(entry.item, weights, specCfg, entry.role, specKey, member.classFile)
+        for st, v in pairs(entry.item.stats or {}) do newStats[st] = (newStats[st] or 0) + v end
+        for st, p in pairs(pMap or {}) do newPts[st] = (newPts[st] or 0) + p end
+    end
+
+    local allStats = {}
+    for st in pairs(oldStats) do allStats[st] = true end
+    for st in pairs(newStats) do allStats[st] = true end
+    for st in pairs(oldPts) do allStats[st] = true end
+    for st in pairs(newPts) do allStats[st] = true end
+
+    local statDiffs = {}
+    for st in pairs(allStats) do
+        local dVal = (newStats[st] or 0) - (oldStats[st] or 0)
+        local dPts = (newPts[st] or 0) - (oldPts[st] or 0)
+        if math.abs(dVal) >= 0.05 or math.abs(dPts) >= 0.05 then
+            table.insert(statDiffs, {
+                stat     = st,
+                label    = GSF.STAT_LABELS[st] or st,
+                deltaVal = dVal,
+                deltaPts = dPts,
+            })
+        end
+    end
+    table.sort(statDiffs, function(a, b) return math.abs(a.deltaPts) > math.abs(b.deltaPts) end)
+
+    local verdict = (delta > 0.25 and "UPGRADE") or (delta < -0.25 and "DOWNGRADE") or "SIDEGRADE"
+    local capAlerts = {}
+    if breaksSet then
+        table.insert(capAlerts, "Breaks active set bonus (" .. breaksSet .. ")")
+    end
+    local specialNotes = {}
+    for _, eff in ipairs(candidate.specialEffects or {}) do
+        table.insert(specialNotes, eff)
+    end
+
     return {
-        delta     = delta,
-        pct       = pct,
-        breaksSet = breaksSet,
+        verdict      = verdict,
+        delta        = delta,
+        pct          = pct,
+        oldScore     = oldScore,
+        newScore     = newScore,
+        summaryLabel = summaryLabel,
+        statDiffs    = statDiffs,
+        capAlerts    = capAlerts,
+        specialNotes = specialNotes,
+        breaksSet    = breaksSet,
+        targetSlotID = targetSlotID,
     }
+end
+
+-- Find upgrades inside a cached character snapshot's bags or bank (used for Alt-View)
+function Scorer.FindSnapshotUpgrades(snap, containerKey, mode, specKey)
+    local upgrades = {}
+    if not snap or not snap[containerKey] then return upgrades end
+    local member = {
+        classFile     = snap.class,
+        level         = snap.level or 60,
+        specKey       = specKey or snap.spec,
+        mode          = mode or snap.mode,
+        slots         = snap.slots or {},
+        customWeights = snap.customWeights,
+        strictLevel   = true,
+    }
+    for _, entry in ipairs(snap[containerKey]) do
+        if entry.link then
+            local item = GSF.StatExtractor.Extract(entry.link)
+            if item then
+                local cmp = Scorer.CompareItemForMember(entry.link, member, member.mode, true)
+                if cmp and cmp.verdict == "UPGRADE" then
+                    table.insert(upgrades, {
+                        item       = item,
+                        bag        = entry.b,
+                        slot       = entry.s,
+                        bound      = entry.bound == true,
+                        source     = (containerKey == "bank") and "BANK" or "BAG",
+                        comparison = cmp,
+                    })
+                end
+            end
+        end
+    end
+    table.sort(upgrades, function(a, b) return a.comparison.delta > b.comparison.delta end)
+    return upgrades
+end
+
+-- Find items in a cached character snapshot's bags or bank fitting a specific slotID
+function Scorer.FindSnapshotItemsForSlot(snap, containerKey, slotID, mode, specKey)
+    local matches = {}
+    if not snap or not snap[containerKey] then return matches end
+    local member = {
+        classFile     = snap.class,
+        level         = snap.level or 60,
+        specKey       = specKey or snap.spec,
+        mode          = mode or snap.mode,
+        slots         = snap.slots or {},
+        customWeights = snap.customWeights,
+        strictLevel   = true,
+    }
+    for _, entry in ipairs(snap[containerKey]) do
+        if entry.link then
+            local item = GSF.StatExtractor.Extract(entry.link)
+            if item and GSF.StatExtractor.CanClassEquip(item, member.classFile, member.level, false) then
+                local slots = EQUIP_LOC_TO_SLOTS[item.equipLoc]
+                local fits = false
+                if slots then
+                    for _, s in ipairs(slots) do
+                        if s == slotID then fits = true break end
+                    end
+                end
+                if not fits and (slotID == 16 or slotID == 17) and WEAPON_EQUIP_LOCS[item.equipLoc] then
+                    fits = true
+                end
+                if fits then
+                    local cmp = Scorer.CompareItemForMember(entry.link, member, member.mode, true)
+                    if cmp then
+                        table.insert(matches, { item = item, comparison = cmp })
+                    end
+                end
+            end
+        end
+    end
+    table.sort(matches, function(a, b) return (a.comparison.delta or 0) > (b.comparison.delta or 0) end)
+    return matches
+end
+
+-- Pull: Find unbound BoE upgrades sitting on other same-realm/same-faction alts for targetSnap (or self if nil)
+function Scorer.FindAltBoEUpgrades(targetSnap, mode, specKey)
+    local upgrades = {}
+    if not (GSF.Vault and GSF.Vault.GetAltBoEItems) then return upgrades end
+
+    local isAlt = (targetSnap ~= nil)
+    local faction = isAlt and targetSnap.faction or nil
+    local excludeName = isAlt and targetSnap.name or nil
+    local boeList = GSF.Vault.GetAltBoEItems(faction, excludeName)
+
+    local member = nil
+    if isAlt then
+        member = {
+            classFile     = targetSnap.class,
+            level         = targetSnap.level or 60,
+            specKey       = specKey or targetSnap.spec,
+            mode          = mode or targetSnap.mode,
+            slots         = targetSnap.slots or {},
+            customWeights = targetSnap.customWeights,
+            strictLevel   = true,
+        }
+    end
+
+    for _, entry in ipairs(boeList) do
+        local item = entry.item
+        if item then
+            local cmp
+            if isAlt then
+                cmp = Scorer.CompareItemForMember(item.link, member, member.mode, true)
+            elseif GSF.StatExtractor.CanPlayerEquip(item, false) then
+                cmp = Scorer.CompareItem(item.link, mode, specKey, false, nil, nil)
+            end
+            if cmp and cmp.verdict == "UPGRADE" then
+                table.insert(upgrades, {
+                    item       = item,
+                    source     = "ALT",
+                    ownerName  = entry.ownerName,
+                    ownerClass = entry.ownerClass,
+                    locLabel   = entry.locLabel,
+                    comparison = cmp,
+                })
+            end
+        end
+    end
+
+    table.sort(upgrades, function(a, b) return a.comparison.delta > b.comparison.delta end)
+    return upgrades
+end
+
+-- Push: Check whether an unbound BoE item is an upgrade for any tracked alt (opt-in tooltip setting)
+function Scorer.FindTooltipAltUpgrades(link)
+    if not GearSimForeverDB or GearSimForeverDB.showAltUpgradesInTooltip ~= true then
+        return nil
+    end
+    if not link or not (GSF.Vault and GSF.Vault.GetTrackedAltsForTooltip) then
+        return nil
+    end
+    local candidate = GSF.StatExtractor.Extract(link)
+    if not candidate or candidate.bindType ~= 2 then
+        return nil
+    end
+
+    local alts = GSF.Vault.GetTrackedAltsForTooltip()
+    if not alts or #alts == 0 then return nil end
+
+    local results = {}
+    for _, alt in ipairs(alts) do
+        local cmp = Scorer.CompareItemForMember(link, alt, alt.mode, false)
+        if cmp and cmp.delta and cmp.delta > 0.5 then
+            local spCfg = GSF.GetSpecConfig(alt.classFile, alt.specKey)
+            table.insert(results, {
+                name      = alt.name,
+                classFile = alt.classFile,
+                level     = alt.level,
+                specLabel = (spCfg and spCfg.label) or alt.specKey or "",
+                delta     = cmp.delta,
+                pct       = cmp.pct,
+                breaksSet = cmp.breaksSet,
+            })
+        end
+    end
+
+    if #results == 0 then return nil end
+    table.sort(results, function(a, b) return a.delta > b.delta end)
+    return results
 end
 
 -- Keep bag cache fresh

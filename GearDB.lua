@@ -1,5 +1,5 @@
 -- GearSimForever: WoW Forever Upgrade Source & Crafted Recipe Database
--- Auto-generated from github.com/wowsims/forever db.json + QuestieDB (5626 items, 1161 exact quest levels, 768 quest chains, 3040 map pins).
+-- Auto-generated from github.com/wowsims/forever db.json + QuestieDB (5638 items, 1161 exact quest levels, 768 quest chains, 3040 map pins).
 -- Actual stats & icons are fetched live from the client so stats are never stale.
 local _, GSF = ...
 
@@ -2823,9 +2823,9 @@ GDB.ITEMS = {
     {id=260183,c="QUEST",s="Quest: Blackmaw Counter-Offensive (Azshara)",l=55,qid=86814,qm=47,ql=55,m=1448,x=65.2,y=2.7},
     {id=260184,c="QUEST",s="Quest: Blackmaw Counter-Offensive (Azshara)",l=55,qid=86814,qm=47,ql=55,m=1448,x=65.2,y=2.7},
     {id=260185,c="QUEST",s="Quest: Blackmaw Counter-Offensive (Azshara)",l=55,qid=86814,qm=47,ql=55,m=1448,x=65.2,y=2.7},
-    {id=260186,c="QUEST",s="Quest: Vek'zol (Blasted Lands)",l=55,f="H",qid=91548,qm=44,ql=55,pq=91547,cl=6,cn="Betrayed",sm=1454,sx=75.2,sy=34.2,m=1419},
-    {id=260195,c="QUEST",s="Quest: Vek'zol (Blasted Lands)",l=55,f="H",qid=91548,qm=44,ql=55,pq=91547,cl=6,cn="Betrayed",sm=1454,sx=75.2,sy=34.2,m=1419},
-    {id=260196,c="QUEST",s="Quest: Vek'zol (Blasted Lands)",l=55,f="H",qid=91548,qm=44,ql=55,pq=91547,cl=6,cn="Betrayed",sm=1454,sx=75.2,sy=34.2,m=1419},
+    {id=260186,c="QUEST",s="Quest: Vek'zol (Blasted Lands)",l=55,f="H",qid=91548,qm=44,ql=55,pq=91547,cl=3,cn="Sin'dorei Tome of Summoning",m=1419},
+    {id=260195,c="QUEST",s="Quest: Vek'zol (Blasted Lands)",l=55,f="H",qid=91548,qm=44,ql=55,pq=91547,cl=3,cn="Sin'dorei Tome of Summoning",m=1419},
+    {id=260196,c="QUEST",s="Quest: Vek'zol (Blasted Lands)",l=55,f="H",qid=91548,qm=44,ql=55,pq=91547,cl=3,cn="Sin'dorei Tome of Summoning",m=1419},
     {id=260201,c="QUEST",s="Quest: Your Final Reward (Azshara)",l=55,f="A",qid=89053,qm=47,ql=55,pq=89038,cl=7,cn="Slay the Spitelash",m=1447},
     {id=260205,c="QUEST",s="Quest: Your Final Reward (Azshara)",l=55,f="A",qid=89053,qm=47,ql=55,pq=89038,cl=7,cn="Slay the Spitelash",m=1447},
     {id=260207,c="QUEST",s="Quest: Your Final Reward (Azshara)",l=55,f="A",qid=89053,qm=47,ql=55,pq=89038,cl=7,cn="Slay the Spitelash",m=1447},
@@ -5530,6 +5530,7 @@ GDB.ITEMS = {
     {id=278478,c="DUNGEON",s="Hyjal Summit (Valdrus Blackthorne)",l=60},
     {id=278480,c="DUNGEON",s="Hyjal Summit (Elder Minderel)",l=60},
     {id=278481,c="DUNGEON",s="Hyjal Summit (Valdrus Blackthorne)",l=60},
+    {id=278486,c="DUNGEON",s="Hyjal Summit (Valdrus Blackthorne)",l=60},
     {id=278487,c="DUNGEON",s="Hyjal Summit (Valdrus Blackthorne)",l=60},
     {id=278495,c="DUNGEON",s="Hyjal Summit (Valdrus Blackthorne)",l=60},
     {id=278496,c="DUNGEON",s="Hyjal Summit (Bandalar, Summit Guardian)",l=60},
@@ -5570,6 +5571,7 @@ GDB.ITEMS = {
     {id=278552,c="RAID",s="Onyxia's Lair (Onyxia)",l=60,m=1445,x=52.0,y=76.0},
     {id=278553,c="RAID",s="Onyxia's Lair (Onyxia)",l=60,m=1445,x=52.0,y=76.0},
     {id=278555,c="DUNGEON",s="The Barrow Deeps (Chillhowl)",l=60},
+    {id=278556,c="DUNGEON",s="The Barrow Deeps (Darlissa)",l=60},
     {id=278607,c="DUNGEON",s="The Barrow Deeps (Chillhowl)",l=60},
     {id=278611,c="DUNGEON",s="The Barrow Deeps (Chillhowl)",l=60},
     {id=278614,c="DUNGEON",s="The Barrow Deeps (Amethrax)",l=60},
@@ -5588,6 +5590,7 @@ GDB.ITEMS = {
     {id=278667,c="DUNGEON",s="The Barrow Deeps (Well of Sorrow)",l=60},
     {id=278668,c="DUNGEON",s="The Barrow Deeps (Elder Tangleclaw)",l=60},
     {id=278669,c="DUNGEON",s="The Barrow Deeps (Elder Tangleclaw)",l=60},
+    {id=278670,c="DUNGEON",s="The Barrow Deeps (Darlissa)",l=60},
     {id=278914,c="DUNGEON",s="The Barrow Deeps (Amethrax)",l=60},
     {id=278916,c="DUNGEON",s="The Barrow Deeps (Darlissa)",l=60},
     {id=278918,c="DUNGEON",s="The Barrow Deeps (Amethrax)",l=60},
@@ -5615,6 +5618,11 @@ GDB.ITEMS = {
     {id=278962,c="DUNGEON",s="The Barrow Deeps (Elder Tangleclaw)",l=60},
     {id=278963,c="DUNGEON",s="The Barrow Deeps (Elder Tangleclaw)",l=60},
     {id=278964,c="DUNGEON",s="The Barrow Deeps (Darlissa)",l=60},
+    {id=278965,c="DUNGEON",s="The Barrow Deeps (Darlissa)",l=60},
+    {id=278966,c="DUNGEON",s="The Barrow Deeps (Darlissa)",l=60},
+    {id=278967,c="DUNGEON",s="The Barrow Deeps (Darlissa)",l=60},
+    {id=278968,c="DUNGEON",s="The Barrow Deeps (Darlissa)",l=60},
+    {id=278969,c="DUNGEON",s="The Barrow Deeps (Darlissa)",l=60},
     {id=278991,c="DUNGEON",s="The Barrow Deeps (Trash)",l=60},
     {id=278992,c="DUNGEON",s="The Barrow Deeps (Trash)",l=60},
     {id=279047,c="RAID",s="Onyxia's Lair (Onyxia)",l=60,m=1445,x=52.0,y=76.0},
@@ -5657,6 +5665,7 @@ GDB.ITEMS = {
     {id=279495,c="DUNGEON",s="The Barrow Deeps (Well of Sorrow)",l=60},
     {id=279496,c="DUNGEON",s="The Barrow Deeps (Khalith the Dreadspinner)",l=60},
     {id=279497,c="DUNGEON",s="The Barrow Deeps (Elder Tangleclaw)",l=60},
+    {id=279498,c="DUNGEON",s="The Barrow Deeps (Darlissa)",l=60},
     {id=279511,c="DUNGEON",s="The Barrow Deeps (Trash)",l=60},
     {id=279512,c="DUNGEON",s="The Barrow Deeps (Trash)",l=60},
     {id=279514,c="DUNGEON",s="Hyjal Summit (Trash)",l=60},
@@ -5669,7 +5678,10 @@ GDB.ITEMS = {
     {id=280206,c="DUNGEON",s="Hyjal Summit (Gharalis the Abyssal)",l=60},
     {id=280207,c="DUNGEON",s="Hyjal Summit (Valdrus Blackthorne)",l=60},
     {id=280208,c="DUNGEON",s="Hyjal Summit (Valdrus Blackthorne)",l=60},
+    {id=280209,c="DUNGEON",s="Hyjal Summit (Valdrus Blackthorne)",l=60},
     {id=280210,c="DUNGEON",s="Hyjal Summit (Valdrus Blackthorne)",l=60},
+    {id=280211,c="DUNGEON",s="Hyjal Summit (Valdrus Blackthorne)",l=60},
+    {id=280212,c="DUNGEON",s="Hyjal Summit (Valdrus Blackthorne)",l=60},
     {id=280213,c="DUNGEON",s="Hyjal Summit (Valdrus Blackthorne)",l=60},
     {id=281279,c="QUEST",s="Quest: Halt the Hail (Mount Hyjal)",l=60,qid=97490,qm=56,ql=60,m=1452,x=61.9,y=38.2},
     {id=281280,c="QUEST",s="Quest: Halt the Hail (Mount Hyjal)",l=60,qid=97490,qm=56,ql=60,m=1452,x=61.9,y=38.2},
@@ -5706,10 +5718,10 @@ local function ClampLevelBounds(minLvl, maxLvl)
 end
 
 -- Fast instant pre-filter using GetItemInfoInstant before touching GetItemInfo/Extract
-local function InstantClassMayEquip(itemID, effectiveLvl)
+local function InstantClassMayEquip(itemID, effectiveLvl, classToken)
     local _, itemType, itemSubType, equipLoc = GSF.API.GetItemInfoInstant(itemID)
     if not equipLoc or equipLoc == '' then return true end
-    return GSF.StatExtractor.CanClassEquip({ itemType = itemType, itemSubType = itemSubType, equipLoc = equipLoc }, GSF.GetPlayerClass(), effectiveLvl or GSF.GetPlayerLevel(), true)
+    return GSF.StatExtractor.CanClassEquip({ itemType = itemType, itemSubType = itemSubType, equipLoc = equipLoc }, classToken or GSF.GetPlayerClass(), effectiveLvl or GSF.GetPlayerLevel(), true)
 end
 
 -- Return all faction-valid quest zones within [minLvl, maxLvl], sorted by level tier (even 0-upgrade zones)
@@ -5757,22 +5769,39 @@ function GDB.GetQuestZonesForLevelRange(minLvl, maxLvl)
 end
 
 -- Return ranked upgrades (or full Bracket BiS when bisMode == true) for active spec, mode, category & level range
-function GDB.FindRecommendedUpgrades(mode, specKey, categoryFilter, minLvl, maxLvl, bisMode)
-    mode = mode or GSF.GetActiveMode()
-    specKey = specKey or GSF.GetActiveSpec()
+-- Optional targetSnap evaluates against a cached alt snapshot instead of the logged-in player!
+function GDB.FindRecommendedUpgrades(mode, specKey, categoryFilter, minLvl, maxLvl, bisMode, targetSnap)
+    mode = mode or (targetSnap and targetSnap.mode) or GSF.GetActiveMode()
+    specKey = specKey or (targetSnap and targetSnap.spec) or GSF.GetActiveSpec()
     minLvl, maxLvl = ClampLevelBounds(minLvl, maxLvl)
 
     local now = GetTime()
     local results = {}
     local newlyRequested = 0
     local pendingCount = 0
-    local classToken = GSF.GetPlayerClass()
+    local classToken = (targetSnap and targetSnap.class) or GSF.GetPlayerClass()
     local specCfg = GSF.GetSpecConfig(classToken, specKey)
-    local weights = GSF.GetWeights(classToken, specKey, mode)
-    local effLvl = bisMode and maxLvl or math.max(GSF.GetPlayerLevel(), maxLvl)
+    local weights = targetSnap
+        and GSF.GetWeights(classToken, specKey, mode, targetSnap.customWeights, true)
+        or GSF.GetWeights(classToken, specKey, mode)
+    local baseLvl = (targetSnap and targetSnap.level) or GSF.GetPlayerLevel()
+    local effLvl = bisMode and maxLvl or math.max(baseLvl, maxLvl)
+
+    local altMember = nil
+    if targetSnap then
+        altMember = {
+            classFile     = classToken,
+            level         = effLvl,
+            specKey       = specKey,
+            mode          = mode,
+            slots         = targetSnap.slots or {},
+            customWeights = targetSnap.customWeights,
+            strictLevel   = false,
+        }
+    end
 
     local hideUnreleased = (GearSimForeverDB and GearSimForeverDB.hideUnreleased ~= false)
-    local pFac = UnitFactionGroup and UnitFactionGroup('player')
+    local pFac = (targetSnap and targetSnap.faction) or (UnitFactionGroup and UnitFactionGroup('player'))
     local myF = (pFac == 'Alliance' and 'A') or (pFac == 'Horde' and 'H') or nil
     -- Always peek up to +8 levels for quest rewards whose exact pickup level (qm) falls inside [minLvl, maxLvl]!
     local scanTop = math.min(60, maxLvl + 8)
@@ -5785,7 +5814,7 @@ function GDB.FindRecommendedUpgrades(mode, specKey, categoryFilter, minLvl, maxL
                    and (not rec.f or not myF or rec.f == myF)
                    and (not hideUnreleased or (rec.ph or 1) <= 1)
                    and (not categoryFilter or categoryFilter == 'ALL' or rec.c == categoryFilter)
-                   and InstantClassMayEquip(rec.id, effLvl) then
+                   and InstantClassMayEquip(rec.id, effLvl, classToken) then
                     local _, link = GSF.API.GetItemInfo(rec.id)
                     if not link then
                         local prev = requestedAt[rec.id]
@@ -5810,9 +5839,11 @@ function GDB.FindRecommendedUpgrades(mode, specKey, categoryFilter, minLvl, maxL
                                     if item.equipLoc == 'INVTYPE_2HWEAPON' then role = 'TWOHAND'
                                     elseif item.equipLoc == 'INVTYPE_WEAPON' or item.equipLoc == 'INVTYPE_WEAPONMAINHAND' then role = 'MH'
                                     elseif item.equipLoc == 'INVTYPE_WEAPONOFFHAND' or item.equipLoc == 'INVTYPE_SHIELD' or item.equipLoc == 'INVTYPE_HOLDABLE' then role = 'OH' end
-                                    local rawScore = GSF.Scorer.ScoreItem(item, weights, specCfg, role, specKey) or 0
+                                    local rawScore = GSF.Scorer.ScoreItem(item, weights, specCfg, role, specKey, classToken) or 0
                                     if rawScore > 0.5 then
-                                        local cmp = GSF.Scorer.CompareItem(link, mode, specKey, true) or {
+                                        local cmp = (altMember
+                                            and GSF.Scorer.CompareItemForMember(link, altMember, mode, true)
+                                            or GSF.Scorer.CompareItem(link, mode, specKey, true)) or {
                                             delta = 0, pct = nil, verdict = 'SIDEGRADE',
                                             summaryLabel = 'Bracket BiS Target', statDiffs = {}, capAlerts = {}, specialNotes = {},
                                         }
@@ -5848,7 +5879,9 @@ function GDB.FindRecommendedUpgrades(mode, specKey, categoryFilter, minLvl, maxL
                                     end
                                 end
                             else
-                                local cmp = GSF.Scorer.CompareItem(link, mode, specKey, true)
+                                local cmp = altMember
+                                    and GSF.Scorer.CompareItemForMember(link, altMember, mode, true)
+                                    or GSF.Scorer.CompareItem(link, mode, specKey, true)
                                 if cmp and cmp.verdict == 'UPGRADE' then
                                     local effSrc = (myF == 'A' and rec.sa) or rec.s
                                     local effM = (myF == 'A' and rec.sa) and rec.ma or rec.m

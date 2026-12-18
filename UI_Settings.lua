@@ -102,14 +102,15 @@ function UI.BuildSettingsTab(f, sidebar)
         row:SetHeight(32)
         row:EnableMouse(true)
 
-        local l = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        l:SetPoint("LEFT", 2, 0)
-        l:SetWidth(214); l:SetJustifyH("LEFT"); l:SetWordWrap(false)
-        l:SetText(GSF.ColorText(label, GSF.COLORS.WHITE_HEX))
-
         local btn = UI.CreateButton(row, 62, 22, "ON", onClick)
         btn:SetPoint("RIGHT", 0, 0)
         row.btn = btn
+
+        local l = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        l:SetPoint("LEFT", 2, 0)
+        l:SetPoint("RIGHT", btn, "LEFT", -10, 0)
+        l:SetJustifyH("LEFT"); l:SetWordWrap(false)
+        l:SetText(GSF.ColorText(label, GSF.COLORS.WHITE_HEX))
 
         local div = row:CreateTexture(nil, "ARTWORK")
         div:SetHeight(1)
@@ -423,6 +424,39 @@ function UI.BuildSettingsTab(f, sidebar)
     settingsPanel.setBelowBox = setBelowBox
     settingsPanel.setAboveBox = setAboveBox
 
+    -- =========================================================================
+    -- BOTTOM FULL-WIDTH CARD: Alt Vault & Tooltip Tracking (Opt-in + Per-Alt Filter)
+    -- =========================================================================
+    local altCard = CreateFrame("Frame", nil, child, "BackdropTemplate")
+    altCard:SetPoint("TOPLEFT", 0, -556)
+    altCard:SetSize(630, 140)
+    UI.StyleBox(altCard, nil, nil, "PANEL")
+
+    altCard.hdr = altCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    altCard.hdr:SetPoint("TOPLEFT", 12, -12)
+    altCard.hdr:SetText(GSF.ColorText("Alt Vault & Tooltip Tracking", GSF.COLORS.ACCENT_HEX))
+    settingsPanel.altCard = altCard
+
+    settingsPanel.rowAltTooltip = CreateToggleRow(altCard, -36, "Show Alt Upgrades in Tooltips (Unbound BoEs)",
+        "Alt Upgrades in Tooltips (Opt-In)", "When enabled, hovering an unbound BoE item adds a compact 'Alt upgrade:' line for the tracked alts checked below. Bank mules you uncheck still share their BoEs in Gear -> Alts!",
+        function()
+            GearSimForeverDB.showAltUpgradesInTooltip = not (GearSimForeverDB.showAltUpgradesInTooltip == true)
+            GSF.FireCallback("SETTINGS_CHANGED")
+            f.RefreshSettingsTab()
+        end)
+    settingsPanel.rowAltTooltip:SetPoint("TOPRIGHT", -12, -36)
+
+    altCard.note = altCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    altCard.note:SetPoint("TOPLEFT", 14, -74)
+    altCard.note:SetWidth(602); altCard.note:SetJustifyH("LEFT")
+    altCard.note:SetText(GSF.ColorText("Choose which alts receive tooltip upgrade alerts. Unchecked alts (e.g. bank mules) still supply BoEs to Gear -> Alts.", GSF.COLORS.MUTED_HEX))
+
+    altCard.rows = {}
+    altCard.emptyTxt = altCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    altCard.emptyTxt:SetPoint("TOPLEFT", 14, -104)
+    altCard.emptyTxt:SetText(GSF.ColorText("Log into your other characters on this realm to populate the Alt Vault.", GSF.COLORS.MUTED_HEX))
+    altCard.emptyTxt:Hide()
+
     function f.RefreshSettingsTab()
         local activeKey = (GearSimForeverDB and GearSimForeverDB.theme) or "SLATE"
         for k, card in pairs(settingsPanel.themeCards) do
@@ -438,6 +472,9 @@ function UI.BuildSettingsTab(f, sidebar)
         settingsPanel.themeHeader:SetText(GSF.ColorText("UI Theme", GSF.COLORS.ACCENT_HEX))
         settingsPanel.leftCard.hdr:SetText(GSF.ColorText("Tooltips & Scoring", GSF.COLORS.ACCENT_HEX))
         settingsPanel.rightCard.hdr:SetText(GSF.ColorText("Overlays & Gear Browser", GSF.COLORS.ACCENT_HEX))
+        if settingsPanel.altCard then
+            settingsPanel.altCard.hdr:SetText(GSF.ColorText("Alt Vault & Tooltip Tracking", GSF.COLORS.ACCENT_HEX))
+        end
 
         local function SetToggleLabel(row, on)
             row.btn.label:SetText(on and GSF.ColorText("ON", GSF.COLORS.GREEN_HEX) or GSF.ColorText("OFF", GSF.COLORS.RED_HEX))
@@ -489,6 +526,93 @@ function UI.BuildSettingsTab(f, sidebar)
             if opt.key == curDef then defLbl = opt.label break end
         end
         settingsPanel.defPresetBtn.label:SetText(GSF.ColorText(defLbl, GSF.COLORS.ACCENT_HEX))
+
+        -- Refresh Alt Vault & Tracking card
+        if settingsPanel.rowAltTooltip then
+            SetToggleLabel(settingsPanel.rowAltTooltip, GearSimForeverDB.showAltUpgradesInTooltip == true)
+        end
+        if settingsPanel.altCard and GSF.Vault and GSF.Vault.GetRealmCharacters then
+            local chars = GSF.Vault.GetRealmCharacters()
+            for _, r in ipairs(settingsPanel.altCard.rows) do r:Hide() end
+            if #chars == 0 then
+                settingsPanel.altCard.emptyTxt:Show()
+                settingsPanel.altCard:SetHeight(134)
+                child:SetHeight(704)
+            else
+                settingsPanel.altCard.emptyTxt:Hide()
+                for idx, ch in ipairs(chars) do
+                    local row = settingsPanel.altCard.rows[idx]
+                    if not row then
+                        row = CreateFrame("Frame", nil, settingsPanel.altCard)
+                        row:SetSize(606, 28)
+
+                        row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+                        row.label:SetPoint("LEFT", 2, 0)
+                        row.label:SetWidth(420); row.label:SetJustifyH("LEFT"); row.label:SetWordWrap(false)
+
+                        row.delBtn = UI.CreateButton(row, 22, 20, "X", function(self)
+                            local p = self:GetParent()
+                            if p._charName and GSF.Vault and GSF.Vault.DeleteAlt then
+                                GSF.Vault.DeleteAlt(p._charName)
+                            end
+                        end)
+                        row.delBtn:SetPoint("RIGHT", 0, 0)
+                        row.delBtn:HookScript("OnEnter", function(self)
+                            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+                            GameTooltip:AddLine("Remove Cached Alt", GSF.COLORS.RED_HEX and 0.95 or 1, 0.4, 0.4)
+                            GameTooltip:AddLine("Removes this character's saved snapshot from the Alt Vault.", 0.86, 0.90, 0.94, true)
+                            GameTooltip:Show()
+                        end)
+                        row.delBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
+
+                        row.trackBtn = UI.CreateButton(row, 96, 20, "Tracked", function(self)
+                            local p = self:GetParent()
+                            if p._charName and GSF.Vault and GSF.Vault.SetAltTracked then
+                                GSF.Vault.SetAltTracked(p._charName, not p._tracked)
+                                f.RefreshSettingsTab()
+                            end
+                        end)
+                        row.trackBtn:SetPoint("RIGHT", row.delBtn, "LEFT", -6, 0)
+
+                        local div = row:CreateTexture(nil, "ARTWORK")
+                        div:SetHeight(1)
+                        div:SetPoint("BOTTOMLEFT", 0, 0); div:SetPoint("BOTTOMRIGHT", 0, 0)
+                        div:SetColorTexture(1, 1, 1, 0.05)
+
+                        settingsPanel.altCard.rows[idx] = row
+                    end
+
+                    row:ClearAllPoints()
+                    row:SetPoint("TOPLEFT", 12, -100 - ((idx - 1) * 30))
+                    row._charName = ch.name
+                    row._tracked = ch.trackUpgrades == true
+
+                    local cc = RAID_CLASS_COLORS and RAID_CLASS_COLORS[ch.class]
+                    local cHex = (cc and cc.colorStr and cc.colorStr:sub(3)) or GSF.COLORS.WHITE_HEX
+                    local spCfg = GSF.GetSpecConfig and GSF.GetSpecConfig(ch.class, ch.spec)
+                    local spLbl = (spCfg and spCfg.label) or ch.spec or ""
+                    local bankStr = ch.bankScanned
+                        and ("Bank: " .. GSF.Vault.FormatAge(ch.bankUpdatedAt))
+                        or "Bank: not scanned"
+                    local selfTag = ch.isSelf and GSF.ColorText(" [Current]", GSF.COLORS.ACCENT_HEX) or ""
+                    row.label:SetText(
+                        GSF.ColorText(ch.name, cHex)
+                        .. GSF.ColorText(string.format("  (Lvl %d %s • %s)", ch.level or 1, spLbl, bankStr), GSF.COLORS.MUTED_HEX)
+                        .. selfTag
+                    )
+                    if ch.trackUpgrades then
+                        row.trackBtn.label:SetText(GSF.ColorText("Track Tips: ON", GSF.COLORS.GREEN_HEX))
+                    else
+                        row.trackBtn.label:SetText(GSF.ColorText("Track Tips: OFF", GSF.COLORS.MUTED_HEX))
+                    end
+                    row.delBtn:SetShown(not ch.isSelf)
+                    row:Show()
+                end
+                local cardH = 108 + (#chars * 30)
+                settingsPanel.altCard:SetHeight(cardH)
+                child:SetHeight(564 + cardH + 16)
+            end
+        end
     end
 
     f.settingsPanel = settingsPanel

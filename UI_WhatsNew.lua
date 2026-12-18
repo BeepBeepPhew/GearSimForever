@@ -7,6 +7,31 @@ local UI = GSF.UI
 -- Structured release notes (newest first)
 GSF.CHANGELOG = {
     {
+        version = "1.1.0",
+        date    = "2026-12-18",
+        summary = "Classic Bank tracking, Alt Vault (BoE Pull & opt-in Tooltip Push), Character Switcher, and WoW Forever 1.60.1.71542 DB sync.",
+        sections = {
+            {
+                heading = "Added",
+                color   = "38f294",
+                items   = {
+                    "Classic Bank Tracking & Live Bank Slot Overlays: Automatically snapshots your bank when visiting a banker and shows emerald (now), amber (higher-level), violet (off-spec), and set-break arrows on open bank slots.",
+                    "Upgrades Card Tab Bar (Bags | Bank | Alts): Sleek underline tabs on the Gear tab with live emerald upgrade counts across Bags, Bank, and Alts (unbound BoEs on same-realm, same-faction alts — including bank mules).",
+                    "Character Switcher & Alt Snapshot Inspector: Top-of-sidebar switcher with a scrollable popover to inspect any cached alt's Paperdoll (with Alt Identity Emblem & Spec Talent Art), Readiness, Bags/Bank, Gear to Get, and frozen Stat Weights. Auto-resets to your current character when you close GearSim.",
+                    "Opt-In Alt Upgrades in Tooltips & Per-Alt Tracking: Configure in Settings -> Alt Vault & Tooltip Tracking (default OFF). Choose exactly which alts get tooltip alerts — unchecked bank mules stay quiet in tooltips while still sharing their BoEs in Gear -> Alts.",
+                    "Owned Badges in Gear to Get: Items already in your bank or held as an unbound BoE on an alt now show [In Bank] or [On AltName].",
+                },
+            },
+            {
+                heading = "Updated",
+                color   = "38d6e8",
+                items   = {
+                    "WoW Forever 1.60.1.71542 Database Sync (wowsims/forever v1.0.92 + QuestieDB): Updated GearDB (5,638 items) and EnchantDB (188 scorable enchants) with the latest WoW Forever hotfixes, raid loot, and Shaman relics.",
+                },
+            },
+        },
+    },
+    {
         version = "1.0.3",
         date    = "2026-12-17",
         summary = "Database refresh synced with WoW Forever 1.60.1.71427 hotfixes (wowsims/forever v1.0.82 + QuestieDB).",

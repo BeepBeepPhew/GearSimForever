@@ -268,6 +268,35 @@ local function DoRefreshBagArrows()
                 end
             end
         end
+
+        -- Classic Bank slots (when BankFrame is open)
+        if arrowsEnabled and GSF.Vault and GSF.Vault.IsBankOpen and GSF.Vault.IsBankOpen() then
+            for _, bankEntry in ipairs(GSF.Vault.GetBankItems()) do
+                local key = bankEntry.bag and bankEntry.slot and (bankEntry.bag .. ":" .. bankEntry.slot)
+                local it = bankEntry.item
+                if key and not upgradeSlots[key] and it then
+                    if GSF.StatExtractor.CanPlayerEquip(it, false) then
+                        local cmp = GSF.Scorer.CompareItem(it.link, mode, specKey, false, nil, nil)
+                        if cmp and cmp.verdict == "UPGRADE" then
+                            upgradeSlots[key] = "NOW"
+                            if cmp.breaksSet then setBreakSlots[key] = true end
+                        elseif offSpecTarget ~= "OFF" and GSF.Scorer.CheckOffSpecUpgrade then
+                            local osUp = GSF.Scorer.CheckOffSpecUpgrade(it.link, nil, nil, false)
+                            if osUp then
+                                upgradeSlots[key] = "OFFSPEC"
+                                if osUp.breaksSet then setBreakSlots[key] = true end
+                            end
+                        end
+                    elseif it.reqLevel and it.reqLevel > pLvl and GSF.StatExtractor.CanPlayerEquip(it, true) then
+                        local cmp = GSF.Scorer.CompareItem(it.link, mode, specKey, true, nil, nil)
+                        if cmp and cmp.verdict == "UPGRADE" then
+                            upgradeSlots[key] = "FUTURE"
+                            if cmp.breaksSet then setBreakSlots[key] = true end
+                        end
+                    end
+                end
+            end
+        end
     end
 
     local function UpdateBtn(button, bag, slot)
@@ -308,8 +337,8 @@ local function DoRefreshBagArrows()
             HideBagArrow(button)
         end
 
-        -- Pre-sell guard overlay (only while MerchantFrame is open & out of combat)
-        if guardActive and bag and slot then
+        -- Pre-sell guard overlay (only for player bags 0..NUM_BAG_SLOTS while MerchantFrame is open & out of combat)
+        if guardActive and bag and slot and bag >= 0 and bag <= (NUM_BAG_SLOTS or 4) then
             local reason = key and guardReasons[key] or nil
             local link = GSF.API.GetContainerItemLink(bag, slot)
             if link and not confirmedSellLinks[link] then
@@ -343,7 +372,7 @@ local function DoRefreshBagArrows()
         end
     end
 
-    for i = 1, (NUM_CONTAINER_FRAMES or 6) do
+    for i = 1, math.max(NUM_CONTAINER_FRAMES or 13, 13) do
         local frame = _G["ContainerFrame" .. i]
         if frame and frame:IsShown() then
             if frame.EnumerateValidItems then
@@ -361,6 +390,18 @@ local function DoRefreshBagArrows()
                         UpdateBtn(btn, bag, btn:GetID())
                     end
                 end
+            end
+        end
+    end
+
+    -- Classic Bank main slots (BankFrameItem1..28, bag = BANK_CONTAINER / -1)
+    if BankFrame and BankFrame:IsShown() then
+        local bankBagID = (Enum and Enum.BagIndex and Enum.BagIndex.Bank) or BANK_CONTAINER or -1
+        local numBankSlots = GSF.API.GetContainerNumSlots(bankBagID) or 28
+        for slot = 1, numBankSlots do
+            local btn = _G["BankFrameItem" .. slot]
+            if btn then
+                UpdateBtn(btn, bankBagID, slot)
             end
         end
     end
@@ -739,6 +780,9 @@ ovFrame:RegisterEvent("CANCEL_LOOT_ROLL")
 ovFrame:RegisterEvent("MERCHANT_SHOW")
 ovFrame:RegisterEvent("MERCHANT_CLOSED")
 ovFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
+ovFrame:RegisterEvent("BANKFRAME_OPENED")
+ovFrame:RegisterEvent("BANKFRAME_CLOSED")
+ovFrame:RegisterEvent("PLAYERBANKSLOTS_CHANGED")
 
 ovFrame:SetScript("OnEvent", function(_, event)
     if event == "QUEST_COMPLETE" or event == "QUEST_DETAIL" then
@@ -760,6 +804,10 @@ ovFrame:SetScript("OnEvent", function(_, event)
         HideAllSellGuardOverlays()
     elseif event == "PLAYER_REGEN_DISABLED" then
         HideAllSellGuardOverlays()
+    elseif event == "BANKFRAME_OPENED" or event == "PLAYERBANKSLOTS_CHANGED" then
+        OV.RefreshBagArrows()
+    elseif event == "BANKFRAME_CLOSED" then
+        OV.RefreshBagArrows()
     end
 end)
 
@@ -775,9 +823,15 @@ GSF.RegisterCallback("ADDON_READY", function()
             OV.RefreshBagArrows()
         end)
     end
+    if BankFrameItemButton_Update then
+        hooksecurefunc("BankFrameItemButton_Update", function()
+            OV.RefreshBagArrows()
+        end)
+    end
 end)
 
 GSF.RegisterCallback("SETTINGS_CHANGED", function() OV.RefreshBagArrows() end)
+GSF.RegisterCallback("VAULT_UPDATED", function() OV.RefreshBagArrows() end)
 
 GSF.RegisterCallback("GEAR_CHANGED", function() OV.RefreshBagArrows() end)
 GSF.RegisterCallback("PROFILE_CHANGED", function() OV.RefreshBagArrows(); OV.RefreshLootRolls() end)

@@ -117,7 +117,7 @@ def main():
         SCHOOL_IDX = {6: "ARCANE", 7: "FIRE", 8: "FROST", 9: "HOLY", 10: "NATURE", 11: "SHADOW"}
         stats = {}
         school_tag = None
-        raw_stats = e.get("stats") or []
+        raw_stats = (e.get("unitStats") or {}).get("stats") or e.get("stats") or []
         for idx, val in enumerate(raw_stats):
             if val and idx in PROTO_STAT_MAP:
                 sk, div = PROTO_STAT_MAP[idx]

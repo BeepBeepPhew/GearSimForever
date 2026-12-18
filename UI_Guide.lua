@@ -50,9 +50,19 @@ local GUIDE_SECTIONS = {
             .. "when a teammate swaps gear in a dungeon. Click the 'Party (N)' header pill to check cached slots, Rescan, or override a teammate's spec."
     },
     {
-        title = "6. Shortcuts, Themes & Slash Commands",
+        title = "6. Classic Bank Tracking, Alt Vault & Character Switcher",
         body  =
-            "• Shift + Click any item in Gear, Better in Bags, or Gear to Get -> Link item into chat or AH.\n"
+            "• Bank Scanning & Live Overlays: Open any banker once per character to snapshot your Classic bank (main slots + bank bags). "
+            .. "Open bank slots show the same emerald (now), amber (higher-level), violet (off-spec), and set-break indicators as your bags.\n"
+            .. "• Bags | Bank | Alts Tabs (Gear tab): Switch between your Bags, your Bank, and unbound BoE upgrades sitting on your other same-realm, same-faction alts (including bank mules).\n"
+            .. "• Character Switcher (Top of Sidebar): Once 2+ characters are cached, click the switcher to inspect any alt's Paperdoll, Readiness, Bags/Bank, Gear to Get, and frozen Stat Weights. "
+            .. "Right-click the switcher (or close GearSim) to return to your current character.\n"
+            .. "• Opt-In Alt Tooltip Alerts (Settings): Enable 'Show Alt Upgrades in Tooltips' and pick exactly which alts to track — unchecked bank mules stay quiet in tooltips while still sharing BoEs to Gear -> Alts."
+    },
+    {
+        title = "7. Shortcuts, Themes & Slash Commands",
+        body  =
+            "• Shift + Click any item in Gear, Upgrades (Bags/Bank/Alts), or Gear to Get -> Link item into chat or AH.\n"
             .. "• Ctrl + Click any item -> Preview in Dressing Room.\n"
             .. "• 6 Live UI Themes (Settings): Midnight Slate, Classic Warcraft, Dalaran, Horde, Alliance, and a dynamic Class Theme (custom Warcraft aesthetics for all 9 classes).\n"
             .. "• Minimap Icon: Left-Click toggles window • Right-Click cycles ST / AoE / Leveling / PvP • Drag to move.\n"

@@ -2,6 +2,18 @@
 
 All notable changes to **GearSim Forever** are documented here.
 
+## [1.1.0] — 2026-12-18
+
+### Added
+- **Classic Bank Tracking & Live Bank Slot Overlays (`Vault.lua`):** Automatically snapshots your Classic bank (main 28 slots + bank bags) whenever you visit a banker and highlights upgrades directly on open bank slots with emerald (equippable now), amber (higher-level), violet (off-spec), and set-break indicators.
+- **Upgrades Card Tab Bar (Bags | Bank | Alts):** Replaced the single bag list on the **Gear** tab with a sleek underline tab bar showing live emerald upgrade counts across **Bags**, **Bank**, and **Alts** (unbound BoE gear held in any same-realm, same-faction alt's bags or bank — including bank mules).
+- **Character Switcher & Alt Snapshot Inspector:** Once 2 or more characters on your realm are cached, a compact **Character Switcher** appears at the top of the sidebar with a scrollable 2-line popover showing each alt's class, level, spec, and bank scan age. Inspect any alt's Paperdoll (with a centered Alt Identity Emblem over their Spec Talent Art), Readiness Bar, Bags/Bank/Alts upgrades, **Gear to Get**, and frozen read-only **Stat Weights**. Automatically resets back to your logged-in character when closing GearSim (or on right-click).
+- **Opt-In Alt Upgrades in Tooltips & Per-Alt Filter (Settings):** Added an **Alt Vault & Tooltip Tracking** card in **Settings** with an opt-in **Show Alt Upgrades in Tooltips (Unbound BoEs)** toggle (default OFF) and per-character **Track Tips: ON / OFF** switches (characters under Level 10 default to OFF so bank mules stay quiet in tooltips while still sharing their BoEs to **Gear → Alts**), plus a quick remove button for deleted alts.
+- **Already-Owned Badges in Gear to Get:** Recommended upgrades already sitting in your bank or as an unbound BoE on an alt now display a clean **[In Bank]** or **[On AltName]** badge.
+
+### Updated
+- **WoW Forever 1.60.1.71542 Database Sync (wowsims/forever v1.0.92 + QuestieDB):** Refreshed **GearDB** (5,638 items) and **EnchantDB** (188 scorable enchants, updated for the new upstream `unitStats` schema) with the latest WoW Forever hotfixes, raid loot, and Shaman relics through December 18, 2026.
+
 ## [1.0.3] — 2026-12-17
 
 ### Updated

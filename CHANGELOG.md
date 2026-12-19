@@ -13,6 +13,9 @@ All notable changes to **GearSim Forever** are documented here.
 ### Updated
 - **WoWSims Forever v1.0.100 Database & Calibration Sync:** Refreshed **GearDB** (5,646 items, +8 new raid/boss drops from Umbrinoth, Valdrus Blackthorne, and Council of Thorns), recalibrated **Enhancement Shaman** ST/AoE weights (post `v1.0.96` gear/MCP update), and overhauled **Protection Paladin** ST, AoE, and Leveling weights (restored missing `WEAPON_DPS`, `AP`, and AoE `DODGE`/`PARRY`, filled out Leveling tank stats, and balanced threat vs. mitigation scaling).
 
+### Fixed
+- **Built-In Weight Presets & Leveling Profile Gaps:** Fixed unrecognized stat keys (`DEF`, `BLOCK`, `BLOCK_VAL`, `MH_DPS`, `OH_DPS`, `TWOHAND_DPS` → `DEFENSE`, `BLOCK_CHANCE`, `BLOCK_VALUE`, `WEAPON_DPS`) across 7 built-in **Stat Weights → Presets** builds (**Fury-Prot**, **2H Glass Cannon**, **AoE Prot Farm**, **Shaman Tank**, **Spellhance**, **Melee Survival**, and **Hemo / Burst PvP**), and added missing Leveling weights for **Protection Warrior**, **Feral Bear**, **Retribution Paladin**, and **Restoration Druid**.
+
 ## [1.1.1] — 2026-12-18
 
 ### Improved

@@ -263,8 +263,9 @@ GSF.Profiles = {
                         HIT = 18.0, CRIT = 15.0, WEAPON_DPS = 4.00,
                     },
                     LEVELING = {
-                        STA = 1.80, STR = 1.80, ARMOR = 0.10,
-                        AGI = 1.30, DEFENSE = 1.40, DODGE = 12.0, BLOCK_CHANCE = 10.0,
+                        STA = 1.80, STR = 1.80, AP = 0.70, ARMOR = 0.12,
+                        AGI = 1.30, DEFENSE = 1.40, DODGE = 12.0, PARRY = 12.0,
+                        BLOCK_CHANCE = 10.0, BLOCK_VALUE = 0.90,
                         WEAPON_DPS = 5.50, HIT = 14.0, CRIT = 13.0,
                     },
                 },
@@ -461,7 +462,7 @@ GSF.Profiles = {
                 modes = {
                     ST       = { WEAPON_DPS = 7.80, WEAPON_SPEED = 6.00, STR = 2.15, AP = 1.00, AGI = 1.25, SP = 0.45, INT = 0.30, HIT = 28.0, CRIT = 24.0, HASTE = 16.0 },
                     AOE      = { WEAPON_DPS = 7.50, WEAPON_SPEED = 6.50, STR = 2.10, AP = 1.00, AGI = 1.15, SP = 0.65, INT = 0.45, HIT = 24.0, CRIT = 25.0, HASTE = 15.0 },
-                    LEVELING = { WEAPON_DPS = 7.20, WEAPON_SPEED = 4.50, STR = 2.10, STA = 1.05, INT = 0.45, AP = 1.00, HIT = 16.0, CRIT = 17.0 },
+                    LEVELING = { WEAPON_DPS = 7.20, WEAPON_SPEED = 4.50, STR = 2.10, AGI = 1.20, SP = 0.45, STA = 1.05, INT = 0.45, AP = 1.00, HIT = 16.0, CRIT = 17.0 },
                 },
             },
             HOLY = {
@@ -569,7 +570,7 @@ GSF.Profiles = {
                 modes = {
                     ST       = { STA = 2.80, ARMOR = 0.35, AGI = 2.30, DODGE = 20.0, DEFENSE = 2.20, STR = 1.40, AP = 0.70, HIT = 22.0, CRIT = 15.0 },
                     AOE      = { STA = 2.80, ARMOR = 0.38, AGI = 2.25, DODGE = 19.0, DEFENSE = 2.10, STR = 1.50, AP = 0.80, HIT = 18.0, CRIT = 16.0 },
-                    LEVELING = { STA = 2.20, ARMOR = 0.25, AGI = 2.10, STR = 1.70, DODGE = 14.0, HIT = 15.0, CRIT = 14.0 },
+                    LEVELING = { STA = 2.20, ARMOR = 0.25, AGI = 2.10, STR = 1.70, AP = 0.75, DEFENSE = 1.50, DODGE = 14.0, HIT = 15.0, CRIT = 14.0 },
                 },
             },
             RESTORATION = {
@@ -580,7 +581,7 @@ GSF.Profiles = {
                 modes = {
                     ST       = { HEAL = 1.00, SP = 0.05, SPI = 1.00, MP5 = 1.60, INT = 0.75, HASTE = 10.0, CRIT = 7.5 },
                     AOE      = { HEAL = 1.00, SP = 0.05, SPI = 1.05, MP5 = 1.70, INT = 0.80, HASTE = 11.0, CRIT = 7.5 },
-                    LEVELING = { HEAL = 0.95, SP = 0.25, INT = 0.80, SPI = 0.80, STA = 0.55, MP5 = 0.80 },
+                    LEVELING = { HEAL = 0.95, SP = 0.25, INT = 0.80, SPI = 0.80, STA = 0.55, MP5 = 0.80, CRIT = 6.5 },
                 },
             },
         },
@@ -598,8 +599,8 @@ GSF.FUN_PRESETS = {
             desc = "High-threat dual-wield tank build balancing AP/Crit/Hit with Stamina & Defense.",
             weights = {
                 AP = 1.00, STR = 2.00, AGI = 1.65, CRIT = 26.0, HIT = 22.0, HASTE = 16.0,
-                STA = 1.45, ARMOR = 0.05, DEF = 1.10, DODGE = 10.0, PARRY = 10.0,
-                MH_DPS = 9.5, OH_DPS = 5.0,
+                STA = 1.45, ARMOR = 0.05, DEFENSE = 1.10, DODGE = 10.0, PARRY = 10.0,
+                WEAPON_DPS = 7.50, WEAPON_SPEED = 3.00,
             },
         },
         {
@@ -607,7 +608,7 @@ GSF.FUN_PRESETS = {
             desc = "All-in 2H Crit, Strength, and Weapon DPS with minimal defensive weight.",
             weights = {
                 AP = 1.00, STR = 2.05, AGI = 1.85, CRIT = 36.0, HIT = 24.0, HASTE = 14.0,
-                TWOHAND_DPS = 16.0, STA = 0.05,
+                WEAPON_DPS = 9.50, WEAPON_SPEED = 6.50, STA = 0.05,
             },
         },
     },
@@ -625,7 +626,7 @@ GSF.FUN_PRESETS = {
             desc = "Consecration & Shield Spike farming build: Spellpower, Block Value, Armor, and Int.",
             weights = {
                 SP = 1.80, STA = 1.80, INT = 1.20, ARMOR = 0.09,
-                BLOCK_VAL = 1.00, BLOCK = 13.0, DEF = 1.45, MP5 = 0.90,
+                BLOCK_VALUE = 1.25, BLOCK_CHANCE = 14.0, DEFENSE = 1.45, MP5 = 0.90, WEAPON_DPS = 3.00,
             },
         },
     },
@@ -634,9 +635,9 @@ GSF.FUN_PRESETS = {
             key = "SHAMAN_TANK", label = "Shaman Tank",
             desc = "1H + Shield mitigation and Rockbiter/Shock threat build.",
             weights = {
-                STA = 2.00, ARMOR = 0.09, DEF = 1.65, DODGE = 14.0, PARRY = 14.0,
-                BLOCK = 12.0, BLOCK_VAL = 0.85, STR = 1.30, AGI = 1.40,
-                SP = 0.85, HIT = 15.0, INT = 0.55, MH_DPS = 6.5,
+                STA = 2.00, ARMOR = 0.09, DEFENSE = 1.65, DODGE = 14.0, PARRY = 14.0,
+                BLOCK_CHANCE = 12.0, BLOCK_VALUE = 0.95, STR = 1.30, AGI = 1.40,
+                SP = 0.85, HIT = 15.0, INT = 0.55, WEAPON_DPS = 4.50,
             },
         },
         {
@@ -644,7 +645,7 @@ GSF.FUN_PRESETS = {
             desc = "Hybrid Spellpower + Melee Crit/Hit Enhancement build.",
             weights = {
                 SP = 1.45, AP = 0.85, STR = 1.70, AGI = 1.35, CRIT = 22.0,
-                HIT = 18.0, HASTE = 14.0, INT = 0.75, MP5 = 0.55, MH_DPS = 7.5,
+                HIT = 18.0, HASTE = 14.0, INT = 0.75, MP5 = 0.55, WEAPON_DPS = 6.50, WEAPON_SPEED = 3.50,
             },
         },
     },
@@ -690,7 +691,7 @@ GSF.FUN_PRESETS = {
             desc = "2H Raptor Strike / Mongoose Bite melee Hunter build.",
             weights = {
                 AP = 1.00, AGI = 2.65, STR = 1.10, CRIT = 28.0, HIT = 22.0,
-                STA = 0.85, INT = 0.35, TWOHAND_DPS = 14.0,
+                STA = 0.85, INT = 0.35, WEAPON_DPS = 9.00, WEAPON_SPEED = 5.00,
             },
         },
     },
@@ -700,7 +701,7 @@ GSF.FUN_PRESETS = {
             desc = "Slow Main-Hand Hemorrhage & burst PvP build with high Stamina and Crit.",
             weights = {
                 AP = 1.00, AGI = 2.15, STR = 1.05, CRIT = 28.0, HIT = 16.0,
-                STA = 1.45, MH_DPS = 12.0, OH_DPS = 4.0,
+                STA = 1.45, WEAPON_DPS = 8.00, WEAPON_SPEED = 6.00,
             },
         },
     },

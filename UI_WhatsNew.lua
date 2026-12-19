@@ -29,7 +29,7 @@ GSF.CHANGELOG = {
                 heading = "Updated",
                 color   = "38d6e8",
                 items   = {
-                    "WoWSims Forever v1.0.100 Sync: Refreshed GearDB (5,646 items, +8 new Umbrinoth, Valdrus Blackthorne, and Council of Thorns drops) and updated Enhancement Shaman ST/AoE and Protection Paladin ST threat weights.",
+                    "WoWSims Forever v1.0.100 Sync & Prot Paladin Weight Overhaul: Refreshed GearDB (5,646 items, +8 new Umbrinoth, Valdrus Blackthorne, and Council of Thorns drops), updated Enhancement Shaman ST/AoE weights, and overhauled Protection Paladin ST/AoE/Leveling weights (restored missing Weapon DPS, AP, and AoE Dodge/Parry, expanded Leveling tank stats, and balanced threat vs. mitigation).",
                 },
             },
         },

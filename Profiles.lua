@@ -482,10 +482,10 @@ GSF.Profiles = {
                 hitOverflowFactor = 0.0,
                 defenseCap = 440,
                 modes = {
-                    -- Threat weights calibrated via wowsimcli v1.0.100 + Classic tank mitigation
-                    ST       = { STA = 2.40, DEFENSE = 2.50, ARMOR = 0.12, DODGE = 17.0, PARRY = 18.0, BLOCK_CHANCE = 15.0, BLOCK_VALUE = 1.25, SP = 2.15, STR = 2.20, AGI = 1.35, HIT = 18.0, CRIT = 22.0, HASTE = 14.0 },
-                    AOE      = { STA = 2.40, DEFENSE = 2.30, ARMOR = 0.14, BLOCK_CHANCE = 16.0, BLOCK_VALUE = 1.55, SP = 2.91, STR = 2.10, AGI = 1.45, INT = 0.40, HIT = 26.0, CRIT = 26.0, HASTE = 16.0 },
-                    LEVELING = { STA = 1.80, STR = 1.50, SP = 0.90, ARMOR = 0.10, INT = 0.50, BLOCK_CHANCE = 10.0, WEAPON_DPS = 4.50 },
+                    -- Threat ratios calibrated via wowsimcli v1.0.100, scaled to Classic tank mitigation baseline
+                    ST       = { STA = 2.40, DEFENSE = 2.50, ARMOR = 0.12, DODGE = 17.0, PARRY = 18.0, BLOCK_CHANCE = 15.0, BLOCK_VALUE = 1.25, STR = 1.45, SP = 1.35, AGI = 1.20, AP = 0.60, HIT = 18.0, CRIT = 18.0, HASTE = 12.0, WEAPON_DPS = 3.50, INT = 0.35, MP5 = 0.50 },
+                    AOE      = { STA = 2.40, DEFENSE = 2.30, ARMOR = 0.14, DODGE = 16.0, PARRY = 17.0, BLOCK_CHANCE = 16.0, BLOCK_VALUE = 1.55, SP = 1.90, STR = 1.35, AGI = 1.20, AP = 0.65, HIT = 20.0, CRIT = 19.0, HASTE = 12.0, WEAPON_DPS = 3.50, INT = 0.45, MP5 = 0.60 },
+                    LEVELING = { STA = 1.80, STR = 1.55, SP = 1.10, AP = 0.65, AGI = 1.15, ARMOR = 0.12, INT = 0.55, MP5 = 0.50, DEFENSE = 1.40, DODGE = 11.0, PARRY = 12.0, BLOCK_CHANCE = 11.0, BLOCK_VALUE = 0.90, HIT = 13.0, CRIT = 13.0, WEAPON_DPS = 4.50 },
                 },
             },
         },

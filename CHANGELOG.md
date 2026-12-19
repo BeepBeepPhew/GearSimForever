@@ -11,7 +11,7 @@ All notable changes to **GearSim Forever** are documented here.
 - **Off-Spec Upgrades in Gear → Bags & Bank:** When **Off-Spec Tracking** is enabled in **Settings**, tracked off-spec upgrades in your bags and Classic bank now appear directly inside the **Gear → Bags** and **Gear → Bank** lists (sorted below main-spec upgrades) with a violet **[Spec]** tag, violet point delta, subtle violet row border, and full off-spec stat breakdown in **What Changes & Why**. Tabs with only off-spec upgrades highlight in violet while keeping main-spec badges and paperdoll dots strictly main-spec.
 
 ### Updated
-- **WoWSims Forever v1.0.100 Database & Calibration Sync:** Refreshed **GearDB** (5,646 items, +8 new raid/boss drops from Umbrinoth, Valdrus Blackthorne, and Council of Thorns) and recalibrated **Enhancement Shaman** ST/AoE weights (post `v1.0.96` gear/MCP update) and **Protection Paladin** ST threat weights against `wowsimcli` v1.0.100.
+- **WoWSims Forever v1.0.100 Database & Calibration Sync:** Refreshed **GearDB** (5,646 items, +8 new raid/boss drops from Umbrinoth, Valdrus Blackthorne, and Council of Thorns), recalibrated **Enhancement Shaman** ST/AoE weights (post `v1.0.96` gear/MCP update), and overhauled **Protection Paladin** ST, AoE, and Leveling weights (restored missing `WEAPON_DPS`, `AP`, and AoE `DODGE`/`PARRY`, filled out Leveling tank stats, and balanced threat vs. mitigation scaling).
 
 ## [1.1.1] — 2026-12-18
 

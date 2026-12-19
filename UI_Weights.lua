@@ -82,7 +82,7 @@ function UI.ShowModeWeightsModal()
 
     if not modeWeightsModal then
         local m = CreateFrame("Frame", "GearSimForeverModeWeightsModal", UIParent, "BackdropTemplate")
-        m:SetSize(492, 396)
+        m:SetSize(496, 428)
         m:SetPoint("CENTER")
         m:SetFrameStrata("DIALOG")
         m:SetToplevel(true)
@@ -95,24 +95,44 @@ function UI.ShowModeWeightsModal()
         UI.StyleBox(m, nil, nil, "DARK")
         tinsert(UISpecialFrames, "GearSimForeverModeWeightsModal")
 
+        -- Soft outer drop-shadow so the popup clearly floats above the main window on all themes
+        local shadow = CreateFrame("Frame", nil, m, "BackdropTemplate")
+        shadow:SetPoint("TOPLEFT", -7, 7)
+        shadow:SetPoint("BOTTOMRIGHT", 7, -7)
+        shadow:SetFrameLevel(math.max(1, m:GetFrameLevel() - 1))
+        shadow:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8" })
+        shadow:SetBackdropColor(0, 0, 0, 0.72)
+
+        -- Subtle top accent bar matching active theme
+        m.topBar = m:CreateTexture(nil, "ARTWORK")
+        m.topBar:SetPoint("TOPLEFT", 1, -1)
+        m.topBar:SetPoint("TOPRIGHT", -1, -1)
+        m.topBar:SetHeight(2)
+
         m.title = m:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-        m.title:SetPoint("TOPLEFT", 16, -14)
+        m.title:SetPoint("TOPLEFT", 16, -16)
         m.title:SetText(GSF.ColorText("Why Weights Change by Mode", GSF.COLORS.ACCENT_HEX))
 
         local closeBtn = UI.CreateButton(m, 26, 22, "X", function() m:Hide() end)
-        closeBtn:SetPoint("TOPRIGHT", -12, -12)
+        closeBtn:SetPoint("TOPRIGHT", -12, -14)
 
         m.sub = m:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        m.sub:SetPoint("TOPLEFT", 16, -38)
-        m.sub:SetWidth(460)
+        m.sub:SetPoint("TOPLEFT", 16, -40)
+        m.sub:SetWidth(464)
         m.sub:SetJustifyH("LEFT")
+        m.sub:SetWordWrap(true)
 
         m.cards = {}
         for i, mk in ipairs(MODE_ORDER) do
             local card = CreateFrame("Button", nil, m, "BackdropTemplate")
-            card:SetSize(460, 72)
-            card:SetPoint("TOPLEFT", 16, -62 - ((i - 1) * 78))
-            UI.StyleBox(card, nil, nil, "PANEL")
+            card:SetSize(464, 72)
+            card:SetPoint("TOPLEFT", 16, -74 - ((i - 1) * 79))
+            UI.StyleBox(card, nil, nil, "ELEVATED")
+
+            card.activeTint = card:CreateTexture(nil, "BACKGROUND", nil, 1)
+            card.activeTint:SetPoint("TOPLEFT", 1, -1)
+            card.activeTint:SetPoint("BOTTOMRIGHT", -1, 1)
+            card.activeTint:Hide()
 
             card.hdr = card:CreateFontString(nil, "OVERLAY", "GameFontNormal")
             card.hdr:SetPoint("TOPLEFT", 12, -9)
@@ -149,14 +169,20 @@ function UI.ShowModeWeightsModal()
         end
 
         m.footer = m:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        m.footer:SetPoint("BOTTOMLEFT", 16, 12)
-        m.footer:SetWidth(460)
+        m.footer:SetPoint("TOPLEFT", 16, -394)
+        m.footer:SetWidth(464)
         m.footer:SetJustifyH("LEFT")
+        m.footer:SetWordWrap(true)
         m.footer:SetText(GSF.ColorText("Tip: Click any mode above to switch immediately. All weights can be customized per Spec + Mode.", GSF.COLORS.MUTED_HEX))
 
         modeWeightsModal = m
     end
 
+    local acc = GSF.COLORS.ACCENT
+    modeWeightsModal:SetBackdropBorderColor(acc[1], acc[2], acc[3], 0.90)
+    if modeWeightsModal.topBar then
+        modeWeightsModal.topBar:SetColorTexture(acc[1], acc[2], acc[3], 0.95)
+    end
     modeWeightsModal.title:SetText(GSF.ColorText("Why Weights Change by Mode", GSF.COLORS.ACCENT_HEX))
     modeWeightsModal.sub:SetText(
         GSF.ColorText(specLabel .. "  •  " .. roleLabel, GSF.COLORS.WHITE_HEX)
@@ -174,10 +200,13 @@ function UI.ShowModeWeightsModal()
 
         card._isActive = isAct
         if isAct then
-            card:SetBackdropBorderColor(unpack(GSF.COLORS.ACCENT))
+            card:SetBackdropBorderColor(acc[1], acc[2], acc[3], 0.95)
+            card.activeTint:SetColorTexture(acc[1], acc[2], acc[3], 0.11)
+            card.activeTint:Show()
             card.hdr:SetText(GSF.ColorText(mLabel, GSF.COLORS.ACCENT_HEX) .. GSF.ColorText("  (Active)", GSF.COLORS.GREEN_HEX))
         else
             card:SetBackdropBorderColor(unpack(GSF.COLORS.BORDER))
+            card.activeTint:Hide()
             card.hdr:SetText(GSF.ColorText(mLabel, GSF.COLORS.WHITE_HEX))
         end
         card.capTag:SetText(GSF.ColorText("Hit Cap: ", GSF.COLORS.MUTED_HEX) .. GSF.ColorText(mCap > 0 and (mCap .. "%") or "None", GSF.COLORS.ACCENT_HEX))

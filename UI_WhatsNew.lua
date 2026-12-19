@@ -37,6 +37,7 @@ GSF.CHANGELOG = {
                 color   = "ffd147",
                 items   = {
                     "Built-In Weight Presets & Leveling Profile Gaps: Fixed dead stat keys (Defense, Block %, Block Value, Weapon DPS) across 7 built-in Stat Weights -> Presets builds (Fury-Prot, 2H Glass Cannon, AoE Prot Farm, Shaman Tank, Spellhance, Melee Survival, Hemo / Burst PvP) and filled in missing Leveling weights for Prot Warrior, Feral Bear, Ret Paladin, and Resto Druid.",
+                    "Tooltip Takeaway & Modal Polish: Fixed the plain-English tooltip takeaway line to properly count Weapon DPS, Defense, Block %, Block Value, and Procs, and clamped the Readiness Scale and Import/Export modals cleanly to the screen.",
                 },
             },
         },

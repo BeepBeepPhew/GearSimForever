@@ -99,13 +99,15 @@ local function GetExpandKeyLabel()
 end
 
 local OFFENSE_STATS = {
-    AP = true, STR = true, AGI = true, SP = true, HEAL = true,
-    CRIT = true, HIT = true, HASTE = true,
-    MH_DPS = true, OH_DPS = true, TWOHAND_DPS = true, RANGED_DPS = true,
+    AP = true, RAP = true, FERAL_AP = true, STR = true, AGI = true, SP = true, HEAL = true,
+    CRIT = true, HIT = true, HASTE = true, SPELL_CRIT = true, SPELL_HIT = true,
+    WEAPON_DPS = true, WEAPON_SPEED = true, RANGED_DPS = true, RANGED_SPEED = true,
+    PROC_BONUS = true,
+    FIRE_SP = true, FROST_SP = true, SHADOW_SP = true, ARCANE_SP = true, NATURE_SP = true, HOLY_SP = true,
 }
 local SURV_STATS = {
-    STA = true, ARMOR = true, DEF = true, DODGE = true, PARRY = true,
-    BLOCK = true, BLOCK_VAL = true,
+    STA = true, ARMOR = true, DEFENSE = true, DODGE = true, PARRY = true,
+    BLOCK_CHANCE = true, BLOCK_VALUE = true,
     FIRE_RES = true, NATURE_RES = true, FROST_RES = true, SHADOW_RES = true, ARCANE_RES = true,
 }
 local SUSTAIN_STATS = {

@@ -15,6 +15,7 @@ All notable changes to **GearSim Forever** are documented here.
 
 ### Fixed
 - **Built-In Weight Presets & Leveling Profile Gaps:** Fixed unrecognized stat keys (`DEF`, `BLOCK`, `BLOCK_VAL`, `MH_DPS`, `OH_DPS`, `TWOHAND_DPS` → `DEFENSE`, `BLOCK_CHANCE`, `BLOCK_VALUE`, `WEAPON_DPS`) across 7 built-in **Stat Weights → Presets** builds (**Fury-Prot**, **2H Glass Cannon**, **AoE Prot Farm**, **Shaman Tank**, **Spellhance**, **Melee Survival**, and **Hemo / Burst PvP**), and added missing Leveling weights for **Protection Warrior**, **Feral Bear**, **Retribution Paladin**, and **Restoration Druid**.
+- **Tooltip Takeaway & Modal Frame Safety:** Updated `Tooltip.lua`'s plain-English takeaway classifier to recognize canonical weapon/tank stat keys (`WEAPON_DPS`, `DEFENSE`, `BLOCK_CHANCE`, `BLOCK_VALUE`, `RAP`, `PROC_BONUS`), and added `SetToplevel(true)` / `SetClampedToScreen(true)` to the Readiness Scale and Import/Export modals.
 
 ## [1.1.1] — 2026-12-18
 

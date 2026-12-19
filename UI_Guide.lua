@@ -63,7 +63,7 @@ local GUIDE_SECTIONS = {
         body  =
             "• Bank Scanning & Live Overlays: Open any banker once per character to snapshot your Classic bank (main slots + bank bags). "
             .. "Open bank slots show the same emerald (now), amber (higher-level), violet (off-spec), and set-break indicators as your bags.\n"
-            .. "• Bags | Bank | Alts Tabs (Gear tab): Switch between your Bags, your Bank, and unbound BoE upgrades sitting on your other same-realm, same-faction alts (including bank mules).\n"
+            .. "• Bags | Bank | Alts Tabs (Gear tab): Switch between your Bags, your Bank, and unbound BoE upgrades sitting on your other same-realm, same-faction alts (including bank mules). When Off-Spec Tracking is enabled in Settings, tracked off-spec upgrades also appear in Bags & Bank with violet [Spec] tags.\n"
             .. "• Character Switcher (Top of Sidebar): Once 2+ characters are cached, click the switcher to inspect any alt's Paperdoll, Readiness, Bags/Bank, Gear to Get, and frozen Stat Weights. "
             .. "Right-click the switcher (or close GearSim) to return to your current character.\n"
             .. "• Opt-In Alt Tooltip Alerts (Settings): Enable 'Show Alt Upgrades in Tooltips' and pick exactly which alts to track — unchecked bank mules stay quiet in tooltips while still sharing BoEs to Gear -> Alts."

@@ -1,4 +1,4 @@
-# GearSim Forever (`v1.1.1`)
+# GearSim Forever (`v1.1.2`)
 
 [![CurseForge](https://img.shields.io/badge/CurseForge-GearSim%20Forever-f16436?style=flat-square&logo=curseforge)](https://www.curseforge.com/wow/addons/gearsim-forever)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue?style=flat-square)](LICENSE)
@@ -13,10 +13,10 @@ No black-box scores — every recommendation shows the **exact stat changes, poi
 ## Key Features
 
 ### 1. Transparent Scoring, Compact Tooltips & Cross-Mode Insights
-- **4 Fight Modes:** **Single Target**, **AoE**, **Leveling**, and **PvP / Twink** (with automatic spec detection and manual spec override).
+- **4 Fight Modes + Live Rationale:** **Single Target**, **AoE / Cleave**, **Leveling**, and **PvP / Twink** (with automatic spec detection, manual spec override, and a live **Why \<Mode\> Weights?** card on **Stat Weights** showing your top weighted focus stats & hit cap).
 - **Compact Tooltip Mode (Default) + Configurable Expand Key:** Hovering any item shows a crisp verdict, a plain-English takeaway (*"More damage, less survivability"* / *"Stronger across the board"*), and critical alerts — hold **Alt** (configurable to `Alt` / `Shift` / `Ctrl`, or switch to always-Detailed in Settings) to expand the full per-stat breakdown in place.
 - **Cross-Mode Upgrades:** Automatically surfaces an *"Other modes:"* line when an item is an upgrade for another mode (e.g., slightly worse in Leveling, but a big upgrade in Single Target & AoE).
-- **WoWSims Forever Calibration & 13 Built-In Niche Presets:** Level 60 ST & AoE weights for all 16 DPS/Tank specs are calibrated against `wowsims/forever` (`v1.0.92` database synced), plus tuned Leveling, Healing, PvP/Twink curves, 1-click Raid Resist presets, and 13 built-in niche presets (Fury-Prot, Shockadin, Shaman Tank, AoE Blizzard Farm, Hemo PvP, etc.) under **Stat Weights → Presets**.
+- **WoWSims Forever Calibration & 13 Built-In Niche Presets:** Level 60 ST & AoE weights for all 16 DPS/Tank specs are calibrated against `wowsims/forever` (`v1.0.100` database synced), plus tuned Leveling, Healing, PvP/Twink curves, 1-click Raid Resist presets, and 13 built-in niche presets (Fury-Prot, Shockadin, Shaman Tank, AoE Blizzard Farm, Hemo PvP, etc.) under **Stat Weights → Presets**.
 - **Cap Alerts, Set-Bonus Protection & Procs:** Tracks live Hit Cap & Tank 440 Defense, strips enchants by default (**Base Stats Only**), warns `[breaks set]` on tooltips & bag icons when replacing an equipped 2pc+ set piece, averages timed On-Use bursts, and scores iconic procs (`[Est. Proc]`).
 
 ### 2. Smart 1H+OH / Dual-Wield vs. 2H Pairing
@@ -35,7 +35,7 @@ No black-box scores — every recommendation shows the **exact stat changes, poi
 - **Dual PvP Readiness:** In PvP / Twink mode, tracks both **Open-World PvP** and your active **BG Bracket** (`10–19` through `60`).
 
 ### 5. Gear to Get, `Where to Go?`, Quest Zones & Vendor Price Sync
-- **5,638 Named Items** across Classic & WoW Forever Dungeons, Raids, Quests, and Crafting (with **[In Bank]** and **[On Alt]** ownership badges).
+- **5,646 Named Items** across Classic & WoW Forever Dungeons, Raids, Quests, and Crafting (with **[In Bank]** and **[On Alt]** ownership badges).
 - **`Where to Go?` Recommender:** Ranks your top Dungeons (merging boss drops + dungeon quests, with `[Low Drop]` tags for trash/world drops), Outdoor Quest Zones, and Crafting/AH viability (`[You Craft]` badges, BoP-aware, `My Profs` filter).
 - **Tiered Quest Zone Filter, Exact Quest Levels & Native Map Pins:** Faction-aware **All Zones** dropdown sorted by level tier, exact QuestieDB pickup levels & chain status (`Completed`, `In Log`, `On Prereq`, `Ready`, `Chain`), and 1-click **Pin on Map** / **Pin Chain Start** via native Blizzard Waypoints + 3D SuperTrack arrows.
 - **Passive Vendor Price / Honor / BG Mark Scanner & Background Sync (`VendorSync.lua`):** Automatically records real gold, Honor, and BG Mark costs whenever you visit a merchant (normalizing for Reputation & PvP Rank discounts), displays them in **Gear to Get**, and silently syncs discoveries with guild/party/raid peers.
@@ -44,7 +44,7 @@ No black-box scores — every recommendation shows the **exact stat changes, poi
 - **Classic Bank Tracking & Alt Vault (`Vault.lua`):** Snapshots your Classic bank on visit, overlays upgrade arrows directly on open bank slots, pulls unbound BoE upgrades from same-realm/same-faction alts (including bank mules) under **Gear → Bags | Bank | Alts**, and offers an opt-in **Show Alt Upgrades in Tooltips** toggle with per-alt checkboxes in Settings.
 - **Character Switcher:** Inspect any cached alt's Paperdoll, Readiness, Bags/Bank, **Gear to Get**, and frozen **Stat Weights** from the top of the sidebar (auto-resets to your current character when closed).
 - **Zero-Taint Upgrade & Unbound BoE Sell Guard:** Blocks accidental right-click vendoring of main-spec, higher-level, or tracked off-spec bag upgrades at merchants until confirmed in a popup (default ON), plus an optional rarity-filtered guard (`Off` / `Uncommon+` / `Rare+` / `Epic+`) for unbound Auction House BoEs.
-- **Off-Spec Bag Tracking:** Pick a secondary spec (or PvP / Any Other Spec) per character in Settings to highlight off-spec bag upgrades with a subtle violet border & arrow.
+- **Off-Spec Tracking (Bags, Bank & Sell Guard):** Pick a secondary spec (or PvP / Any Other Spec) per character in Settings to highlight off-spec upgrades on bag & open bank slots with a violet border & arrow, list them in **Gear → Bags & Bank** with violet `[Spec]` tags, and protect them with Sell Guard.
 - **PartySync Inspector (`Party (N)`):** Politely inspects nearby 5-man teammates out of combat (~28 yd) and refreshes when teammates swap dungeon loot. Shows `>> Party Upgrades <<` on tooltips (with secondary ST/AoE deltas when expanded) and Group Loot Rolls.
 - **What's New Modal & 6 Live UI Themes:** Non-invasive in-game version history (`/gsf whatsnew`) plus **Midnight Slate**, **Classic Warcraft**, **Dalaran**, **Horde**, **Alliance**, and a dynamic **Class Theme** for all 9 classes.
 

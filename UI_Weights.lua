@@ -22,10 +22,28 @@ local MODE_LABELS = {
     PVP      = "PvP / Twink",
 }
 
-local MODE_ORDER = { "ST", "AOE", "LEVELING", "PVP" }
-local MODE_SHORT = { ST = "ST", AOE = "AoE", LEVELING = "Lvl", PVP = "PvP" }
-local previewRationaleMode = nil
-local lastSyncedActiveMode = nil
+local function BuildTopStatsSummary(weights, hitCap)
+    local list = {}
+    for stat, w in pairs(weights or {}) do
+        if type(w) == "number" and w > 0.0001 then
+            table.insert(list, { stat = stat, w = w, label = GSF.STAT_LABELS[stat] or stat })
+        end
+    end
+    table.sort(list, function(a, b)
+        if a.w ~= b.w then return a.w > b.w end
+        return a.label < b.label
+    end)
+    local names = {}
+    for i = 1, math.min(4, #list) do
+        table.insert(names, list[i].label)
+    end
+    local focusStr = (#names > 0) and table.concat(names, ", ") or "None"
+    local capStr = (hitCap and hitCap > 0) and (hitCap .. "%") or "None"
+    return GSF.ColorText("Top Focus: ", GSF.COLORS.MUTED_HEX)
+        .. GSF.ColorText(focusStr, GSF.COLORS.WHITE_HEX)
+        .. GSF.ColorText("  •  Hit Cap: ", GSF.COLORS.MUTED_HEX)
+        .. GSF.ColorText(capStr, GSF.COLORS.ACCENT_HEX)
+end
 
 local function GetModeRationale(mode, specCfg, weights, hitCap)
     local roleKey = (specCfg and specCfg.weaponRole) or "CASTER"
@@ -239,41 +257,9 @@ function UI.RefreshWeightsTab()
         panel.bridgeCard.hdr:SetText(GSF.ColorText("WoWSims & Sharing", GSF.COLORS.ACCENT_HEX))
     end
     if panel.whyModeCard then
-        if lastSyncedActiveMode ~= mode then
-            lastSyncedActiveMode = mode
-            previewRationaleMode = nil
-        end
-        local shownMode = previewRationaleMode or mode
-        local shownLabel = MODE_LABELS[shownMode] or shownMode
-        local shownWeights = (shownMode == mode) and weights or (
-            (isAlt and snap)
-                and GSF.GetWeights(classFile, specKey, shownMode, snap.customWeights, true)
-                or GSF.GetWeights(classFile, specKey, shownMode)
-        )
-        local shownCap = GSF.Scorer.GetEffectiveHitCap(specCfg, shownMode)
-        local tag = (shownMode == mode) and "" or GSF.ColorText(" (Preview)", GSF.COLORS.MUTED_HEX)
-        panel.whyModeCard.hdr:SetText(GSF.ColorText("Why " .. shownLabel .. "?", GSF.COLORS.ACCENT_HEX) .. tag)
-        panel.whyModeCard.body:SetText(GSF.ColorText(GetModeRationale(shownMode, specCfg, shownWeights, shownCap), "C8D2DE"))
-
-        local acc = GSF.COLORS.ACCENT
-        for _, pb in ipairs(panel.whyModeCard.modePills or {}) do
-            local isSel = (pb._modeKey == shownMode)
-            local isAct = (pb._modeKey == mode)
-            pb._isSelected = isSel
-            if isSel then
-                pb:SetBackdropBorderColor(acc[1], acc[2], acc[3], 0.95)
-                pb:SetBackdropColor(acc[1], acc[2], acc[3], 0.18)
-                pb.label:SetText(GSF.ColorText(MODE_SHORT[pb._modeKey], GSF.COLORS.WHITE_HEX))
-            elseif isAct then
-                pb:SetBackdropBorderColor(0.22, 0.85, 0.55, 0.70)
-                pb:SetBackdropColor(GSF.COLORS.BG_ELEVATED[1], GSF.COLORS.BG_ELEVATED[2], GSF.COLORS.BG_ELEVATED[3], 0.90)
-                pb.label:SetText(GSF.ColorText(MODE_SHORT[pb._modeKey], GSF.COLORS.GREEN_HEX))
-            else
-                pb:SetBackdropBorderColor(unpack(GSF.COLORS.BORDER))
-                pb:SetBackdropColor(GSF.COLORS.BG_ELEVATED[1], GSF.COLORS.BG_ELEVATED[2], GSF.COLORS.BG_ELEVATED[3], 0.90)
-                pb.label:SetText(GSF.ColorText(MODE_SHORT[pb._modeKey], GSF.COLORS.MUTED_HEX))
-            end
-        end
+        panel.whyModeCard.hdr:SetText(GSF.ColorText("Why " .. modeLabel .. " Weights?", GSF.COLORS.ACCENT_HEX))
+        panel.whyModeCard.focus:SetText(BuildTopStatsSummary(weights, hitCap))
+        panel.whyModeCard.body:SetText(GSF.ColorText(GetModeRationale(mode, specCfg, weights, hitCap), "C8D2DE"))
     end
 
     -- Build sorted weight list & compute max weight for proportional visual bar
@@ -454,50 +440,34 @@ function UI.BuildWeightsTab(f, sidebar)
     -- Left Column: Framed Scrollable Stat Weights Card (leaves room at bottom for live Mode Rationale card)
     local listCard = CreateFrame("Frame", nil, weightsPanel, "BackdropTemplate")
     listCard:SetPoint("TOPLEFT", 16, -54)
-    listCard:SetPoint("BOTTOMLEFT", 16, 102)
+    listCard:SetPoint("BOTTOMLEFT", 16, 118)
     listCard:SetWidth(416)
     listCard:SetClipsChildren(true)
     UI.StyleBox(listCard, nil, nil, "PANEL")
 
-    -- Bottom-Left Card: Live Mode & Weight Rationale with compact ST | AoE | Lvl | PvP preview pills
+    -- Bottom-Left Card: Live Active Mode Rationale + Top Focus Summary (updates live with Mode dropdown)
     local whyModeCard = CreateFrame("Frame", nil, weightsPanel, "BackdropTemplate")
     whyModeCard:SetPoint("BOTTOMLEFT", 16, 14)
-    whyModeCard:SetSize(416, 80)
+    whyModeCard:SetSize(416, 96)
     UI.StyleBox(whyModeCard, nil, nil, "PANEL")
 
     whyModeCard.hdr = whyModeCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     whyModeCard.hdr:SetPoint("TOPLEFT", 12, -9)
     whyModeCard.hdr:SetText(GSF.ColorText("Why These Weights?", GSF.COLORS.ACCENT_HEX))
 
-    whyModeCard.modePills = {}
-    local pillW, pillGap = 36, 4
-    for i, mk in ipairs(MODE_ORDER) do
-        local pb = CreateFrame("Button", nil, whyModeCard, "BackdropTemplate")
-        pb:SetSize(pillW, 18)
-        local rightOffset = -10 - ((#MODE_ORDER - i) * (pillW + pillGap))
-        pb:SetPoint("TOPRIGHT", rightOffset, -7)
-        UI.StyleBox(pb, nil, nil, "ELEVATED")
-        pb._modeKey = mk
-        pb.label = pb:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        pb.label:SetPoint("CENTER", 0, 0)
-        pb.label:SetText(MODE_SHORT[mk])
-        pb:SetScript("OnEnter", function(self)
-            self:SetBackdropBorderColor(unpack(GSF.COLORS.ACCENT))
-        end)
-        pb:SetScript("OnLeave", function(self)
-            if not self._isSelected then
-                UI.RefreshWeightsTab()
-            end
-        end)
-        pb:SetScript("OnClick", function(self)
-            previewRationaleMode = self._modeKey
-            UI.RefreshWeightsTab()
-        end)
-        table.insert(whyModeCard.modePills, pb)
-    end
+    local modeGuideBtn = UI.CreateButton(whyModeCard, 86, 18, "Mode Guide >", function()
+        if UI.SwitchTab then UI.SwitchTab("GUIDE") end
+    end)
+    modeGuideBtn:SetPoint("TOPRIGHT", -10, -7)
+
+    whyModeCard.focus = whyModeCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    whyModeCard.focus:SetPoint("TOPLEFT", 12, -28)
+    whyModeCard.focus:SetPoint("TOPRIGHT", -12, -28)
+    whyModeCard.focus:SetJustifyH("LEFT")
+    whyModeCard.focus:SetWordWrap(false)
 
     whyModeCard.body = whyModeCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    whyModeCard.body:SetPoint("TOPLEFT", 12, -29)
+    whyModeCard.body:SetPoint("TOPLEFT", 12, -45)
     whyModeCard.body:SetPoint("BOTTOMRIGHT", -12, 8)
     whyModeCard.body:SetJustifyH("LEFT")
     whyModeCard.body:SetJustifyV("TOP")

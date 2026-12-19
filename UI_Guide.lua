@@ -16,7 +16,16 @@ local GUIDE_SECTIONS = {
             .. "• Base Stats Only & Set-Bonus Protection: Strips enchants for fair comparisons and warns when an upgrade would break a 2pc+ set bonus."
     },
     {
-        title = "2. Smart Weapon Pairing & Dynamic Enchants",
+        title = "2. Modes & Why Stat Weights Change",
+        body  =
+            "Switch Mode in the top bar anytime — both the stat bars and the live explanation card on the Stat Weights tab update immediately:\n\n"
+            .. "• Single Target (Boss DPS / Healing / Tanking): Calibrated against WoWSims Forever Level 60 boss sims (8% melee / 17% caster Hit Cap; 0% for healers). Pure boss throughput for DPS, so survival stats stay 0.\n"
+            .. "• AoE / Cleave (Dungeon & Raid Packs): Calibrated against WoWSims Forever multi-target sims — shifts weight toward stats that scale cleave, AoE spells, and procs (such as Crit, Spell Power, Haste, or Block Value for tanks).\n"
+            .. "• Leveling (Questing & Dungeons 1–60): Relaxes Hit Cap to 5% (same-level mobs) and adds Stamina, Spirit/MP5, and Wand/Weapon DPS so you kill fast with less drinking and fewer deaths.\n"
+            .. "• PvP / Twink (Battlegrounds & World PvP): Uses the 5% player Hit Cap and heavily prioritizes Stamina for burst survival alongside Crit and Power for quick kills over long-fight sustain."
+    },
+    {
+        title = "3. Smart Weapon Pairing & Dynamic Enchants",
         body  =
             "GearSim automatically pairs any 1H, Off-Hand, or Shield with the best matching partner equipped or in your bags "
             .. "(respecting Unique-Equipped and Main/Off Hand rules) and equips pairs directly into their exact slots.\n\n"
@@ -26,7 +35,7 @@ local GUIDE_SECTIONS = {
             .. "recommendations (with inline stat previews and source hints). Toggle 'Enchant Recommendations' below the paperdoll for violet/amber 'E' slot badges."
     },
     {
-        title = "3. Gear Readiness Scale & PvP / Twink Brackets",
+        title = "4. Gear Readiness Scale & PvP / Twink Brackets",
         body  =
             "• 1–60 Readiness Bar (Gear tab): Compares your gear privately against a spec-normalized Rare benchmark for your level. "
             .. "Click it to open the 7-milestone 1–60 Scale, see your subtle Profile Score, and jump straight to your 3 lagging slots.\n"
@@ -34,7 +43,7 @@ local GUIDE_SECTIONS = {
             .. "• Twink & BiS View: Pick any BG bracket (19/29/39/49/59/60) in Gear to Get to view full Bracket BiS targets and Top PvP Enchants."
     },
     {
-        title = "4. Gear to Get, Where to Go & Map Pins",
+        title = "5. Gear to Get, Where to Go & Map Pins",
         body  =
             "• Where to Go?: Ranks your best Dungeons (drops + dungeon quests merged), Outdoor Quest Zones, and Crafting/AH options by total slot-deduplicated gain.\n"
             .. "• Exact Quest Levels & Chains: Shows exact pickup levels, chain lengths, live quest status (Completed / In Quest Log / Prereq needed), "
@@ -43,14 +52,14 @@ local GUIDE_SECTIONS = {
             .. "Quest rewards mark the best upgrade (top-left arrow) and highest vendor sell value (top-right gold coin)."
     },
     {
-        title = "5. Procs, Party Sync & Party Inspector",
+        title = "6. Procs, Party Sync & Party Inspector",
         body  =
             "• Timed On-Use & Iconic Procs [Est. Proc]: Averages timed On-Use bursts and scores iconic Classic/Forever procs transparently.\n"
             .. "• Party Upgrades: In 5-man parties, GearSim politely inspects nearby teammates out of combat (~28 yd) and automatically refreshes "
             .. "when a teammate swaps gear in a dungeon. Click the 'Party (N)' header pill to check cached slots, Rescan, or override a teammate's spec."
     },
     {
-        title = "6. Classic Bank Tracking, Alt Vault & Character Switcher",
+        title = "7. Classic Bank Tracking, Alt Vault & Character Switcher",
         body  =
             "• Bank Scanning & Live Overlays: Open any banker once per character to snapshot your Classic bank (main slots + bank bags). "
             .. "Open bank slots show the same emerald (now), amber (higher-level), violet (off-spec), and set-break indicators as your bags.\n"
@@ -60,7 +69,7 @@ local GUIDE_SECTIONS = {
             .. "• Opt-In Alt Tooltip Alerts (Settings): Enable 'Show Alt Upgrades in Tooltips' and pick exactly which alts to track — unchecked bank mules stay quiet in tooltips while still sharing BoEs to Gear -> Alts."
     },
     {
-        title = "7. Shortcuts, Themes & Slash Commands",
+        title = "8. Shortcuts, Themes & Slash Commands",
         body  =
             "• Shift + Click any item in Gear, Upgrades (Bags/Bank/Alts), or Gear to Get -> Link item into chat or AH.\n"
             .. "• Ctrl + Click any item -> Preview in Dressing Room.\n"

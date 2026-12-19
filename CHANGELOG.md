@@ -5,7 +5,7 @@ All notable changes to **GearSim Forever** are documented here.
 ## [1.1.2] — 2026-12-19
 
 ### Added
-- **Mode & Weight Rationale Card + All Modes Breakdown (Stat Weights):** Added a live, role-aware **Why \<Mode\> Weights?** card at the bottom of the **Stat Weights** tab explaining why your active mode (Single Target, AoE / Cleave, Leveling, or PvP / Twink) prioritizes those stats and hit caps, plus an **All Modes** button opening a clickable 4-mode comparison modal.
+- **Mode & Weight Rationale Card (Stat Weights):** Added a live, role-aware **Why \<Mode\>?** card at the bottom of the **Stat Weights** tab with compact **ST | AoE | Lvl | PvP** preview pills explaining why each mode prioritizes those stats and hit caps for your spec.
 
 ### Improved
 - **Off-Spec Upgrades in Gear → Bags & Bank:** When **Off-Spec Tracking** is enabled in **Settings**, tracked off-spec upgrades in your bags and Classic bank now appear directly inside the **Gear → Bags** and **Gear → Bank** lists (sorted below main-spec upgrades) with a violet **[Spec]** tag, violet point delta, subtle violet row border, and full off-spec stat breakdown in **What Changes & Why**. Tabs with only off-spec upgrades highlight in violet while keeping main-spec badges and paperdoll dots strictly main-spec.

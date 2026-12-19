@@ -23,6 +23,9 @@ local MODE_LABELS = {
 }
 
 local MODE_ORDER = { "ST", "AOE", "LEVELING", "PVP" }
+local MODE_SHORT = { ST = "ST", AOE = "AoE", LEVELING = "Lvl", PVP = "PvP" }
+local previewRationaleMode = nil
+local lastSyncedActiveMode = nil
 
 local function GetModeRationale(mode, specCfg, weights, hitCap)
     local roleKey = (specCfg and specCfg.weaponRole) or "CASTER"
@@ -30,15 +33,15 @@ local function GetModeRationale(mode, specCfg, weights, hitCap)
     local isTank = (roleKey == "TANK_1H_SHIELD" or roleKey == "FERAL_BEAR")
     local isCaster = (roleKey == "CASTER" and not isHealer)
     local isRanged = (roleKey == "RANGED_STATSTICK")
-    local capTxt = (hitCap and hitCap > 0) and (hitCap .. "% Hit Cap") or "no Hit Cap"
+    local capTxt = (hitCap and hitCap > 0) and (hitCap .. "% Hit Cap") or nil
 
     if mode == "ST" then
         if isHealer then
             return "Tuned for raid & dungeon boss healing throughput and mana longevity — prioritizes Healing Power, MP5, Intellect, and Crit for sustained fights."
         elseif isTank then
-            return "Balances boss survival (Stamina, Armor, Defense/Avoidance) with single-target threat (" .. capTxt .. ", Strength/SP/Crit) calibrated via WoWSims Forever."
+            return "Balances boss survival (Stamina, Armor, Defense/Avoidance) with single-target threat (" .. (capTxt or "no Hit Cap") .. ", Strength/SP/Crit) calibrated via WoWSims Forever."
         else
-            return "Calibrated against WoWSims Forever Level 60 boss sims (" .. capTxt .. "). Focuses purely on sustained boss DPS so throughput stats aren't diluted by survival stats."
+            return "Calibrated against WoWSims Forever Level 60 boss sims (" .. (capTxt or "no Hit Cap") .. "). Focuses purely on sustained boss DPS so throughput stats aren't diluted by survival stats."
         end
     elseif mode == "AOE" then
         if isHealer then
@@ -46,175 +49,27 @@ local function GetModeRationale(mode, specCfg, weights, hitCap)
         elseif isTank then
             return "Shifts toward multi-target snap threat (AoE/Spell Power & Block Value) alongside Armor and Stamina so you hold dungeon & raid packs cleanly."
         else
-            return "Calibrated against WoWSims Forever multi-target sims (" .. capTxt .. "). Shifts weights toward stats that scale cleave, AoE spells, and procs across packs."
+            return "Calibrated against WoWSims Forever multi-target sims (" .. (capTxt or "no Hit Cap") .. "). Shifts weights toward stats that scale cleave, AoE spells, and procs across packs."
         end
     elseif mode == "LEVELING" then
         if isHealer then
             return "Built for solo questing + dungeon healing — boosts Spirit, MP5, Stamina, and Wand/Ranged DPS so you drink less between pulls while staying dungeon-ready."
         elseif isTank then
-            return "Blends Stamina, Armor, and weapon/attack power for fast solo kills and safe dungeon tanking, using a relaxed " .. capTxt .. " for same-level mobs."
+            return "Blends Stamina, Armor, and weapon/attack power for fast solo kills and safe dungeon tanking, using a relaxed " .. (capTxt or "5% Hit Cap") .. " for same-level mobs."
         elseif isCaster then
-            return "Uses a relaxed " .. capTxt .. " (same-level mobs) and adds Stamina, Spirit, and Wand DPS so you kill fast with less drinking and fewer deaths."
+            return "Uses a relaxed " .. (capTxt or "5% Hit Cap") .. " (same-level mobs) and adds Stamina, Spirit, and Wand DPS so you kill fast with less drinking and fewer deaths."
         elseif isRanged then
-            return "Uses a relaxed " .. capTxt .. " (same-level mobs) and blends Stamina/Intellect sustain with strong Ranged DPS & Agility for smooth chain-pulling."
+            return "Uses a relaxed " .. (capTxt or "5% Hit Cap") .. " (same-level mobs) and blends Stamina/Intellect sustain with strong Ranged DPS & Agility for smooth chain-pulling."
         else
-            return "Uses a relaxed " .. capTxt .. " (same-level mobs) and blends Stamina/sustain with strong weapon DPS so you chain-pull safely with minimal downtime."
+            return "Uses a relaxed " .. (capTxt or "5% Hit Cap") .. " (same-level mobs) and blends Stamina/sustain with strong weapon DPS so you chain-pull safely with minimal downtime."
         end
     else -- PVP
-        return "Built for player-vs-player combat (" .. capTxt .. "): heavily prioritizes Stamina for burst survival alongside Crit and Power for quick kills over long-fight sustain."
-    end
-end
-
-local modeWeightsModal = nil
-
-function UI.ShowModeWeightsModal()
-    local snap, isAlt = nil, false
-    if GSF.Vault and GSF.Vault.GetViewedChar then
-        snap, isAlt = GSF.Vault.GetViewedChar()
-    end
-    local classFile = (isAlt and snap and snap.class) or GSF.GetPlayerClass()
-    local specKey = (isAlt and snap and snap.spec) or GSF.GetActiveSpec()
-    local activeMode = (isAlt and snap and snap.mode) or GSF.GetActiveMode()
-    local specCfg = GSF.GetSpecConfig(classFile, specKey)
-    local specLabel = (specCfg and specCfg.label) or specKey
-    local roleKey = (specCfg and specCfg.weaponRole) or "CASTER"
-    local roleLabel = ROLE_LABELS[roleKey] or roleKey
-
-    if not modeWeightsModal then
-        local m = CreateFrame("Frame", "GearSimForeverModeWeightsModal", UIParent, "BackdropTemplate")
-        m:SetSize(496, 428)
-        m:SetPoint("CENTER")
-        m:SetFrameStrata("DIALOG")
-        m:SetToplevel(true)
-        m:SetClampedToScreen(true)
-        m:EnableMouse(true)
-        m:SetMovable(true)
-        m:RegisterForDrag("LeftButton")
-        m:SetScript("OnDragStart", m.StartMoving)
-        m:SetScript("OnDragStop", m.StopMovingOrSizing)
-        UI.StyleBox(m, nil, nil, "DARK")
-        tinsert(UISpecialFrames, "GearSimForeverModeWeightsModal")
-
-        -- Soft outer drop-shadow so the popup clearly floats above the main window on all themes
-        local shadow = CreateFrame("Frame", nil, m, "BackdropTemplate")
-        shadow:SetPoint("TOPLEFT", -7, 7)
-        shadow:SetPoint("BOTTOMRIGHT", 7, -7)
-        shadow:SetFrameLevel(math.max(1, m:GetFrameLevel() - 1))
-        shadow:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8" })
-        shadow:SetBackdropColor(0, 0, 0, 0.72)
-
-        -- Subtle top accent bar matching active theme
-        m.topBar = m:CreateTexture(nil, "ARTWORK")
-        m.topBar:SetPoint("TOPLEFT", 1, -1)
-        m.topBar:SetPoint("TOPRIGHT", -1, -1)
-        m.topBar:SetHeight(2)
-
-        m.title = m:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-        m.title:SetPoint("TOPLEFT", 16, -16)
-        m.title:SetText(GSF.ColorText("Why Weights Change by Mode", GSF.COLORS.ACCENT_HEX))
-
-        local closeBtn = UI.CreateButton(m, 26, 22, "X", function() m:Hide() end)
-        closeBtn:SetPoint("TOPRIGHT", -12, -14)
-
-        m.sub = m:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        m.sub:SetPoint("TOPLEFT", 16, -40)
-        m.sub:SetWidth(464)
-        m.sub:SetJustifyH("LEFT")
-        m.sub:SetWordWrap(true)
-
-        m.cards = {}
-        for i, mk in ipairs(MODE_ORDER) do
-            local card = CreateFrame("Button", nil, m, "BackdropTemplate")
-            card:SetSize(464, 72)
-            card:SetPoint("TOPLEFT", 16, -74 - ((i - 1) * 79))
-            UI.StyleBox(card, nil, nil, "ELEVATED")
-
-            card.activeTint = card:CreateTexture(nil, "BACKGROUND", nil, 1)
-            card.activeTint:SetPoint("TOPLEFT", 1, -1)
-            card.activeTint:SetPoint("BOTTOMRIGHT", -1, 1)
-            card.activeTint:Hide()
-
-            card.hdr = card:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-            card.hdr:SetPoint("TOPLEFT", 12, -9)
-
-            card.capTag = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-            card.capTag:SetPoint("TOPRIGHT", -12, -10)
-
-            card.body = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-            card.body:SetPoint("TOPLEFT", 12, -28)
-            card.body:SetPoint("BOTTOMRIGHT", -12, 8)
-            card.body:SetJustifyH("LEFT")
-            card.body:SetJustifyV("TOP")
-            card.body:SetWordWrap(true)
-
-            card._modeKey = mk
-            card:SetScript("OnEnter", function(self)
-                self:SetBackdropBorderColor(unpack(GSF.COLORS.ACCENT))
-            end)
-            card:SetScript("OnLeave", function(self)
-                if self._isActive then
-                    self:SetBackdropBorderColor(unpack(GSF.COLORS.ACCENT))
-                else
-                    self:SetBackdropBorderColor(unpack(GSF.COLORS.BORDER))
-                end
-            end)
-            card:SetScript("OnClick", function(self)
-                local viewingAlt = GSF.Vault and GSF.Vault.IsViewingAlt and GSF.Vault.IsViewingAlt()
-                if (not viewingAlt) and self._modeKey and GSF.SetActiveMode then
-                    GSF.SetActiveMode(self._modeKey)
-                    UI.ShowModeWeightsModal()
-                end
-            end)
-            m.cards[mk] = card
-        end
-
-        m.footer = m:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        m.footer:SetPoint("TOPLEFT", 16, -394)
-        m.footer:SetWidth(464)
-        m.footer:SetJustifyH("LEFT")
-        m.footer:SetWordWrap(true)
-        m.footer:SetText(GSF.ColorText("Tip: Click any mode above to switch immediately. All weights can be customized per Spec + Mode.", GSF.COLORS.MUTED_HEX))
-
-        modeWeightsModal = m
-    end
-
-    local acc = GSF.COLORS.ACCENT
-    modeWeightsModal:SetBackdropBorderColor(acc[1], acc[2], acc[3], 0.90)
-    if modeWeightsModal.topBar then
-        modeWeightsModal.topBar:SetColorTexture(acc[1], acc[2], acc[3], 0.95)
-    end
-    modeWeightsModal.title:SetText(GSF.ColorText("Why Weights Change by Mode", GSF.COLORS.ACCENT_HEX))
-    modeWeightsModal.sub:SetText(
-        GSF.ColorText(specLabel .. "  •  " .. roleLabel, GSF.COLORS.WHITE_HEX)
-        .. GSF.ColorText("  —  Each mode tunes stat priorities & hit caps for what you're doing.", GSF.COLORS.MUTED_HEX)
-    )
-
-    for _, mk in ipairs(MODE_ORDER) do
-        local card = modeWeightsModal.cards[mk]
-        local isAct = (mk == activeMode)
-        local mWeights = (isAlt and snap)
-            and GSF.GetWeights(classFile, specKey, mk, snap.customWeights, true)
-            or GSF.GetWeights(classFile, specKey, mk)
-        local mCap = GSF.Scorer.GetEffectiveHitCap(specCfg, mk)
-        local mLabel = MODE_LABELS[mk] or mk
-
-        card._isActive = isAct
-        if isAct then
-            card:SetBackdropBorderColor(acc[1], acc[2], acc[3], 0.95)
-            card.activeTint:SetColorTexture(acc[1], acc[2], acc[3], 0.11)
-            card.activeTint:Show()
-            card.hdr:SetText(GSF.ColorText(mLabel, GSF.COLORS.ACCENT_HEX) .. GSF.ColorText("  (Active)", GSF.COLORS.GREEN_HEX))
+        if isHealer then
+            return "Built for PvP healing: heavily prioritizes Stamina for burst survival alongside Healing Power, Crit, and MP5 to keep teammates alive under pressure."
         else
-            card:SetBackdropBorderColor(unpack(GSF.COLORS.BORDER))
-            card.activeTint:Hide()
-            card.hdr:SetText(GSF.ColorText(mLabel, GSF.COLORS.WHITE_HEX))
+            return "Built for player-vs-player combat (" .. (capTxt or "5% Hit Cap") .. "): heavily prioritizes Stamina for burst survival alongside Crit and Power for quick kills over long-fight sustain."
         end
-        card.capTag:SetText(GSF.ColorText("Hit Cap: ", GSF.COLORS.MUTED_HEX) .. GSF.ColorText(mCap > 0 and (mCap .. "%") or "None", GSF.COLORS.ACCENT_HEX))
-        card.body:SetText(GSF.ColorText(GetModeRationale(mk, specCfg, mWeights, mCap), "C8D2DE"))
     end
-
-    modeWeightsModal:Show()
-    modeWeightsModal:Raise()
 end
 
 -- Complete list of all scorable stat keys exposed when "Show 0-weight stats" is enabled
@@ -384,11 +239,41 @@ function UI.RefreshWeightsTab()
         panel.bridgeCard.hdr:SetText(GSF.ColorText("WoWSims & Sharing", GSF.COLORS.ACCENT_HEX))
     end
     if panel.whyModeCard then
-        panel.whyModeCard.hdr:SetText(GSF.ColorText("Why " .. modeLabel .. " Weights?", GSF.COLORS.ACCENT_HEX))
-        panel.whyModeCard.body:SetText(GSF.ColorText(GetModeRationale(mode, specCfg, weights, hitCap), "C8D2DE"))
-    end
-    if modeWeightsModal and modeWeightsModal:IsShown() then
-        UI.ShowModeWeightsModal()
+        if lastSyncedActiveMode ~= mode then
+            lastSyncedActiveMode = mode
+            previewRationaleMode = nil
+        end
+        local shownMode = previewRationaleMode or mode
+        local shownLabel = MODE_LABELS[shownMode] or shownMode
+        local shownWeights = (shownMode == mode) and weights or (
+            (isAlt and snap)
+                and GSF.GetWeights(classFile, specKey, shownMode, snap.customWeights, true)
+                or GSF.GetWeights(classFile, specKey, shownMode)
+        )
+        local shownCap = GSF.Scorer.GetEffectiveHitCap(specCfg, shownMode)
+        local tag = (shownMode == mode) and "" or GSF.ColorText(" (Preview)", GSF.COLORS.MUTED_HEX)
+        panel.whyModeCard.hdr:SetText(GSF.ColorText("Why " .. shownLabel .. "?", GSF.COLORS.ACCENT_HEX) .. tag)
+        panel.whyModeCard.body:SetText(GSF.ColorText(GetModeRationale(shownMode, specCfg, shownWeights, shownCap), "C8D2DE"))
+
+        local acc = GSF.COLORS.ACCENT
+        for _, pb in ipairs(panel.whyModeCard.modePills or {}) do
+            local isSel = (pb._modeKey == shownMode)
+            local isAct = (pb._modeKey == mode)
+            pb._isSelected = isSel
+            if isSel then
+                pb:SetBackdropBorderColor(acc[1], acc[2], acc[3], 0.95)
+                pb:SetBackdropColor(acc[1], acc[2], acc[3], 0.18)
+                pb.label:SetText(GSF.ColorText(MODE_SHORT[pb._modeKey], GSF.COLORS.WHITE_HEX))
+            elseif isAct then
+                pb:SetBackdropBorderColor(0.22, 0.85, 0.55, 0.70)
+                pb:SetBackdropColor(GSF.COLORS.BG_ELEVATED[1], GSF.COLORS.BG_ELEVATED[2], GSF.COLORS.BG_ELEVATED[3], 0.90)
+                pb.label:SetText(GSF.ColorText(MODE_SHORT[pb._modeKey], GSF.COLORS.GREEN_HEX))
+            else
+                pb:SetBackdropBorderColor(unpack(GSF.COLORS.BORDER))
+                pb:SetBackdropColor(GSF.COLORS.BG_ELEVATED[1], GSF.COLORS.BG_ELEVATED[2], GSF.COLORS.BG_ELEVATED[3], 0.90)
+                pb.label:SetText(GSF.ColorText(MODE_SHORT[pb._modeKey], GSF.COLORS.MUTED_HEX))
+            end
+        end
     end
 
     -- Build sorted weight list & compute max weight for proportional visual bar
@@ -574,7 +459,7 @@ function UI.BuildWeightsTab(f, sidebar)
     listCard:SetClipsChildren(true)
     UI.StyleBox(listCard, nil, nil, "PANEL")
 
-    -- Bottom-Left Card: Live Mode & Weight Rationale + "All Modes" Modal Trigger
+    -- Bottom-Left Card: Live Mode & Weight Rationale with compact ST | AoE | Lvl | PvP preview pills
     local whyModeCard = CreateFrame("Frame", nil, weightsPanel, "BackdropTemplate")
     whyModeCard:SetPoint("BOTTOMLEFT", 16, 14)
     whyModeCard:SetSize(416, 80)
@@ -584,13 +469,35 @@ function UI.BuildWeightsTab(f, sidebar)
     whyModeCard.hdr:SetPoint("TOPLEFT", 12, -9)
     whyModeCard.hdr:SetText(GSF.ColorText("Why These Weights?", GSF.COLORS.ACCENT_HEX))
 
-    local allModesBtn = UI.CreateButton(whyModeCard, 78, 18, "All Modes", function()
-        UI.ShowModeWeightsModal()
-    end)
-    allModesBtn:SetPoint("TOPRIGHT", -10, -7)
+    whyModeCard.modePills = {}
+    local pillW, pillGap = 36, 4
+    for i, mk in ipairs(MODE_ORDER) do
+        local pb = CreateFrame("Button", nil, whyModeCard, "BackdropTemplate")
+        pb:SetSize(pillW, 18)
+        local rightOffset = -10 - ((#MODE_ORDER - i) * (pillW + pillGap))
+        pb:SetPoint("TOPRIGHT", rightOffset, -7)
+        UI.StyleBox(pb, nil, nil, "ELEVATED")
+        pb._modeKey = mk
+        pb.label = pb:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        pb.label:SetPoint("CENTER", 0, 0)
+        pb.label:SetText(MODE_SHORT[mk])
+        pb:SetScript("OnEnter", function(self)
+            self:SetBackdropBorderColor(unpack(GSF.COLORS.ACCENT))
+        end)
+        pb:SetScript("OnLeave", function(self)
+            if not self._isSelected then
+                UI.RefreshWeightsTab()
+            end
+        end)
+        pb:SetScript("OnClick", function(self)
+            previewRationaleMode = self._modeKey
+            UI.RefreshWeightsTab()
+        end)
+        table.insert(whyModeCard.modePills, pb)
+    end
 
     whyModeCard.body = whyModeCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    whyModeCard.body:SetPoint("TOPLEFT", 12, -28)
+    whyModeCard.body:SetPoint("TOPLEFT", 12, -29)
     whyModeCard.body:SetPoint("BOTTOMRIGHT", -12, 8)
     whyModeCard.body:SetJustifyH("LEFT")
     whyModeCard.body:SetJustifyV("TOP")

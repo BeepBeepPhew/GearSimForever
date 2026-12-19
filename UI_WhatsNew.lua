@@ -9,13 +9,13 @@ GSF.CHANGELOG = {
     {
         version = "1.1.2",
         date    = "2026-12-19",
-        summary = "Off-spec upgrades in Gear -> Bags & Bank, live Mode & Weight Rationale card + All Modes modal, and WoWSims Forever v1.0.100 sync.",
+        summary = "Off-spec upgrades in Gear -> Bags & Bank, live Mode & Weight Rationale card with ST/AoE/Lvl/PvP pills, and WoWSims Forever v1.0.100 sync.",
         sections = {
             {
                 heading = "Added",
                 color   = "38f294",
                 items   = {
-                    "Mode & Weight Rationale Card + All Modes Modal (Stat Weights): Live role-aware card at the bottom of the Stat Weights tab explaining why your active mode (ST / AoE / Leveling / PvP) is weighted that way, with an 'All Modes' button to compare and switch modes at a glance.",
+                    "Mode & Weight Rationale Card (Stat Weights): Live role-aware card at the bottom of the Stat Weights tab with compact ST | AoE | Lvl | PvP pills to preview why each mode is weighted that way for your spec.",
                 },
             },
             {

@@ -9,13 +9,27 @@ GSF.CHANGELOG = {
     {
         version = "1.1.2",
         date    = "2026-12-19",
-        summary = "Tracked off-spec upgrades now appear directly in Gear -> Bags and Gear -> Bank with violet styling and full off-spec stat breakdowns.",
+        summary = "Off-spec upgrades in Gear -> Bags & Bank, live Mode & Weight Rationale card + All Modes modal, and WoWSims Forever v1.0.100 sync.",
         sections = {
+            {
+                heading = "Added",
+                color   = "38f294",
+                items   = {
+                    "Mode & Weight Rationale Card + All Modes Modal (Stat Weights): Live role-aware card at the bottom of the Stat Weights tab explaining why your active mode (ST / AoE / Leveling / PvP) is weighted that way, with an 'All Modes' button to compare and switch modes at a glance.",
+                },
+            },
             {
                 heading = "Improved",
                 color   = "38d6e8",
                 items   = {
                     "Off-Spec Upgrades in Gear -> Bags & Bank: When Off-Spec Tracking is enabled in Settings, tracked off-spec upgrades in your bags and Classic bank now appear in the Gear -> Bags and Gear -> Bank lists (sorted below main-spec upgrades) with a violet [Spec] tag, violet point delta, subtle violet row border, and full off-spec stat breakdown in What Changes & Why. Tabs with only off-spec upgrades highlight in violet while keeping main-spec badges and paperdoll dots strictly main-spec.",
+                },
+            },
+            {
+                heading = "Updated",
+                color   = "38d6e8",
+                items   = {
+                    "WoWSims Forever v1.0.100 Sync: Refreshed GearDB (5,646 items, +8 new Umbrinoth, Valdrus Blackthorne, and Council of Thorns drops) and updated Enhancement Shaman ST/AoE and Protection Paladin ST threat weights.",
                 },
             },
         },

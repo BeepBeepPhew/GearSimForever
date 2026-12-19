@@ -1,5 +1,5 @@
 -- GearSimForever: WoW Forever Upgrade Source & Crafted Recipe Database
--- Auto-generated from github.com/wowsims/forever db.json + QuestieDB (5638 items, 1161 exact quest levels, 768 quest chains, 3040 map pins).
+-- Auto-generated from github.com/wowsims/forever db.json + QuestieDB (5646 items, 1161 exact quest levels, 768 quest chains, 3040 map pins).
 -- Actual stats & icons are fetched live from the client so stats are never stale.
 local _, GSF = ...
 
@@ -5532,6 +5532,7 @@ GDB.ITEMS = {
     {id=278481,c="DUNGEON",s="Hyjal Summit (Valdrus Blackthorne)",l=60},
     {id=278486,c="DUNGEON",s="Hyjal Summit (Valdrus Blackthorne)",l=60},
     {id=278487,c="DUNGEON",s="Hyjal Summit (Valdrus Blackthorne)",l=60},
+    {id=278488,c="DUNGEON",s="Hyjal Summit (Valdrus Blackthorne)",l=60},
     {id=278495,c="DUNGEON",s="Hyjal Summit (Valdrus Blackthorne)",l=60},
     {id=278496,c="DUNGEON",s="Hyjal Summit (Bandalar, Summit Guardian)",l=60},
     {id=278497,c="DUNGEON",s="Hyjal Summit (Ancient of Decay)",l=60},
@@ -5597,6 +5598,7 @@ GDB.ITEMS = {
     {id=278919,c="DUNGEON",s="The Barrow Deeps (Amethrax)",l=60},
     {id=278920,c="DUNGEON",s="The Barrow Deeps (Amethrax)",l=60},
     {id=278921,c="DUNGEON",s="The Barrow Deeps (Amethrax)",l=60},
+    {id=278926,c="DUNGEON",s="The Barrow Deeps (Umbrinoth)",l=60},
     {id=278927,c="DUNGEON",s="The Barrow Deeps (Well of Sorrow)",l=60},
     {id=278928,c="DUNGEON",s="The Barrow Deeps (Well of Sorrow)",l=60},
     {id=278929,c="DUNGEON",s="The Barrow Deeps (Well of Sorrow)",l=60},
@@ -5611,6 +5613,7 @@ GDB.ITEMS = {
     {id=278939,c="DUNGEON",s="The Barrow Deeps (Khalith the Dreadspinner)",l=60},
     {id=278942,c="DUNGEON",s="The Barrow Deeps (Khalith the Dreadspinner)",l=60},
     {id=278947,c="DUNGEON",s="The Barrow Deeps (Elder Tangleclaw)",l=60},
+    {id=278951,c="DUNGEON",s="The Barrow Deeps (Umbrinoth)",l=60},
     {id=278958,c="DUNGEON",s="The Barrow Deeps (Elder Tangleclaw)",l=60},
     {id=278959,c="DUNGEON",s="The Barrow Deeps (Elder Tangleclaw)",l=60},
     {id=278960,c="DUNGEON",s="The Barrow Deeps (Elder Tangleclaw)",l=60},
@@ -5623,6 +5626,10 @@ GDB.ITEMS = {
     {id=278967,c="DUNGEON",s="The Barrow Deeps (Darlissa)",l=60},
     {id=278968,c="DUNGEON",s="The Barrow Deeps (Darlissa)",l=60},
     {id=278969,c="DUNGEON",s="The Barrow Deeps (Darlissa)",l=60},
+    {id=278970,c="DUNGEON",s="The Barrow Deeps (Umbrinoth)",l=60},
+    {id=278973,c="DUNGEON",s="The Barrow Deeps (Umbrinoth)",l=60},
+    {id=278986,c="DUNGEON",s="The Barrow Deeps (Umbrinoth)",l=60},
+    {id=278988,c="DUNGEON",s="The Barrow Deeps (Umbrinoth)",l=60},
     {id=278991,c="DUNGEON",s="The Barrow Deeps (Trash)",l=60},
     {id=278992,c="DUNGEON",s="The Barrow Deeps (Trash)",l=60},
     {id=279047,c="RAID",s="Onyxia's Lair (Onyxia)",l=60,m=1445,x=52.0,y=76.0},
@@ -5658,6 +5665,7 @@ GDB.ITEMS = {
     {id=279487,c="DUNGEON",s="Hyjal Summit (Anara Chillwind)",l=60},
     {id=279488,c="DUNGEON",s="Hyjal Summit (Council of Thorns)",l=60},
     {id=279489,c="DUNGEON",s="Hyjal Summit (Vaelorian)",l=60},
+    {id=279490,c="DUNGEON",s="Hyjal Summit (Council of Thorns)",l=60},
     {id=279491,c="DUNGEON",s="Hyjal Summit (Gharalis the Abyssal)",l=60},
     {id=279492,c="DUNGEON",s="Hyjal Summit (Gharalis the Abyssal)",l=60},
     {id=279493,c="DUNGEON",s="The Barrow Deeps (Chillhowl)",l=60},

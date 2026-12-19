@@ -22,6 +22,172 @@ local MODE_LABELS = {
     PVP      = "PvP / Twink",
 }
 
+local MODE_ORDER = { "ST", "AOE", "LEVELING", "PVP" }
+
+local function GetModeRationale(mode, specCfg, weights, hitCap)
+    local roleKey = (specCfg and specCfg.weaponRole) or "CASTER"
+    local isHealer = weights and ((weights.HEAL or 0) > (weights.SP or 0))
+    local isTank = (roleKey == "TANK_1H_SHIELD" or roleKey == "FERAL_BEAR")
+    local isCaster = (roleKey == "CASTER" and not isHealer)
+    local isRanged = (roleKey == "RANGED_STATSTICK")
+    local capTxt = (hitCap and hitCap > 0) and (hitCap .. "% Hit Cap") or "no Hit Cap"
+
+    if mode == "ST" then
+        if isHealer then
+            return "Tuned for raid & dungeon boss healing throughput and mana longevity — prioritizes Healing Power, MP5, Intellect, and Crit for sustained fights."
+        elseif isTank then
+            return "Balances boss survival (Stamina, Armor, Defense/Avoidance) with single-target threat (" .. capTxt .. ", Strength/SP/Crit) calibrated via WoWSims Forever."
+        else
+            return "Calibrated against WoWSims Forever Level 60 boss sims (" .. capTxt .. "). Focuses purely on sustained boss DPS so throughput stats aren't diluted by survival stats."
+        end
+    elseif mode == "AOE" then
+        if isHealer then
+            return "Weighted for heavy party/raid splash healing — emphasizes Healing Power, MP5, and Intellect to sustain AoE heals across multi-target pulls."
+        elseif isTank then
+            return "Shifts toward multi-target snap threat (AoE/Spell Power & Block Value) alongside Armor and Stamina so you hold dungeon & raid packs cleanly."
+        else
+            return "Calibrated against WoWSims Forever multi-target sims (" .. capTxt .. "). Shifts weights toward stats that scale cleave, AoE spells, and procs across packs."
+        end
+    elseif mode == "LEVELING" then
+        if isHealer then
+            return "Built for solo questing + dungeon healing — boosts Spirit, MP5, Stamina, and Wand/Ranged DPS so you drink less between pulls while staying dungeon-ready."
+        elseif isTank then
+            return "Blends Stamina, Armor, and weapon/attack power for fast solo kills and safe dungeon tanking, using a relaxed " .. capTxt .. " for same-level mobs."
+        elseif isCaster then
+            return "Uses a relaxed " .. capTxt .. " (same-level mobs) and adds Stamina, Spirit, and Wand DPS so you kill fast with less drinking and fewer deaths."
+        elseif isRanged then
+            return "Uses a relaxed " .. capTxt .. " (same-level mobs) and blends Stamina/Intellect sustain with strong Ranged DPS & Agility for smooth chain-pulling."
+        else
+            return "Uses a relaxed " .. capTxt .. " (same-level mobs) and blends Stamina/sustain with strong weapon DPS so you chain-pull safely with minimal downtime."
+        end
+    else -- PVP
+        return "Built for player-vs-player combat (" .. capTxt .. "): heavily prioritizes Stamina for burst survival alongside Crit and Power for quick kills over long-fight sustain."
+    end
+end
+
+local modeWeightsModal = nil
+
+function UI.ShowModeWeightsModal()
+    local snap, isAlt = nil, false
+    if GSF.Vault and GSF.Vault.GetViewedChar then
+        snap, isAlt = GSF.Vault.GetViewedChar()
+    end
+    local classFile = (isAlt and snap and snap.class) or GSF.GetPlayerClass()
+    local specKey = (isAlt and snap and snap.spec) or GSF.GetActiveSpec()
+    local activeMode = (isAlt and snap and snap.mode) or GSF.GetActiveMode()
+    local specCfg = GSF.GetSpecConfig(classFile, specKey)
+    local specLabel = (specCfg and specCfg.label) or specKey
+    local roleKey = (specCfg and specCfg.weaponRole) or "CASTER"
+    local roleLabel = ROLE_LABELS[roleKey] or roleKey
+
+    if not modeWeightsModal then
+        local m = CreateFrame("Frame", "GearSimForeverModeWeightsModal", UIParent, "BackdropTemplate")
+        m:SetSize(492, 396)
+        m:SetPoint("CENTER")
+        m:SetFrameStrata("DIALOG")
+        m:SetToplevel(true)
+        m:SetClampedToScreen(true)
+        m:EnableMouse(true)
+        m:SetMovable(true)
+        m:RegisterForDrag("LeftButton")
+        m:SetScript("OnDragStart", m.StartMoving)
+        m:SetScript("OnDragStop", m.StopMovingOrSizing)
+        UI.StyleBox(m, nil, nil, "DARK")
+        tinsert(UISpecialFrames, "GearSimForeverModeWeightsModal")
+
+        m.title = m:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        m.title:SetPoint("TOPLEFT", 16, -14)
+        m.title:SetText(GSF.ColorText("Why Weights Change by Mode", GSF.COLORS.ACCENT_HEX))
+
+        local closeBtn = UI.CreateButton(m, 26, 22, "X", function() m:Hide() end)
+        closeBtn:SetPoint("TOPRIGHT", -12, -12)
+
+        m.sub = m:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        m.sub:SetPoint("TOPLEFT", 16, -38)
+        m.sub:SetWidth(460)
+        m.sub:SetJustifyH("LEFT")
+
+        m.cards = {}
+        for i, mk in ipairs(MODE_ORDER) do
+            local card = CreateFrame("Button", nil, m, "BackdropTemplate")
+            card:SetSize(460, 72)
+            card:SetPoint("TOPLEFT", 16, -62 - ((i - 1) * 78))
+            UI.StyleBox(card, nil, nil, "PANEL")
+
+            card.hdr = card:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+            card.hdr:SetPoint("TOPLEFT", 12, -9)
+
+            card.capTag = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            card.capTag:SetPoint("TOPRIGHT", -12, -10)
+
+            card.body = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            card.body:SetPoint("TOPLEFT", 12, -28)
+            card.body:SetPoint("BOTTOMRIGHT", -12, 8)
+            card.body:SetJustifyH("LEFT")
+            card.body:SetJustifyV("TOP")
+            card.body:SetWordWrap(true)
+
+            card._modeKey = mk
+            card:SetScript("OnEnter", function(self)
+                self:SetBackdropBorderColor(unpack(GSF.COLORS.ACCENT))
+            end)
+            card:SetScript("OnLeave", function(self)
+                if self._isActive then
+                    self:SetBackdropBorderColor(unpack(GSF.COLORS.ACCENT))
+                else
+                    self:SetBackdropBorderColor(unpack(GSF.COLORS.BORDER))
+                end
+            end)
+            card:SetScript("OnClick", function(self)
+                local viewingAlt = GSF.Vault and GSF.Vault.IsViewingAlt and GSF.Vault.IsViewingAlt()
+                if (not viewingAlt) and self._modeKey and GSF.SetActiveMode then
+                    GSF.SetActiveMode(self._modeKey)
+                    UI.ShowModeWeightsModal()
+                end
+            end)
+            m.cards[mk] = card
+        end
+
+        m.footer = m:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        m.footer:SetPoint("BOTTOMLEFT", 16, 12)
+        m.footer:SetWidth(460)
+        m.footer:SetJustifyH("LEFT")
+        m.footer:SetText(GSF.ColorText("Tip: Click any mode above to switch immediately. All weights can be customized per Spec + Mode.", GSF.COLORS.MUTED_HEX))
+
+        modeWeightsModal = m
+    end
+
+    modeWeightsModal.title:SetText(GSF.ColorText("Why Weights Change by Mode", GSF.COLORS.ACCENT_HEX))
+    modeWeightsModal.sub:SetText(
+        GSF.ColorText(specLabel .. "  •  " .. roleLabel, GSF.COLORS.WHITE_HEX)
+        .. GSF.ColorText("  —  Each mode tunes stat priorities & hit caps for what you're doing.", GSF.COLORS.MUTED_HEX)
+    )
+
+    for _, mk in ipairs(MODE_ORDER) do
+        local card = modeWeightsModal.cards[mk]
+        local isAct = (mk == activeMode)
+        local mWeights = (isAlt and snap)
+            and GSF.GetWeights(classFile, specKey, mk, snap.customWeights, true)
+            or GSF.GetWeights(classFile, specKey, mk)
+        local mCap = GSF.Scorer.GetEffectiveHitCap(specCfg, mk)
+        local mLabel = MODE_LABELS[mk] or mk
+
+        card._isActive = isAct
+        if isAct then
+            card:SetBackdropBorderColor(unpack(GSF.COLORS.ACCENT))
+            card.hdr:SetText(GSF.ColorText(mLabel, GSF.COLORS.ACCENT_HEX) .. GSF.ColorText("  (Active)", GSF.COLORS.GREEN_HEX))
+        else
+            card:SetBackdropBorderColor(unpack(GSF.COLORS.BORDER))
+            card.hdr:SetText(GSF.ColorText(mLabel, GSF.COLORS.WHITE_HEX))
+        end
+        card.capTag:SetText(GSF.ColorText("Hit Cap: ", GSF.COLORS.MUTED_HEX) .. GSF.ColorText(mCap > 0 and (mCap .. "%") or "None", GSF.COLORS.ACCENT_HEX))
+        card.body:SetText(GSF.ColorText(GetModeRationale(mk, specCfg, mWeights, mCap), "C8D2DE"))
+    end
+
+    modeWeightsModal:Show()
+    modeWeightsModal:Raise()
+end
+
 -- Complete list of all scorable stat keys exposed when "Show 0-weight stats" is enabled
 local ALL_WEIGHT_STATS = {
     "STR", "AGI", "STA", "INT", "SPI",
@@ -187,6 +353,13 @@ function UI.RefreshWeightsTab()
     end
     if panel.bridgeCard then
         panel.bridgeCard.hdr:SetText(GSF.ColorText("WoWSims & Sharing", GSF.COLORS.ACCENT_HEX))
+    end
+    if panel.whyModeCard then
+        panel.whyModeCard.hdr:SetText(GSF.ColorText("Why " .. modeLabel .. " Weights?", GSF.COLORS.ACCENT_HEX))
+        panel.whyModeCard.body:SetText(GSF.ColorText(GetModeRationale(mode, specCfg, weights, hitCap), "C8D2DE"))
+    end
+    if modeWeightsModal and modeWeightsModal:IsShown() then
+        UI.ShowModeWeightsModal()
     end
 
     -- Build sorted weight list & compute max weight for proportional visual bar
@@ -364,13 +537,36 @@ function UI.BuildWeightsTab(f, sidebar)
     showAllChk:SetScript("OnLeave", function() GameTooltip:Hide() end)
     weightsPanel.showAllChk = showAllChk
 
-    -- Left Column: Framed Scrollable Stat Weights Card
+    -- Left Column: Framed Scrollable Stat Weights Card (leaves room at bottom for live Mode Rationale card)
     local listCard = CreateFrame("Frame", nil, weightsPanel, "BackdropTemplate")
     listCard:SetPoint("TOPLEFT", 16, -54)
-    listCard:SetPoint("BOTTOMLEFT", 16, 14)
+    listCard:SetPoint("BOTTOMLEFT", 16, 102)
     listCard:SetWidth(416)
     listCard:SetClipsChildren(true)
     UI.StyleBox(listCard, nil, nil, "PANEL")
+
+    -- Bottom-Left Card: Live Mode & Weight Rationale + "All Modes" Modal Trigger
+    local whyModeCard = CreateFrame("Frame", nil, weightsPanel, "BackdropTemplate")
+    whyModeCard:SetPoint("BOTTOMLEFT", 16, 14)
+    whyModeCard:SetSize(416, 80)
+    UI.StyleBox(whyModeCard, nil, nil, "PANEL")
+
+    whyModeCard.hdr = whyModeCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    whyModeCard.hdr:SetPoint("TOPLEFT", 12, -9)
+    whyModeCard.hdr:SetText(GSF.ColorText("Why These Weights?", GSF.COLORS.ACCENT_HEX))
+
+    local allModesBtn = UI.CreateButton(whyModeCard, 78, 18, "All Modes", function()
+        UI.ShowModeWeightsModal()
+    end)
+    allModesBtn:SetPoint("TOPRIGHT", -10, -7)
+
+    whyModeCard.body = whyModeCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    whyModeCard.body:SetPoint("TOPLEFT", 12, -28)
+    whyModeCard.body:SetPoint("BOTTOMRIGHT", -12, 8)
+    whyModeCard.body:SetJustifyH("LEFT")
+    whyModeCard.body:SetJustifyV("TOP")
+    whyModeCard.body:SetWordWrap(true)
+    weightsPanel.whyModeCard = whyModeCard
 
     local scroll = CreateFrame("ScrollFrame", nil, listCard)
     scroll:SetPoint("TOPLEFT", 10, -10)

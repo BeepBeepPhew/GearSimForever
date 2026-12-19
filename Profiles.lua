@@ -482,9 +482,9 @@ GSF.Profiles = {
                 hitOverflowFactor = 0.0,
                 defenseCap = 440,
                 modes = {
-                    -- Threat weights calibrated via wowsimcli v1.0.92 + Classic tank mitigation
-                    ST       = { STA = 2.40, DEFENSE = 2.50, ARMOR = 0.12, DODGE = 17.0, PARRY = 18.0, BLOCK_CHANCE = 15.0, BLOCK_VALUE = 1.25, SP = 1.88, STR = 1.86, AGI = 1.42, HIT = 18.0, CRIT = 22.0, HASTE = 14.0 },
-                    AOE      = { STA = 2.40, DEFENSE = 2.30, ARMOR = 0.14, BLOCK_CHANCE = 16.0, BLOCK_VALUE = 1.55, SP = 2.92, STR = 2.30, AGI = 1.68, INT = 0.40, HIT = 26.0, CRIT = 26.0, HASTE = 16.0 },
+                    -- Threat weights calibrated via wowsimcli v1.0.100 + Classic tank mitigation
+                    ST       = { STA = 2.40, DEFENSE = 2.50, ARMOR = 0.12, DODGE = 17.0, PARRY = 18.0, BLOCK_CHANCE = 15.0, BLOCK_VALUE = 1.25, SP = 2.15, STR = 2.20, AGI = 1.35, HIT = 18.0, CRIT = 22.0, HASTE = 14.0 },
+                    AOE      = { STA = 2.40, DEFENSE = 2.30, ARMOR = 0.14, BLOCK_CHANCE = 16.0, BLOCK_VALUE = 1.55, SP = 2.91, STR = 2.10, AGI = 1.45, INT = 0.40, HIT = 26.0, CRIT = 26.0, HASTE = 16.0 },
                     LEVELING = { STA = 1.80, STR = 1.50, SP = 0.90, ARMOR = 0.10, INT = 0.50, BLOCK_CHANCE = 10.0, WEAPON_DPS = 4.50 },
                 },
             },
@@ -513,9 +513,9 @@ GSF.Profiles = {
                 hitCap = 8,
                 hitOverflowFactor = 0.35,
                 modes = {
-                    -- Calibrated via wowsimcli v1.0.92 (Enhancement Shaman) + practical INT sustain/spell-crit floor
-                    ST       = { WEAPON_DPS = 7.00, WEAPON_SPEED = 4.50, STR = 2.17, AGI = 1.31, AP = 1.00, SP = 1.59, INT = 0.35, HIT = 26.0, CRIT = 36.6, HASTE = 24.5 },
-                    AOE      = { WEAPON_DPS = 7.20, WEAPON_SPEED = 4.50, STR = 2.42, AGI = 2.07, AP = 1.00, SP = 2.95, INT = 0.50, HIT = 24.0, CRIT = 53.2, HASTE = 31.1 },
+                    -- Calibrated via wowsimcli v1.0.100 (Enhancement Shaman — post v1.0.96 gear/MCP update) + practical INT sustain/spell-crit floor
+                    ST       = { WEAPON_DPS = 7.00, WEAPON_SPEED = 4.50, STR = 2.28, AGI = 1.21, AP = 1.00, SP = 1.69, INT = 0.35, HIT = 26.0, CRIT = 36.2, HASTE = 28.8 },
+                    AOE      = { WEAPON_DPS = 7.20, WEAPON_SPEED = 4.50, STR = 1.99, AGI = 1.25, AP = 1.00, SP = 3.82, INT = 0.50, HIT = 24.0, CRIT = 55.0, HASTE = 30.8 },
                     LEVELING = { WEAPON_DPS = 6.50, WEAPON_SPEED = 4.00, STR = 1.95, AGI = 1.50, STA = 1.00, INT = 0.55, AP = 1.00, SP = 1.25, HIT = 16.0, CRIT = 17.0 },
                 },
             },

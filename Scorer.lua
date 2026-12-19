@@ -683,10 +683,12 @@ function Scorer.CompareItem(link, mode, specKey, allowHigherLevel, candBag, cand
 end
 
 -- Find all upgrades currently sitting in the player's bags (must be equippable at current level & class)
-function Scorer.FindBagUpgrades(mode, specKey)
+-- When includeOffSpec is true, also appends tracked off-spec upgrades (sorted after main-spec upgrades).
+function Scorer.FindBagUpgrades(mode, specKey, includeOffSpec)
     mode = mode or GSF.GetActiveMode()
     specKey = specKey or GSF.GetActiveSpec()
 
+    local offSpecTarget = includeOffSpec and GSF.GetOffSpecTarget and GSF.GetOffSpecTarget() or "OFF"
     local upgrades = {}
     for _, bagEntry in ipairs(bagCache.all) do
         local bagItem = bagEntry.item
@@ -698,13 +700,31 @@ function Scorer.FindBagUpgrades(mode, specKey)
                     bag        = bagEntry.bag,
                     slot       = bagEntry.slot,
                     comparison = cmp,
+                    isOffSpec  = false,
                 })
+            elseif includeOffSpec and offSpecTarget ~= "OFF" and Scorer.CheckOffSpecUpgrade then
+                local osUp = Scorer.CheckOffSpecUpgrade(bagItem.link, bagEntry.bag, bagEntry.slot, false, mode, specKey)
+                if osUp and osUp.comparison then
+                    table.insert(upgrades, {
+                        item         = bagItem,
+                        bag          = bagEntry.bag,
+                        slot         = bagEntry.slot,
+                        comparison   = osUp.comparison,
+                        isOffSpec    = true,
+                        offSpecLabel = osUp.label,
+                        offSpecKey   = osUp.specKey,
+                        offSpecMode  = osUp.mode,
+                    })
+                end
             end
         end
     end
 
     table.sort(upgrades, function(a, b)
-        return a.comparison.delta > b.comparison.delta
+        local aOS = a.isOffSpec == true
+        local bOS = b.isOffSpec == true
+        if aOS ~= bOS then return not aOS end
+        return (a.comparison.delta or 0) > (b.comparison.delta or 0)
     end)
 
     return upgrades
@@ -745,7 +765,8 @@ function Scorer.FindBagItemsForSlot(slotID, mode, specKey)
 end
 
 -- Find all upgrades currently stored in the player's Classic bank snapshot (must be equippable at current level & class)
-function Scorer.FindBankUpgrades(mode, specKey)
+-- When includeOffSpec is true, also appends tracked off-spec upgrades (sorted after main-spec upgrades).
+function Scorer.FindBankUpgrades(mode, specKey, includeOffSpec)
     mode = mode or GSF.GetActiveMode()
     specKey = specKey or GSF.GetActiveSpec()
 
@@ -754,6 +775,7 @@ function Scorer.FindBankUpgrades(mode, specKey)
         return upgrades
     end
 
+    local offSpecTarget = includeOffSpec and GSF.GetOffSpecTarget and GSF.GetOffSpecTarget() or "OFF"
     for _, bankEntry in ipairs(GSF.Vault.GetBankItems()) do
         local bankItem = bankEntry.item
         if bankItem and GSF.StatExtractor.CanPlayerEquip(bankItem, false) then
@@ -766,13 +788,33 @@ function Scorer.FindBankUpgrades(mode, specKey)
                     bound      = bankEntry.bound,
                     source     = "BANK",
                     comparison = cmp,
+                    isOffSpec  = false,
                 })
+            elseif includeOffSpec and offSpecTarget ~= "OFF" and Scorer.CheckOffSpecUpgrade then
+                local osUp = Scorer.CheckOffSpecUpgrade(bankItem.link, nil, nil, false, mode, specKey)
+                if osUp and osUp.comparison then
+                    table.insert(upgrades, {
+                        item         = bankItem,
+                        bag          = bankEntry.bag,
+                        slot         = bankEntry.slot,
+                        bound        = bankEntry.bound,
+                        source       = "BANK",
+                        comparison   = osUp.comparison,
+                        isOffSpec    = true,
+                        offSpecLabel = osUp.label,
+                        offSpecKey   = osUp.specKey,
+                        offSpecMode  = osUp.mode,
+                    })
+                end
             end
         end
     end
 
     table.sort(upgrades, function(a, b)
-        return a.comparison.delta > b.comparison.delta
+        local aOS = a.isOffSpec == true
+        local bOS = b.isOffSpec == true
+        if aOS ~= bOS then return not aOS end
+        return (a.comparison.delta or 0) > (b.comparison.delta or 0)
     end)
 
     return upgrades
@@ -822,24 +864,28 @@ function Scorer.FindBankItemsForSlot(slotID, mode, specKey)
 end
 
 -- Pawn-style cross-spec check: returns ONLY specs (other than activeSpec) where this item is an UPGRADE
-function Scorer.FindOtherSpecUpgrades(link, mode, activeSpecKey)
+function Scorer.FindOtherSpecUpgrades(link, mode, activeSpecKey, bag, slot, ignoreLevel)
     local classFile = GSF.GetPlayerClass()
     local classData = GSF.Profiles[classFile]
     if not classData or not classData.specs then return {} end
 
     mode = mode or GSF.GetActiveMode()
     activeSpecKey = activeSpecKey or GSF.GetActiveSpec()
+    if ignoreLevel == nil then ignoreLevel = true end
 
     local results = {}
     for _, spKey in ipairs(classData.tabToSpec or {}) do
         if spKey ~= activeSpecKey and classData.specs[spKey] then
-            local cmp = Scorer.CompareItem(link, mode, spKey, true)
+            local cmp = Scorer.CompareItem(link, mode, spKey, ignoreLevel, bag, slot)
             if cmp and cmp.verdict == "UPGRADE" then
                 table.insert(results, {
-                    specKey = spKey,
-                    label   = classData.specs[spKey].label or spKey,
-                    delta   = cmp.delta,
-                    pct     = cmp.pct,
+                    specKey    = spKey,
+                    label      = classData.specs[spKey].label or spKey,
+                    delta      = cmp.delta,
+                    pct        = cmp.pct,
+                    breaksSet  = cmp.breaksSet,
+                    comparison = cmp,
+                    mode       = mode,
                 })
             end
         end
@@ -850,28 +896,30 @@ function Scorer.FindOtherSpecUpgrades(link, mode, activeSpecKey)
 end
 
 -- Check whether an item is an upgrade for the player's configured Off-Spec / Secondary Spec target
-function Scorer.CheckOffSpecUpgrade(link, bag, slot, ignoreLevel)
+function Scorer.CheckOffSpecUpgrade(link, bag, slot, ignoreLevel, activeModeOverride, activeSpecOverride)
     local target = GSF.GetOffSpecTarget and GSF.GetOffSpecTarget() or "OFF"
     if not target or target == "OFF" or not link then return nil end
 
-    local activeMode = GSF.GetActiveMode()
-    local activeSpec = GSF.GetActiveSpec()
+    local activeMode = activeModeOverride or GSF.GetActiveMode()
+    local activeSpec = activeSpecOverride or GSF.GetActiveSpec()
 
     if target == "PVP" then
         if activeMode == "PVP" then return nil end
         local cmp = Scorer.CompareItem(link, "PVP", activeSpec, ignoreLevel, bag, slot)
         if cmp and cmp.verdict == "UPGRADE" then
             return {
-                specKey   = "PVP",
-                label     = "PvP",
-                delta     = cmp.delta,
-                pct       = cmp.pct,
-                breaksSet = cmp.breaksSet,
+                specKey    = "PVP",
+                label      = "PvP",
+                delta      = cmp.delta,
+                pct        = cmp.pct,
+                breaksSet  = cmp.breaksSet,
+                comparison = cmp,
+                mode       = "PVP",
             }
         end
         return nil
     elseif target == "ANY" then
-        local others = Scorer.FindOtherSpecUpgrades(link, activeMode, activeSpec)
+        local others = Scorer.FindOtherSpecUpgrades(link, activeMode, activeSpec, bag, slot, ignoreLevel)
         if others and #others > 0 then
             return others[1]
         end
@@ -884,11 +932,13 @@ function Scorer.CheckOffSpecUpgrade(link, bag, slot, ignoreLevel)
         local cmp = Scorer.CompareItem(link, activeMode, target, ignoreLevel, bag, slot)
         if cmp and cmp.verdict == "UPGRADE" then
             return {
-                specKey   = target,
-                label     = spCfg.label or target,
-                delta     = cmp.delta,
-                pct       = cmp.pct,
-                breaksSet = cmp.breaksSet,
+                specKey    = target,
+                label      = spCfg.label or target,
+                delta      = cmp.delta,
+                pct        = cmp.pct,
+                breaksSet  = cmp.breaksSet,
+                comparison = cmp,
+                mode       = activeMode,
             }
         end
         return nil

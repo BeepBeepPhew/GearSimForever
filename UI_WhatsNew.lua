@@ -7,6 +7,20 @@ local UI = GSF.UI
 -- Structured release notes (newest first)
 GSF.CHANGELOG = {
     {
+        version = "1.1.2",
+        date    = "2026-12-19",
+        summary = "Tracked off-spec upgrades now appear directly in Gear -> Bags and Gear -> Bank with violet styling and full off-spec stat breakdowns.",
+        sections = {
+            {
+                heading = "Improved",
+                color   = "38d6e8",
+                items   = {
+                    "Off-Spec Upgrades in Gear -> Bags & Bank: When Off-Spec Tracking is enabled in Settings, tracked off-spec upgrades in your bags and Classic bank now appear in the Gear -> Bags and Gear -> Bank lists (sorted below main-spec upgrades) with a violet [Spec] tag, violet point delta, subtle violet row border, and full off-spec stat breakdown in What Changes & Why. Tabs with only off-spec upgrades highlight in violet while keeping main-spec badges and paperdoll dots strictly main-spec.",
+                },
+            },
+        },
+    },
+    {
         version = "1.1.1",
         date    = "2026-12-18",
         summary = "Zero-lag incremental Pre-BiS / Gear to Get scanner and same-faction filtering by default for the Character Switcher & Alt Vault.",

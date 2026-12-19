@@ -8,9 +8,11 @@ local selectedItem = nil
 local selectedIsBag = false
 local selectedSource = nil -- "BAG", "BANK", or "ALT"
 local selectedOwnerInfo = nil -- { ownerName, ownerClass, locLabel }
+local selectedOffSpecInfo = nil -- { label, specKey, mode }
 local selectedBag, selectedBagSlot = nil, nil
 local selectedSlotID = nil
 local activeUpgradeSource = "BAGS" -- "BAGS", "BANK", or "ALTS"
+local OFFSPEC_HEX = "B88CFF"
 
 local LEFT_SLOTS = {
     { id = 1,  name = "Head" },
@@ -215,11 +217,12 @@ local function BuildLiveStatStrip(specKey, mode, snap)
 end
 
 -- Populate the right-hand "What Changes & Why" card
-function UI.ShowWhyInspection(item, cmp, isBag, bag, bagSlot, slotID, source, ownerInfo)
+function UI.ShowWhyInspection(item, cmp, isBag, bag, bagSlot, slotID, source, ownerInfo, offSpecInfo)
     selectedItem = item
     selectedIsBag = (isBag == true) or (cmp ~= nil)
     selectedSource = source or (selectedIsBag and "BAG" or nil)
     selectedOwnerInfo = ownerInfo
+    selectedOffSpecInfo = offSpecInfo
     selectedBag = bag
     selectedBagSlot = bagSlot
     selectedSlotID = slotID
@@ -245,11 +248,16 @@ function UI.ShowWhyInspection(item, cmp, isBag, bag, bagSlot, slotID, source, ow
 
     local enchLinkRows = {}
     if cmp then
-        local vHex = (cmp.verdict == "UPGRADE" and GSF.COLORS.GREEN_HEX)
-                  or (cmp.verdict == "DOWNGRADE" and GSF.COLORS.RED_HEX)
-                  or GSF.COLORS.YELLOW_HEX
         local pctStr = cmp.pct and (" (" .. GSF.FormatSigned(cmp.pct, 1) .. "%)") or ""
-        table.insert(lines, GSF.ColorText(cmp.verdict .. ": " .. GSF.FormatSigned(cmp.delta, 1) .. " pts" .. pctStr, vHex))
+        if selectedOffSpecInfo then
+            local osTitle = "OFF-SPEC UPGRADE (" .. (selectedOffSpecInfo.label or "Off-Spec") .. "): "
+            table.insert(lines, GSF.ColorText(osTitle .. GSF.FormatSigned(cmp.delta, 1) .. " pts" .. pctStr, OFFSPEC_HEX))
+        else
+            local vHex = (cmp.verdict == "UPGRADE" and GSF.COLORS.GREEN_HEX)
+                      or (cmp.verdict == "DOWNGRADE" and GSF.COLORS.RED_HEX)
+                      or GSF.COLORS.YELLOW_HEX
+            table.insert(lines, GSF.ColorText(cmp.verdict .. ": " .. GSF.FormatSigned(cmp.delta, 1) .. " pts" .. pctStr, vHex))
+        end
 
         if cmp.summaryLabel then
             table.insert(lines, GSF.ColorText(cmp.summaryLabel, GSF.COLORS.MUTED_HEX))
@@ -433,7 +441,11 @@ function UI.ShowWhyInspection(item, cmp, isBag, bag, bagSlot, slotID, source, ow
         local liveLink = GSF.API.GetContainerItemLink(selectedBag, selectedBagSlot)
         if liveLink and liveLink == item.link then
             local hasPair = cmp and cmp.pairedBag and cmp.pairedSlot
-            panel.equipBtn.label:SetText(hasPair and "Equip Pair" or "Equip Item")
+            if selectedOffSpecInfo then
+                panel.equipBtn.label:SetText(hasPair and "Equip Pair (Off-Spec)" or "Equip (Off-Spec)")
+            else
+                panel.equipBtn.label:SetText(hasPair and "Equip Pair" or "Equip Item")
+            end
             panel.equipBtn._bag = selectedBag
             panel.equipBtn._slot = selectedBagSlot
             panel.equipBtn._targetSlotID = cmp and cmp.targetSlotID or nil
@@ -457,6 +469,7 @@ function UI.ClearGearSelection()
     selectedIsBag = false
     selectedSource = nil
     selectedOwnerInfo = nil
+    selectedOffSpecInfo = nil
     selectedBag, selectedBagSlot = nil, nil
     selectedSlotID = nil
 end
@@ -608,19 +621,33 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
 
     local upgrades = (isAlt and snap and GSF.Scorer.FindSnapshotUpgrades)
         and GSF.Scorer.FindSnapshotUpgrades(snap, "bags", mode, specKey)
-        or GSF.Scorer.FindBagUpgrades(mode, specKey)
+        or GSF.Scorer.FindBagUpgrades(mode, specKey, true)
     local bankUpgrades = (isAlt and snap and GSF.Scorer.FindSnapshotUpgrades)
         and GSF.Scorer.FindSnapshotUpgrades(snap, "bank", mode, specKey)
-        or ((GSF.Scorer.FindBankUpgrades and GSF.Scorer.FindBankUpgrades(mode, specKey)) or {})
+        or ((GSF.Scorer.FindBankUpgrades and GSF.Scorer.FindBankUpgrades(mode, specKey, true)) or {})
     local altUpgrades = (GSF.Scorer.FindAltBoEUpgrades and GSF.Scorer.FindAltBoEUpgrades(isAlt and snap or nil, mode, specKey)) or {}
     local bagCount = isAlt and ((snap and snap.bags and #snap.bags) or 0) or #GSF.Scorer.GetBagItems()
     local bankSnap = isAlt and snap or (GSF.Vault and GSF.Vault.GetSelfSnapshot and GSF.Vault.GetSelfSnapshot())
     local bankScanned = bankSnap and bankSnap.bankScanned == true
+    local mainBagCount, offSpecBagCount = 0, 0
     local slotsWithUpgrade = {}
     for _, u in ipairs(upgrades) do
-        local sList = GSF.Scorer.EQUIP_LOC_TO_SLOTS[u.item.equipLoc]
-        if sList then
-            for _, sid in ipairs(sList) do slotsWithUpgrade[sid] = true end
+        if u.isOffSpec then
+            offSpecBagCount = offSpecBagCount + 1
+        else
+            mainBagCount = mainBagCount + 1
+            local sList = GSF.Scorer.EQUIP_LOC_TO_SLOTS[u.item.equipLoc]
+            if sList then
+                for _, sid in ipairs(sList) do slotsWithUpgrade[sid] = true end
+            end
+        end
+    end
+    local mainBankCount, offSpecBankCount = 0, 0
+    for _, u in ipairs(bankUpgrades) do
+        if u.isOffSpec then
+            offSpecBankCount = offSpecBankCount + 1
+        else
+            mainBankCount = mainBankCount + 1
         end
     end
 
@@ -711,10 +738,18 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
         end
     end
 
-    f.statusPill._upgradeCount = isAlt and 0 or #upgrades
+    f.statusPill._upgradeCount = isAlt and 0 or mainBagCount
     local extraNotes = {}
-    if #bankUpgrades > 0 then
-        table.insert(extraNotes, GSF.ColorText(string.format("%d in Bank", #bankUpgrades), GSF.COLORS.ACCENT_HEX))
+    if offSpecBagCount > 0 then
+        table.insert(extraNotes, GSF.ColorText(string.format("%d Off-Spec in Bags", offSpecBagCount), OFFSPEC_HEX))
+    end
+    if mainBankCount > 0 and offSpecBankCount > 0 then
+        table.insert(extraNotes, GSF.ColorText(string.format("%d in Bank", mainBankCount), GSF.COLORS.ACCENT_HEX)
+            .. GSF.ColorText(string.format(" (+%d Off-Spec)", offSpecBankCount), OFFSPEC_HEX))
+    elseif mainBankCount > 0 then
+        table.insert(extraNotes, GSF.ColorText(string.format("%d in Bank", mainBankCount), GSF.COLORS.ACCENT_HEX))
+    elseif offSpecBankCount > 0 then
+        table.insert(extraNotes, GSF.ColorText(string.format("%d Off-Spec in Bank", offSpecBankCount), OFFSPEC_HEX))
     end
     if #altUpgrades > 0 then
         table.insert(extraNotes, GSF.ColorText(string.format("%d on Alts", #altUpgrades), GSF.COLORS.YELLOW_HEX))
@@ -732,7 +767,7 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
             .. GSF.ColorText(string.format(" (Lvl %d • %s)", snap.level or 1, age), GSF.COLORS.MUTED_HEX)
             .. extraStr
         )
-    elseif #upgrades == 0 then
+    elseif mainBagCount == 0 then
         f.statusPill:Hide()
         f.summaryText:SetText(
             GSF.ColorText("You wear the best gear in your bags.", GSF.COLORS.WHITE_HEX)
@@ -740,22 +775,23 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
             .. extraStr
         )
     else
-        f.statusPill.label:SetText(GSF.ColorText(#upgrades .. " UPGRADE" .. (#upgrades > 1 and "S" or ""), GSF.COLORS.GREEN_HEX))
+        f.statusPill.label:SetText(GSF.ColorText(mainBagCount .. " UPGRADE" .. (mainBagCount > 1 and "S" or ""), GSF.COLORS.GREEN_HEX))
         f.statusPill:Show()
         f.summaryText:SetText(
-            GSF.ColorText(string.format("Found %d upgrade(s) in your bags.", #upgrades), GSF.COLORS.GREEN_HEX)
+            GSF.ColorText(string.format("Found %d upgrade(s) in your bags.", mainBagCount), GSF.COLORS.GREEN_HEX)
             .. extraStr
             .. GSF.ColorText(" Click one below to see why.", GSF.COLORS.MUTED_HEX)
         )
     end
     if UI.RefreshPartyPill then UI.RefreshPartyPill() end
 
-    -- Update sleek underline tabs (Bags / Bank / Alts) with unmistakable active accent bar + emerald upgrade highlight
+    -- Update sleek underline tabs (Bags / Bank / Alts) with unmistakable active accent bar + emerald/violet upgrade highlight
     if f.bagsTabBtn and f.bankTabBtn and f.altsTabBtn then
-        local function StyleUpgradeTab(btn, base, cnt, active)
-            local textHex = active and GSF.COLORS.WHITE_HEX or ((cnt > 0) and GSF.COLORS.GREEN_HEX or GSF.COLORS.MUTED_HEX)
+        local function StyleUpgradeTab(btn, base, cnt, active, onlyOffSpec)
+            local hiHex = onlyOffSpec and OFFSPEC_HEX or GSF.COLORS.GREEN_HEX
+            local textHex = active and GSF.COLORS.WHITE_HEX or ((cnt > 0) and hiHex or GSF.COLORS.MUTED_HEX)
             local lbl = (cnt > 0)
-                and (GSF.ColorText(base .. " ", textHex) .. GSF.ColorText("(" .. cnt .. ")", GSF.COLORS.GREEN_HEX))
+                and (GSF.ColorText(base .. " ", textHex) .. GSF.ColorText("(" .. cnt .. ")", hiHex))
                 or GSF.ColorText(base, textHex)
             btn.label:SetText(lbl)
             btn._isActive = active
@@ -768,9 +804,15 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
                 btn.underline:SetHeight(2)
                 btn.underline:Show()
             elseif cnt > 0 then
-                btn.bg:SetColorTexture(0.14, 0.72, 0.48, 0.12)
-                btn.bg:Show()
-                btn.underline:SetColorTexture(0.22, 0.95, 0.58, 0.75)
+                if onlyOffSpec then
+                    btn.bg:SetColorTexture(0.54, 0.30, 0.88, 0.14)
+                    btn.bg:Show()
+                    btn.underline:SetColorTexture(0.72, 0.55, 1.00, 0.80)
+                else
+                    btn.bg:SetColorTexture(0.14, 0.72, 0.48, 0.12)
+                    btn.bg:Show()
+                    btn.underline:SetColorTexture(0.22, 0.95, 0.58, 0.75)
+                end
                 btn.underline:SetHeight(1)
                 btn.underline:Show()
             else
@@ -778,9 +820,9 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
                 btn.underline:Hide()
             end
         end
-        StyleUpgradeTab(f.bagsTabBtn, "Bags", #upgrades, activeUpgradeSource == "BAGS")
-        StyleUpgradeTab(f.bankTabBtn, "Bank", #bankUpgrades, activeUpgradeSource == "BANK")
-        StyleUpgradeTab(f.altsTabBtn, "Alts", #altUpgrades, activeUpgradeSource == "ALTS")
+        StyleUpgradeTab(f.bagsTabBtn, "Bags", #upgrades, activeUpgradeSource == "BAGS", mainBagCount == 0 and offSpecBagCount > 0)
+        StyleUpgradeTab(f.bankTabBtn, "Bank", #bankUpgrades, activeUpgradeSource == "BANK", mainBankCount == 0 and offSpecBankCount > 0)
+        StyleUpgradeTab(f.altsTabBtn, "Alts", #altUpgrades, activeUpgradeSource == "ALTS", false)
     end
 
     local shownList = (activeUpgradeSource == "BANK" and bankUpgrades)
@@ -841,13 +883,17 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
                     end
                 end)
                 row:SetScript("OnLeave", function(self)
-                    self:SetBackdropBorderColor(unpack(GSF.COLORS.BORDER))
+                    if self._offSpecInfo then
+                        self:SetBackdropBorderColor(0.58, 0.38, 0.88, 0.75)
+                    else
+                        self:SetBackdropBorderColor(unpack(GSF.COLORS.BORDER))
+                    end
                     GameTooltip:Hide()
                 end)
                 row:SetScript("OnClick", function(self)
                     if self._item then
                         if UI.HandleItemLinkClick(self._item.link) then return end
-                        UI.ShowWhyInspection(self._item, self._cmp, true, self._bag, self._slot, nil, self._source, self._ownerInfo)
+                        UI.ShowWhyInspection(self._item, self._cmp, true, self._bag, self._slot, nil, self._source, self._ownerInfo, self._offSpecInfo)
                     end
                 end)
 
@@ -859,16 +905,25 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
             row.icon:SetTexture(u.item.icon)
             if u.source == "ALT" and u.ownerName then
                 row.name:SetText(u.item.name .. GSF.ColorText(" (" .. u.ownerName .. ")", GSF.COLORS.MUTED_HEX))
+            elseif u.isOffSpec then
+                row.name:SetText(GSF.ColorText("[" .. (u.offSpecLabel or "Off-Spec") .. "] ", OFFSPEC_HEX) .. u.item.name)
             else
                 row.name:SetText(u.item.name)
             end
-            row.delta:SetText(GSF.ColorText(GSF.FormatSigned(u.comparison.delta, 1), GSF.COLORS.GREEN_HEX))
+            local deltaHex = u.isOffSpec and OFFSPEC_HEX or GSF.COLORS.GREEN_HEX
+            row.delta:SetText(GSF.ColorText(GSF.FormatSigned(u.comparison.delta, 1), deltaHex))
             row._item = u.item
             row._cmp = u.comparison
             row._bag = u.bag
             row._slot = u.slot
             row._source = u.source or "BAG"
             row._ownerInfo = u.ownerName and { ownerName = u.ownerName, ownerClass = u.ownerClass, locLabel = u.locLabel } or nil
+            row._offSpecInfo = u.isOffSpec and { label = u.offSpecLabel, specKey = u.offSpecKey, mode = u.offSpecMode } or nil
+            if row._offSpecInfo then
+                row:SetBackdropBorderColor(0.58, 0.38, 0.88, 0.75)
+            else
+                row:SetBackdropBorderColor(unpack(GSF.COLORS.BORDER))
+            end
             row:Show()
         end
         f.bagsScrollChild:SetHeight(math.max(60, (#shownList * 30) + 6))
@@ -879,6 +934,12 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
     if (not isAlt) and selectedItem and selectedIsBag and selectedSource == "BAG" then
         local liveLink = selectedBag and selectedBagSlot and GSF.API.GetContainerItemLink(selectedBag, selectedBagSlot)
         if not liveLink or liveLink ~= selectedItem.link then
+            UI.ClearGearSelection()
+        end
+    end
+    if selectedOffSpecInfo then
+        local curOS = GSF.GetOffSpecTarget and GSF.GetOffSpecTarget() or "OFF"
+        if curOS == "OFF" or (selectedOffSpecInfo.specKey == "PVP" and mode == "PVP") or (selectedOffSpecInfo.specKey == specKey) then
             UI.ClearGearSelection()
         end
     end
@@ -895,11 +956,16 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
                     }, mode, true)
                 else
                     local isLiveBag = (selectedSource == "BAG")
-                    freshCmp = GSF.Scorer.CompareItem(freshItem.link, mode, specKey, true, isLiveBag and selectedBag or nil, isLiveBag and selectedBagSlot or nil)
+                    local evalMode = (selectedOffSpecInfo and selectedOffSpecInfo.mode) or mode
+                    local evalSpec = specKey
+                    if selectedOffSpecInfo and selectedOffSpecInfo.specKey and selectedOffSpecInfo.specKey ~= "PVP" then
+                        evalSpec = selectedOffSpecInfo.specKey
+                    end
+                    freshCmp = GSF.Scorer.CompareItem(freshItem.link, evalMode, evalSpec, true, isLiveBag and selectedBag or nil, isLiveBag and selectedBagSlot or nil)
                 end
-                UI.ShowWhyInspection(freshItem, freshCmp, true, selectedBag, selectedBagSlot, nil, selectedSource, selectedOwnerInfo)
+                UI.ShowWhyInspection(freshItem, freshCmp, true, selectedBag, selectedBagSlot, nil, selectedSource, selectedOwnerInfo, selectedOffSpecInfo)
             else
-                UI.ShowWhyInspection(freshItem, nil, false, nil, nil, selectedSlotID, nil, nil)
+                UI.ShowWhyInspection(freshItem, nil, false, nil, nil, selectedSlotID, nil, nil, nil)
             end
         else
             UI.ShowWhyInspection(nil)
@@ -907,7 +973,8 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
     elseif #shownList > 0 then
         local first = shownList[1]
         local ownerInf = first.ownerName and { ownerName = first.ownerName, ownerClass = first.ownerClass, locLabel = first.locLabel } or nil
-        UI.ShowWhyInspection(first.item, first.comparison, true, first.bag, first.slot, nil, first.source or "BAG", ownerInf)
+        local offSpecInf = first.isOffSpec and { label = first.offSpecLabel, specKey = first.offSpecKey, mode = first.offSpecMode } or nil
+        UI.ShowWhyInspection(first.item, first.comparison, true, first.bag, first.slot, nil, first.source or "BAG", ownerInf, offSpecInf)
     else
         UI.ShowWhyInspection(nil)
     end

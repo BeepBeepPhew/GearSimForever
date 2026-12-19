@@ -2,6 +2,11 @@
 
 All notable changes to **GearSim Forever** are documented here.
 
+## [1.1.2] — 2026-12-19
+
+### Improved
+- **Off-Spec Upgrades in Gear → Bags & Bank:** When **Off-Spec Tracking** is enabled in **Settings**, tracked off-spec upgrades in your bags and Classic bank now appear directly inside the **Gear → Bags** and **Gear → Bank** lists (sorted below main-spec upgrades) with a violet **[Spec]** tag, violet point delta, subtle violet row border, and full off-spec stat breakdown in **What Changes & Why**. Tabs with only off-spec upgrades highlight in violet while keeping main-spec badges and paperdoll dots strictly main-spec.
+
 ## [1.1.1] — 2026-12-18
 
 ### Improved

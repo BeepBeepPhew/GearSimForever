@@ -252,6 +252,15 @@ local function DoRefreshBagArrows()
                             if guardUpgrades then
                                 guardReasons[key] = string.format("|cffffcc40Higher-Level Upgrade (Req Lvl %d, %s pts)|r", it.reqLevel, GSF.FormatSigned(cmp.delta, 1))
                             end
+                        elseif offSpecTarget ~= "OFF" and GSF.Scorer.CheckOffSpecUpgrade then
+                            local osUp = GSF.Scorer.CheckOffSpecUpgrade(it.link, bagEntry.bag, bagEntry.slot, true)
+                            if osUp then
+                                upgradeSlots[key] = "OFFSPEC"
+                                if osUp.breaksSet then setBreakSlots[key] = true end
+                                if guardUpgrades then
+                                    guardReasons[key] = string.format("|cffb88cffHigher-Level Off-Spec Upgrade (%s, Req Lvl %d, %s pts)|r", osUp.label or "Off-Spec", it.reqLevel, GSF.FormatSigned(osUp.delta, 1))
+                                end
+                            end
                         end
                     end
                 elseif offSpecTarget ~= "OFF" and GSF.Scorer.CheckOffSpecUpgrade then
@@ -292,6 +301,12 @@ local function DoRefreshBagArrows()
                         if cmp and cmp.verdict == "UPGRADE" then
                             upgradeSlots[key] = "FUTURE"
                             if cmp.breaksSet then setBreakSlots[key] = true end
+                        elseif offSpecTarget ~= "OFF" and GSF.Scorer.CheckOffSpecUpgrade then
+                            local osUp = GSF.Scorer.CheckOffSpecUpgrade(it.link, nil, nil, true)
+                            if osUp then
+                                upgradeSlots[key] = "OFFSPEC"
+                                if osUp.breaksSet then setBreakSlots[key] = true end
+                            end
                         end
                     end
                 end

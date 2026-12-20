@@ -407,6 +407,7 @@ local ACCOUNT_DEFAULTS = {
     showBothModesInTooltip = true,
     showPartyUpgrades = true,
     showAltUpgradesInTooltip = false, -- Opt-in: show unbound BoE upgrades for tracked alts in tooltips
+    altUpgradeMaxLevelDiff = 8,       -- Max levels above alt's current level for tooltip BoE alerts (0 = now, -1 = any)
     showCrossFactionAlts = false,     -- Opt-in: show opposite-faction alts in Character Switcher & Alt Vault list
     stripEnchants = true,
     showCharButton = true,

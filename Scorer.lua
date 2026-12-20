@@ -1313,20 +1313,29 @@ function Scorer.FindTooltipAltUpgrades(link)
     local alts = GSF.Vault.GetTrackedAltsForTooltip()
     if not alts or #alts == 0 then return nil end
 
+    local maxDiff = (GearSimForeverDB and GearSimForeverDB.altUpgradeMaxLevelDiff ~= nil)
+        and tonumber(GearSimForeverDB.altUpgradeMaxLevelDiff) or 8
+    local itemReq = candidate.reqLevel or 1
+
     local results = {}
     for _, alt in ipairs(alts) do
-        local cmp = Scorer.CompareItemForMember(link, alt, alt.mode, false)
-        if cmp and cmp.delta and cmp.delta > 0.5 then
-            local spCfg = GSF.GetSpecConfig(alt.classFile, alt.specKey)
-            table.insert(results, {
-                name      = alt.name,
-                classFile = alt.classFile,
-                level     = alt.level,
-                specLabel = (spCfg and spCfg.label) or alt.specKey or "",
-                delta     = cmp.delta,
-                pct       = cmp.pct,
-                breaksSet = cmp.breaksSet,
-            })
+        local altLvl = alt.level or 1
+        local withinBracket = (maxDiff < 0) or (itemReq <= (altLvl + maxDiff))
+        if withinBracket then
+            local cmp = Scorer.CompareItemForMember(link, alt, alt.mode, false)
+            if cmp and cmp.delta and cmp.delta > 0.5 then
+                local spCfg = GSF.GetSpecConfig(alt.classFile, alt.specKey)
+                table.insert(results, {
+                    name      = alt.name,
+                    classFile = alt.classFile,
+                    level     = altLvl,
+                    reqLevel  = itemReq,
+                    specLabel = (spCfg and spCfg.label) or alt.specKey or "",
+                    delta     = cmp.delta,
+                    pct       = cmp.pct,
+                    breaksSet = cmp.breaksSet,
+                })
+            end
         end
     end
 

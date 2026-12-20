@@ -115,7 +115,7 @@ GSF.Profiles = {
                         RANGED_DPS = 14.5, RANGED_SPEED = 12.5,
                         AGI = 3.04, AP = 1.00, RAP = 1.00,
                         HIT = 22.0, CRIT = 35.7, HASTE = 12.9,
-                        INT = 2.32, MP5 = 0.40, STA = 0.05,
+                        INT = 1.30, MP5 = 0.40, STA = 0.05,
                     },
                     LEVELING = {
                         RANGED_DPS = 13.0, RANGED_SPEED = 7.5,
@@ -142,7 +142,7 @@ GSF.Profiles = {
                         RANGED_DPS = 13.0, RANGED_SPEED = 7.5,
                         AGI = 3.04, AP = 1.00, RAP = 1.00,
                         HIT = 22.0, CRIT = 36.9, HASTE = 15.4,
-                        INT = 3.41, STA = 0.10,
+                        INT = 1.10, STA = 0.10,
                     },
                     LEVELING = {
                         RANGED_DPS = 12.0, RANGED_SPEED = 5.0,
@@ -168,7 +168,7 @@ GSF.Profiles = {
                     AOE = {
                         WEAPON_DPS = 11.5, WEAPON_SPEED = 6.0,
                         AGI = 2.63, STR = 1.56, AP = 1.00, SP = 1.10,
-                        HIT = 38.0, CRIT = 52.5, HASTE = 24.7,
+                        HIT = 24.0, CRIT = 42.0, HASTE = 24.7,
                         INT = 0.30, STA = 0.10,
                     },
                     LEVELING = {
@@ -376,9 +376,9 @@ GSF.Profiles = {
                 hitCap = 17,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    -- Calibrated via wowsimcli v1.0.92 (Arcane Mage — post v1.0.86 hotfixes)
-                    ST       = { SP = 1.00, HIT = 13.2, CRIT = 10.0, HASTE = 3.7, INT = 1.40, SPI = 1.10, MP5 = 1.40 },
-                    AOE      = { SP = 1.00, HIT = 11.5, CRIT = 10.9, HASTE = 5.7, INT = 1.50, SPI = 1.10, MP5 = 1.65 },
+                    -- Calibrated via wowsimcli (Arcane Mage — OOM-cliff corrected)
+                    ST       = { SP = 1.00, HIT = 13.2, CRIT = 10.0, HASTE = 5.6, INT = 0.85, SPI = 0.25, MP5 = 0.45 },
+                    AOE      = { SP = 1.00, HIT = 11.5, CRIT = 10.9, HASTE = 5.7, INT = 0.75, SPI = 0.30, MP5 = 0.40 },
                     LEVELING = { SP = 1.00, INT = 0.90, SPI = 0.70, MP5 = 0.65, STA = 0.40, CRIT = 7.0, HIT = 7.0, RANGED_DPS = 0.60 },
                 },
             },
@@ -388,9 +388,9 @@ GSF.Profiles = {
                 hitCap = 17,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    -- Calibrated via wowsimcli v1.0.92 (Fire Mage)
-                    ST       = { SP = 1.00, HIT = 13.7, CRIT = 8.8, HASTE = 2.0, INT = 1.10, SPI = 1.00, MP5 = 1.30 },
-                    AOE      = { SP = 1.00, HIT = 13.5, CRIT = 8.5, HASTE = 1.5, INT = 0.99, SPI = 1.00, MP5 = 1.45 },
+                    -- Calibrated via wowsimcli (Fire Mage — OOM-cliff corrected)
+                    ST       = { SP = 1.00, HIT = 13.7, CRIT = 11.5, HASTE = 5.5, INT = 0.45, SPI = 0.20, MP5 = 0.35 },
+                    AOE      = { SP = 1.00, HIT = 13.5, CRIT = 10.5, HASTE = 4.5, INT = 0.35, SPI = 0.15, MP5 = 0.25 },
                     LEVELING = { SP = 1.00, INT = 0.85, SPI = 0.65, MP5 = 0.60, STA = 0.40, CRIT = 8.5, HIT = 7.0, RANGED_DPS = 0.60 },
                 },
             },
@@ -400,9 +400,9 @@ GSF.Profiles = {
                 hitCap = 17,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    -- Calibrated via wowsimcli v1.0.92 (Frost Mage)
-                    ST       = { SP = 1.00, HIT = 12.4, CRIT = 7.0, HASTE = 1.5, INT = 1.15, SPI = 1.00, MP5 = 1.45 },
-                    AOE      = { SP = 1.00, HIT = 14.0, CRIT = 17.5, HASTE = 2.0, INT = 1.85, SPI = 1.25, MP5 = 2.20, STA = 0.15 },
+                    -- Calibrated via wowsimcli (Frost Mage — OOM-cliff corrected)
+                    ST       = { SP = 1.00, HIT = 12.4, CRIT = 10.5, HASTE = 7.5, INT = 0.55, SPI = 0.20, MP5 = 0.35 },
+                    AOE      = { SP = 1.00, HIT = 14.0, CRIT = 13.5, HASTE = 5.0, INT = 0.90, SPI = 0.25, MP5 = 0.35, STA = 0.15 },
                     LEVELING = { SP = 1.00, INT = 0.90, SPI = 0.70, MP5 = 0.60, STA = 0.45, CRIT = 7.5, HIT = 6.5, RANGED_DPS = 0.60 },
                 },
             },
@@ -443,9 +443,9 @@ GSF.Profiles = {
                 hitCap = 17,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    -- Calibrated via wowsimcli v1.0.92 (Destruction Warlock)
+                    -- Calibrated via wowsimcli (Destruction Warlock — 45s AoE corrected)
                     ST       = { SP = 1.00, HIT = 10.5, CRIT = 7.0, HASTE = 4.4, INT = 0.24, SPI = 0.22, MP5 = 0.16, STA = 0.10 },
-                    AOE      = { SP = 1.00, HIT = 20.1, CRIT = 17.6, HASTE = 5.6, INT = 0.62, SPI = 0.15, MP5 = 1.34, STA = 0.10 },
+                    AOE      = { SP = 1.00, HIT = 14.5, CRIT = 13.4, HASTE = 5.6, INT = 0.28, SPI = 0.15, MP5 = 0.20, STA = 0.10 },
                     LEVELING = { SP = 1.00, STA = 0.65, INT = 0.65, SPI = 0.45, CRIT = 8.0, HIT = 7.0, RANGED_DPS = 0.60 },
                 },
             },
@@ -504,9 +504,9 @@ GSF.Profiles = {
                 hitCap = 17,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    -- Calibrated via wowsimcli v1.0.92 (Elemental Shaman)
+                    -- Calibrated via wowsimcli (Elemental Shaman — 45s AoE corrected)
                     ST       = { SP = 1.00, HIT = 14.0, CRIT = 8.7, HASTE = 10.3, INT = 0.32, SPI = 0.06, MP5 = 0.15 },
-                    AOE      = { SP = 1.00, HIT = 14.0, CRIT = 13.7, HASTE = 6.2, INT = 0.84, SPI = 0.48, MP5 = 1.07 },
+                    AOE      = { SP = 1.00, HIT = 14.0, CRIT = 13.7, HASTE = 6.2, INT = 0.40, SPI = 0.16, MP5 = 0.35 },
                     LEVELING = { SP = 1.00, INT = 0.90, MP5 = 0.70, SPI = 0.60, STA = 0.45, CRIT = 8.0, HIT = 7.0 },
                 },
             },
@@ -516,9 +516,9 @@ GSF.Profiles = {
                 hitCap = 8,
                 hitOverflowFactor = 0.35,
                 modes = {
-                    -- Calibrated via wowsimcli v1.0.100 (Enhancement Shaman — post v1.0.96 gear/MCP update) + practical INT sustain/spell-crit floor
+                    -- Calibrated via wowsimcli v1.0.100 (Enhancement Shaman — 45s AoE corrected) + practical INT sustain/spell-crit floor
                     ST       = { WEAPON_DPS = 7.00, WEAPON_SPEED = 4.50, STR = 2.28, AGI = 1.21, AP = 1.00, SP = 1.69, INT = 0.35, HIT = 26.0, CRIT = 36.2, HASTE = 28.8 },
-                    AOE      = { WEAPON_DPS = 7.20, WEAPON_SPEED = 4.50, STR = 1.99, AGI = 1.25, AP = 1.00, SP = 3.82, INT = 0.50, HIT = 24.0, CRIT = 55.0, HASTE = 30.8 },
+                    AOE      = { WEAPON_DPS = 7.20, WEAPON_SPEED = 4.50, STR = 1.99, AGI = 1.25, AP = 1.00, SP = 2.05, INT = 0.45, HIT = 24.0, CRIT = 48.0, HASTE = 30.8 },
                     LEVELING = { WEAPON_DPS = 6.50, WEAPON_SPEED = 4.00, STR = 1.95, AGI = 1.50, SP = 1.25, AP = 1.00, STA = 0.85, INT = 0.60, SPI = 0.40, MP5 = 0.45, HIT = 16.0, CRIT = 17.0 },
                 },
             },

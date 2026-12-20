@@ -2,6 +2,15 @@
 
 All notable changes to **GearSim Forever** are documented here.
 
+## [1.1.4] — 2026-12-20
+
+### Fixed
+- **Hunter AoE Intellect Over-Scoring (BM & MM):** Fixed an OOM-cliff calibration artifact where **Beast Mastery** (`INT = 3.41`) and **Marksmanship** (`INT = 2.32`) AoE weighted Intellect near or above Agility (`3.04`), causing high-Intellect caster cloth to outscore Agility mail/leather. Recalibrated against realistic 45s–90s AoE pulls (**BM AoE** `INT → 1.10`, **MM AoE** `INT → 1.30`), and trimmed inflated **Survival (Melee) AoE** `HIT` (`38.0 → 24.0`) and `CRIT` (`52.5 → 42.0`) while keeping its verified `SP = 1.10` Explosive Trap scaling.
+- **Mage, Warlock & Shaman OOM-Cliff Weight Corrections:** Fixed the same 180s OOM-cliff artifact across **Mage** (**Arcane**, **Fire**, and **Frost** ST & AoE — where missing consumables/buffs in the cached JSON sims pushed `INT`, `SPI`, and `MP5` above `SP = 1.00` and depressed `CRIT`/`HASTE`), **Destruction Warlock AoE** (`MP5 1.34 → 0.20`, `INT 0.62 → 0.28`, `HIT 20.1 → 14.5`, `CRIT 17.6 → 13.4`), **Elemental Shaman AoE** (`MP5 1.07 → 0.35`, `INT 0.84 → 0.40`, `SPI 0.48 → 0.16`), and **Enhancement Shaman AoE** (`SP 3.82 → 2.05`, `CRIT 55.0 → 48.0`).
+
+### Updated
+- **WoWSims Forever v1.0.107 Sync Check:** Verified **GearDB** (**5,765 items**) and **EnchantDB** (**188 enchants**) against `wowsims/forever` `v1.0.107`.
+
 ## [1.1.3] — 2026-12-20
 
 ### Added

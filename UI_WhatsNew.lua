@@ -7,6 +7,28 @@ local UI = GSF.UI
 -- Structured release notes (newest first)
 GSF.CHANGELOG = {
     {
+        version = "1.1.4",
+        date    = "2026-12-20",
+        summary = "OOM-cliff stat weight fixes for Hunter AoE (BM/MM/Survival), Mage (Arcane/Fire/Frost ST & AoE), Destruction Warlock AoE, and Elemental/Enhancement Shaman AoE.",
+        sections = {
+            {
+                heading = "Fixed",
+                color   = "38f294",
+                items   = {
+                    "Hunter AoE Intellect Over-Scoring (BM & MM): Recalibrated against realistic 45s-90s AoE pulls (BM AoE INT 3.41 -> 1.10, MM AoE INT 2.32 -> 1.30) so caster cloth no longer outscores Agility gear, and trimmed inflated Survival Melee AoE Hit (38.0 -> 24.0) and Crit (52.5 -> 42.0) while keeping SP = 1.10.",
+                    "Mage, Warlock & Shaman OOM-Cliff Weight Corrections: Fixed 180s OOM-cliff artifacts across Arcane/Fire/Frost Mage (ST & AoE), Destruction Warlock AoE (MP5 1.34 -> 0.20), Elemental Shaman AoE (MP5 1.07 -> 0.35), and Enhancement Shaman AoE (SP 3.82 -> 2.05, Crit 55.0 -> 48.0).",
+                },
+            },
+            {
+                heading = "Updated",
+                color   = "38d6e8",
+                items   = {
+                    "WoWSims Forever v1.0.107 Sync Check: Verified GearDB (5,765 items) and EnchantDB (188 enchants) against wowsims/forever v1.0.107.",
+                },
+            },
+        },
+    },
+    {
         version = "1.1.3",
         date    = "2026-12-20",
         summary = "Dynamic Set Bonus scoring, Leveling sustain rebalance, Mage AoE Leveling preset, Alt Tooltip Level Window, and WoWSims Forever v1.0.106 DB sync.",

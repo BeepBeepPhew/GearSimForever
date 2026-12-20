@@ -21,6 +21,8 @@ jobs:
 
       - name: Package & Publish to CurseForge + GitHub Releases
         uses: BigWigsMods/packager@v2
+        with:
+          args: '-n "{package-name}-{project-version}:{package-name}-{project-version}"'
         env:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

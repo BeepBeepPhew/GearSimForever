@@ -3,7 +3,7 @@ package-as: GearSimForever
 enable-nolib-creation: no
 
 manual-changelog:
-  filename: CHANGELOG.md
+  filename: RELEASE_NOTES.md
   markup-type: markdown
 
 ignore:
@@ -14,4 +14,5 @@ ignore:
   - CONTRIBUTING.md
   - .gitignore
   - .pkgmeta
+  - RELEASE_NOTES.md
   - "*.zip"

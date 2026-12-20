@@ -19,6 +19,18 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Extract latest version notes for CurseForge & GitHub Release
+        run: |
+          python3 - <<'EOF'
+          import re
+          from pathlib import Path
+          txt = Path("CHANGELOG.md").read_text(encoding="utf-8")
+          sections = re.split(r"(?m)^(?=## \[)", txt)
+          latest = next((s.strip() for s in sections if s.startswith("## [")), txt.strip())
+          Path("RELEASE_NOTES.md").write_text(latest + "\n", encoding="utf-8")
+          print("Extracted RELEASE_NOTES.md:\n" + latest[:400])
+          EOF
+
       - name: Package & Publish to CurseForge + GitHub Releases
         uses: BigWigsMods/packager@v2
         with:

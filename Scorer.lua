@@ -131,7 +131,7 @@ function Scorer.GetEffectiveHitCap(specCfg, mode)
         local isCaster = (specCfg.weaponRole == "CASTER")
         return math.min(specCfg.hitCap, isCaster and 3 or 5)
     end
-    if mode == "LEVELING" or GSF.GetPlayerLevel() < 60 then
+    if mode == "LEVELING" then
         -- Against same-level / +1 leveling mobs, hit cap is ~5%
         return math.min(specCfg.hitCap, 5)
     end
@@ -280,6 +280,108 @@ local function IsValidMainHand1H(item)
     return item.equipLoc == "INVTYPE_WEAPON" or item.equipLoc == "INVTYPE_WEAPONMAINHAND"
 end
 
+-- Evaluate gained/lost set bonus thresholds between oldSetup and newSetup.
+-- Works for both the player (slotsTable == nil) and inspected/cached members (slotsTable == member.slots).
+local function EvaluateSetBonusTransitions(oldSetup, newSetup, slotsTable, weights, specCfg, specKey, classFile)
+    local touched = nil
+    local function Touch(setup, field)
+        for _, entry in ipairs(setup) do
+            local it = entry.item
+            if it and it.setName then
+                touched = touched or {}
+                local info = touched[it.setName]
+                if not info then
+                    info = { item = it, removed = 0, added = 0 }
+                    touched[it.setName] = info
+                elseif (not info.item.setBonuses or #info.item.setBonuses == 0) and it.setBonuses and #it.setBonuses > 0 then
+                    info.item = it
+                end
+                info[field] = info[field] + 1
+            end
+        end
+    end
+    Touch(oldSetup, "removed")
+    Touch(newSetup, "added")
+    if not touched then
+        return 0, 0, nil, nil, nil, nil, nil, nil, nil
+    end
+
+    -- Count currently equipped pieces for each touched set
+    local equippedCounts = {}
+    if slotsTable then
+        for _, slLink in pairs(slotsTable) do
+            local slItem = slLink and GSF.StatExtractor.Extract(slLink) or nil
+            if slItem and slItem.setName and touched[slItem.setName] then
+                equippedCounts[slItem.setName] = (equippedCounts[slItem.setName] or 0) + 1
+            end
+        end
+    else
+        for slot = 1, 18 do
+            if slot ~= 4 then
+                local slLink = GetInventoryItemLink("player", slot)
+                local slItem = slLink and GSF.StatExtractor.Extract(slLink) or nil
+                if slItem and slItem.setName and touched[slItem.setName] then
+                    equippedCounts[slItem.setName] = (equippedCounts[slItem.setName] or 0) + 1
+                end
+            end
+        end
+    end
+
+    local lostScore, gainedScore = 0, 0
+    local lostStats, gainedStats = {}, {}
+    local lostPts, gainedPts = {}, {}
+    local breaksSet = nil
+    local alerts, notes = {}, {}
+
+    for setName, info in pairs(touched) do
+        if info.removed ~= info.added then
+            local curCount = equippedCounts[setName] or 0
+            if (not slotsTable) and curCount == 0 and info.removed > 0 and (info.item.setEquipped or 0) > 0 then
+                curCount = info.item.setEquipped
+            end
+            local oldCount = curCount
+            local newCount = math.max(0, curCount - info.removed + info.added)
+            local bonuses = info.item.setBonuses
+            if bonuses and #bonuses > 0 then
+                for _, b in ipairs(bonuses) do
+                    local wasActive = (oldCount >= b.req)
+                    local isActive  = (newCount >= b.req)
+                    if wasActive and not isActive then
+                        if not breaksSet then
+                            breaksSet = string.format("%s (%d/%d)", setName, oldCount, info.item.setTotal or oldCount)
+                        end
+                        if b.hasStats and b.stats then
+                            local bScore, bPts = Scorer.ScoreItem({ stats = b.stats }, weights, specCfg, "NORMAL", specKey, classFile)
+                            lostScore = lostScore + bScore
+                            for k, v in pairs(b.stats) do lostStats[k] = (lostStats[k] or 0) + v end
+                            for k, v in pairs(bPts or {}) do lostPts[k] = (lostPts[k] or 0) + v end
+                            table.insert(notes, string.format("Losing (%d) Set [%s]: %s (%.1f pts)", b.req, setName, b.shortText or b.text, -bScore))
+                        else
+                            table.insert(alerts, string.format("Breaks (%d) Set bonus: %s", b.req, b.text))
+                        end
+                    elseif (not wasActive) and isActive then
+                        if b.hasStats and b.stats then
+                            local bScore, bPts = Scorer.ScoreItem({ stats = b.stats }, weights, specCfg, "NORMAL", specKey, classFile)
+                            gainedScore = gainedScore + bScore
+                            for k, v in pairs(b.stats) do gainedStats[k] = (gainedStats[k] or 0) + v end
+                            for k, v in pairs(bPts or {}) do gainedPts[k] = (gainedPts[k] or 0) + v end
+                            table.insert(notes, string.format("Gaining (%d) Set [%s]: %s (+%.1f pts)", b.req, setName, b.shortText or b.text, bScore))
+                        else
+                            table.insert(notes, string.format("Activates (%d) Set [%s]: %s", b.req, setName, b.shortText or b.text))
+                        end
+                    end
+                end
+            elseif oldCount >= 2 and newCount < oldCount then
+                local setTag = string.format("%s (%d/%d)", setName, oldCount, info.item.setTotal or oldCount)
+                if not breaksSet then breaksSet = setTag end
+                table.insert(alerts, string.format("May break set bonus: %s equipped", setTag))
+            end
+        end
+    end
+
+    return lostScore, gainedScore, lostStats, gainedStats, lostPts, gainedPts, breaksSet, alerts, notes
+end
+
 -- Build a unified comparison result between oldSetup and newSetup
 local function BuildComparison(oldSetup, newSetup, mode, specKey, summaryLabel, pairedItem, pairedBag, pairedSlot)
     local classFile = GSF.GetPlayerClass()
@@ -404,24 +506,21 @@ local function BuildComparison(oldSetup, newSetup, mode, specKey, summaryLabel, 
         end
     end
 
-    -- Active Set-Bonus Break Warning (works dynamically for all Classic / WoW Forever item sets!)
-    local newSetNames = {}
-    for _, entry in ipairs(newSetup) do
-        if entry.item and entry.item.setName then
-            newSetNames[entry.item.setName] = true
-        end
+    -- Dynamic Set-Bonus Scoring & Break Alerts (scores parsed (N) Set: stats & warns on proc/ability sets!)
+    local setLostScore, setGainScore, setLostStats, setGainStats, setLostPts, setGainPts, breaksSet, setAlerts, setNotes =
+        EvaluateSetBonusTransitions(oldSetup, newSetup, nil, weights, specCfg, specKey, classFile)
+    if setLostScore and setLostScore ~= 0 then
+        oldTotal = oldTotal + setLostScore
+        for k, v in pairs(setLostStats or {}) do oldStats[k] = (oldStats[k] or 0) + v end
+        for k, v in pairs(setLostPts or {}) do oldPts[k] = (oldPts[k] or 0) + v end
     end
-    local warnedSets = {}
-    local breaksSet = nil
-    for _, entry in ipairs(oldSetup) do
-        local it = entry.item
-        if it and it.setName and (it.setEquipped or 0) >= 2 and not newSetNames[it.setName] and not warnedSets[it.setName] then
-            warnedSets[it.setName] = true
-            local setTag = string.format("%s (%d/%d)", it.setName, it.setEquipped, it.setTotal or it.setEquipped)
-            if not breaksSet then breaksSet = setTag end
-            table.insert(capAlerts, string.format("May break set bonus: %s equipped", setTag))
-        end
+    if setGainScore and setGainScore ~= 0 then
+        newTotal = newTotal + setGainScore
+        for k, v in pairs(setGainStats or {}) do newStats[k] = (newStats[k] or 0) + v end
+        for k, v in pairs(setGainPts or {}) do newPts[k] = (newPts[k] or 0) + v end
     end
+    for _, a in ipairs(setAlerts or {}) do table.insert(capAlerts, a) end
+    for _, n in ipairs(setNotes or {}) do table.insert(specialNotes, n) end
 
     local delta = newTotal - oldTotal
     local pct = (oldTotal > 0.01) and ((delta / oldTotal) * 100) or nil
@@ -1083,26 +1182,14 @@ function Scorer.CompareItemForMember(link, member, modeOverride, detailed)
         summaryLabel = eq and ("vs " .. eq.name) or "vs Empty Slot"
     end
 
+    -- Dynamic Set-Bonus Scoring & Break Alerts for member (Party Upgrades & Alt Vault)
+    local setLostScore, setGainScore, setLostStats, setGainStats, setLostPts, setGainPts, breaksSet, setAlerts, setNotes =
+        EvaluateSetBonusTransitions(oldSetup, newSetup, member.slots, weights, specCfg, specKey, member.classFile)
+    oldScore = oldScore + (setLostScore or 0)
+    newScore = newScore + (setGainScore or 0)
+
     local delta = newScore - oldScore
     if not detailed and delta <= 0.5 then return nil end
-
-    -- Check if replacing the member's equipped piece could break an active 2pc+ set bonus
-    local breaksSet = nil
-    for _, rep in ipairs(replacedItems) do
-        if rep.setName and rep.setName ~= candidate.setName then
-            local setCnt = 0
-            for _, slLink in pairs(member.slots) do
-                local slItem = slLink and GSF.StatExtractor.Extract(slLink) or nil
-                if slItem and slItem.setName == rep.setName then
-                    setCnt = setCnt + 1
-                end
-            end
-            if setCnt >= 2 then
-                breaksSet = string.format("%s %dpc", rep.setName, setCnt)
-                break
-            end
-        end
-    end
 
     local pct = (oldScore > 0.01) and ((delta / oldScore) * 100) or nil
     if not detailed then
@@ -1126,6 +1213,10 @@ function Scorer.CompareItemForMember(link, member, modeOverride, detailed)
         for st, v in pairs(entry.item.stats or {}) do newStats[st] = (newStats[st] or 0) + v end
         for st, p in pairs(pMap or {}) do newPts[st] = (newPts[st] or 0) + p end
     end
+    for st, v in pairs(setLostStats or {}) do oldStats[st] = (oldStats[st] or 0) + v end
+    for st, p in pairs(setLostPts or {}) do oldPts[st] = (oldPts[st] or 0) + p end
+    for st, v in pairs(setGainStats or {}) do newStats[st] = (newStats[st] or 0) + v end
+    for st, p in pairs(setGainPts or {}) do newPts[st] = (newPts[st] or 0) + p end
 
     local allStats = {}
     for st in pairs(oldStats) do allStats[st] = true end
@@ -1150,10 +1241,9 @@ function Scorer.CompareItemForMember(link, member, modeOverride, detailed)
 
     local verdict = (delta > 0.25 and "UPGRADE") or (delta < -0.25 and "DOWNGRADE") or "SIDEGRADE"
     local capAlerts = {}
-    if breaksSet then
-        table.insert(capAlerts, "Breaks active set bonus (" .. breaksSet .. ")")
-    end
+    for _, a in ipairs(setAlerts or {}) do table.insert(capAlerts, a) end
     local specialNotes = {}
+    for _, n in ipairs(setNotes or {}) do table.insert(specialNotes, n) end
     for _, eff in ipairs(candidate.specialEffects or {}) do
         table.insert(specialNotes, eff)
     end

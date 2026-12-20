@@ -396,7 +396,7 @@ end
 
 function UI.ApplyPresetBounds(presetKey)
     local lvl = GSF.GetPlayerLevel()
-    local below = (GearSimForeverDB and tonumber(GearSimForeverDB.myLvlBelow)) or 6
+    local below = (GearSimForeverDB and tonumber(GearSimForeverDB.myLvlBelow)) or 12
     local above = (GearSimForeverDB and tonumber(GearSimForeverDB.myLvlAbove)) or 6
     gearToGetPreset = presetKey or "MYLVL"
     if gearToGetPreset == "PREBIS" then
@@ -546,7 +546,7 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
         panel._lastViewCharKey = curViewKey
         if gearToGetPreset == "MYLVL" then
             local vLvl = (isAltView and viewSnap and viewSnap.level) or GSF.GetPlayerLevel()
-            local below = (GearSimForeverDB and tonumber(GearSimForeverDB.myLvlBelow)) or 6
+            local below = (GearSimForeverDB and tonumber(GearSimForeverDB.myLvlBelow)) or 12
             local above = (GearSimForeverDB and tonumber(GearSimForeverDB.myLvlAbove)) or 6
             gearToGetMinLvl = math.max(1, vLvl - below)
             gearToGetMaxLvl = (vLvl < 10) and math.max(15, vLvl + above) or math.min(60, vLvl + above)

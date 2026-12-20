@@ -425,14 +425,14 @@ local ACCOUNT_DEFAULTS = {
     hideUnreleasedEnchants = true,
     onlyMyProfessions = false,
     defaultGearPreset = "MYLVL", -- "MYLVL", "UPCOMING", "PREBIS", "BIS60"
-    myLvlBelow = 6,
+    myLvlBelow = 12,
     myLvlAbove = 6,
     maxWhyLines = 4,
     lastSeenVersion = "",
 }
 
 local CHAR_DEFAULTS = {
-    mode = nil, -- nil => auto ("LEVELING" if <60, else "ST")
+    mode = nil, -- nil => auto ("LEVELING" if <50, else "ST" for 50+ Pre-BiS / Pre-Raid prep)
     specOverride = "AUTO",
     offSpec = "OFF",         -- "OFF", "ANY", "PVP", or a specKey (e.g. "HOLY", "PROTECTION")
     customWeights = {},      -- [profileKey] = { STAT = weight, ... }
@@ -522,7 +522,7 @@ function GSF.GetActiveMode()
     if GearSimForeverCharDB and GearSimForeverCharDB.mode then
         return GearSimForeverCharDB.mode
     end
-    if GSF.GetPlayerLevel() < 60 then
+    if GSF.GetPlayerLevel() < 50 then
         return "LEVELING"
     end
     return "ST"

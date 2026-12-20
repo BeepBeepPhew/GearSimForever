@@ -554,7 +554,7 @@ function UI.BuildSettingsTab(f, sidebar)
         SetToggleLabel(settingsPanel.rowMyProf,         GearSimForeverDB.onlyMyProfessions == true)
         SetToggleLabel(settingsPanel.rowVendorSync,     GearSimForeverDB.vendorSync ~= false)
 
-        if not settingsPanel.setBelowBox:HasFocus() then settingsPanel.setBelowBox:SetText(tostring(GearSimForeverDB.myLvlBelow or 6)) end
+        if not settingsPanel.setBelowBox:HasFocus() then settingsPanel.setBelowBox:SetText(tostring(GearSimForeverDB.myLvlBelow or 12)) end
         if not settingsPanel.setAboveBox:HasFocus() then settingsPanel.setAboveBox:SetText(tostring(GearSimForeverDB.myLvlAbove or 6)) end
 
         local curDef = GearSimForeverDB.defaultGearPreset or "MYLVL"

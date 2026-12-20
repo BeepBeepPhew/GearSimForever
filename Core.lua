@@ -432,12 +432,13 @@ local ACCOUNT_DEFAULTS = {
 }
 
 local CHAR_DEFAULTS = {
-    mode = nil, -- nil => auto ("LEVELING" if <50, else "ST" for 50+ Pre-BiS / Pre-Raid prep)
+    mode = nil, -- nil => auto ("LEVELING" if <60, else "ST")
     specOverride = "AUTO",
     offSpec = "OFF",         -- "OFF", "ANY", "PVP", or a specKey (e.g. "HOLY", "PROTECTION")
     customWeights = {},      -- [profileKey] = { STAT = weight, ... }
     savedWeightPresets = {}, -- [presetName] = { STAT = weight, ... }
     wishlist = {},           -- [itemID] = true
+    preBisModeNudgeShown = false, -- One-time Level 50-59 tip suggesting ST mode for Pre-BiS prep
 }
 
 local function ApplyDefaults(target, defaults)
@@ -522,7 +523,7 @@ function GSF.GetActiveMode()
     if GearSimForeverCharDB and GearSimForeverCharDB.mode then
         return GearSimForeverCharDB.mode
     end
-    if GSF.GetPlayerLevel() < 50 then
+    if GSF.GetPlayerLevel() < 60 then
         return "LEVELING"
     end
     return "ST"
@@ -870,6 +871,25 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1)
         end
     elseif event == "PLAYER_ENTERING_WORLD" then
         GSF.FireCallback("GEAR_CHANGED", true)
+        if GearSimForeverCharDB and not GearSimForeverCharDB.preBisModeNudgeShown then
+            local function MaybeNudgePreBis()
+                if not GearSimForeverCharDB or GearSimForeverCharDB.preBisModeNudgeShown then return end
+                local lvl = GSF.GetPlayerLevel()
+                if lvl >= 50 and lvl < 60 and GSF.GetActiveMode() == "LEVELING" then
+                    GearSimForeverCharDB.preBisModeNudgeShown = true
+                    GSF.Print(GSF.ColorText("Level 50+ Tip: ", GSF.COLORS.ACCENT_HEX)
+                        .. "Prepping Pre-BiS / pre-raid gear? Switch to "
+                        .. GSF.ColorText("Single Target (ST)", GSF.COLORS.WHITE_HEX)
+                        .. " mode (" .. GSF.ColorText("/gsf st", GSF.COLORS.YELLOW_HEX)
+                        .. " or the header Mode dropdown) — or stay in Leveling for solo questing.")
+                end
+            end
+            if C_Timer and C_Timer.After then
+                C_Timer.After(2.0, MaybeNudgePreBis)
+            else
+                MaybeNudgePreBis()
+            end
+        end
     elseif event == "PLAYER_EQUIPMENT_CHANGED" then
         GSF.FireCallback("GEAR_CHANGED", true)
     elseif event == "BAG_UPDATE_DELAYED" then
@@ -879,6 +899,17 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1)
     elseif event == "CHARACTER_POINTS_CHANGED" or event == "PLAYER_LEVEL_UP"
         or event == "PLAYER_TALENT_UPDATE" or event == "ACTIVE_TALENT_GROUP_CHANGED" then
         GSF.FireCallback("PROFILE_CHANGED")
+        if event == "PLAYER_LEVEL_UP" and GearSimForeverCharDB and not GearSimForeverCharDB.preBisModeNudgeShown then
+            local newLvl = tonumber(arg1) or GSF.GetPlayerLevel()
+            if newLvl >= 50 and newLvl < 60 and GSF.GetActiveMode() == "LEVELING" then
+                GearSimForeverCharDB.preBisModeNudgeShown = true
+                GSF.Print(GSF.ColorText("Level 50+ Tip: ", GSF.COLORS.ACCENT_HEX)
+                    .. "Prepping Pre-BiS / pre-raid gear? Switch to "
+                    .. GSF.ColorText("Single Target (ST)", GSF.COLORS.WHITE_HEX)
+                    .. " mode (" .. GSF.ColorText("/gsf st", GSF.COLORS.YELLOW_HEX)
+                    .. " or the header Mode dropdown) — or stay in Leveling for solo questing.")
+            end
+        end
     end
 end)
 

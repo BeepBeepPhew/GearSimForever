@@ -7,6 +7,38 @@ local UI = GSF.UI
 -- Structured release notes (newest first)
 GSF.CHANGELOG = {
     {
+        version = "1.1.3",
+        date    = "2026-12-20",
+        summary = "Dynamic Set Bonus scoring, Leveling sustain rebalance, Mage AoE Leveling preset, Alt Tooltip Level Window, and WoWSims Forever v1.0.106 DB sync.",
+        sections = {
+            {
+                heading = "Added",
+                color   = "38f294",
+                items   = {
+                    "Dynamic Set Bonus Scoring: Automatically parses and scores passive (N) Set: stat bonuses whenever equipping or replacing a set piece activates or breaks a threshold (1 -> 2, 2 -> 1, etc.), while still flagging non-stat/proc set bonuses with [breaks set].",
+                    "Alt Tooltip Upgrade Level Window (Settings -> Alt Vault & Tooltip Tracking): Configurable level lookahead (Now (+0) / +5 / +8 / +12 / Any Level; default +8 Levels) so high-level BoEs don't spam low-level alts, with muted [Lvl X] tags for future-level BoEs.",
+                    "Mage AoE Leveling (Blizzard) Preset: New 1-click Stat Weights -> Presets build for Mages targeting Leveling mode (Intellect, Stamina, Spirit, MP5, Armor, and Wand DPS).",
+                    "Level 50+ Pre-BiS Tip Badge: Subtle amber '!' badge on the header Mode dropdown for Level 50-59 characters in Leveling mode (Left-Click switches to Single Target for Pre-BiS prep; Right-Click dismisses).",
+                },
+            },
+            {
+                heading = "Improved",
+                color   = "38d6e8",
+                items   = {
+                    "Leveling Sustain vs. Survivability Rebalance: Spirit now leads for Priest leveling, Intellect/Spirit beat Stamina for ranged BM/MM Hunter, missing Spirit/MP5/Int sustain stats were filled in across Mage/Paladin/Shaman/Druid/Rogue, and Prot Warrior/Paladin Leveling trimmed Armor (0.12 -> 0.07) while bumping Defense (1.40 -> 1.70).",
+                    "Pre-BiS Hit Cap & Wider Default Gear to Get Range: ST and AoE modes now use the full raid Hit Cap at Level 50-59 (Leveling stays 5%), and default My Level (-/+) range widened to -12 / +6 so strong lower-level dungeon blues remain visible.",
+                },
+            },
+            {
+                heading = "Updated",
+                color   = "38d6e8",
+                items   = {
+                    "WoWSims Forever v1.0.106 Database Sync: Refreshed GearDB (5,765 items, +119 items including Council of Thorns raid loot, tier set boss token mappings, and latest item hotfixes).",
+                },
+            },
+        },
+    },
+    {
         version = "1.1.2",
         date    = "2026-12-19",
         summary = "Off-spec upgrades in Gear -> Bags & Bank, live Mode & Weight Rationale card + Guide breakdown, and WoWSims Forever v1.0.100 sync.",

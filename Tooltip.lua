@@ -198,9 +198,13 @@ local function AppendAltUpgradeLines(tooltip, altUps)
         local a = altUps[i]
         local cHex = GetClassHex(a.classFile)
         local pStr = a.pct and (" (" .. GSF.FormatSigned(a.pct, 0) .. "%)") or ""
+        local lvlStr = (a.reqLevel and a.level and a.reqLevel > a.level)
+            and GSF.ColorText(" [Lvl " .. a.reqLevel .. "]", GSF.COLORS.MUTED_HEX)
+            or ""
         table.insert(parts,
             GSF.ColorText(a.name, cHex)
             .. " " .. GSF.ColorText(GSF.FormatSigned(a.delta, 1) .. pStr, GSF.COLORS.GREEN_HEX)
+            .. lvlStr
         )
     end
     tooltip:AddLine(
@@ -213,9 +217,10 @@ local function GetOrComputeTooltipData(link, mode, specKey)
     local strip = (not GearSimForeverDB) or (GearSimForeverDB.stripEnchants ~= false)
     local showCrossModes = (not GearSimForeverDB) or (GearSimForeverDB.showBothModesInTooltip ~= false)
     local showAltUps = (GearSimForeverDB and GearSimForeverDB.showAltUpgradesInTooltip == true)
+    local altMaxDiff = (GearSimForeverDB and GearSimForeverDB.altUpgradeMaxLevelDiff ~= nil) and tostring(GearSimForeverDB.altUpgradeMaxLevelDiff) or "8"
     local offSpec = (GSF.GetOffSpecTarget and GSF.GetOffSpecTarget()) or "OFF"
     local evalLink = strip and (GSF.StatExtractor.StripEnchantFromLink(link) or link) or link
-    local key = evalLink .. "|" .. mode .. "|" .. specKey .. "|" .. (strip and "S" or "E") .. "|" .. (showCrossModes and "M" or "m") .. "|" .. (showAltUps and "A" or "a") .. "|" .. offSpec
+    local key = evalLink .. "|" .. mode .. "|" .. specKey .. "|" .. (strip and "S" or "E") .. "|" .. (showCrossModes and "M" or "m") .. "|" .. (showAltUps and ("A" .. altMaxDiff) or "a") .. "|" .. offSpec
     local cached = tipCache[key]
     if cached then
         return cached

@@ -352,6 +352,14 @@ function UI.Refresh(updateModel)
     end
     f.modeBtn.label:SetText(isAlt and GSF.ColorText(modeLabel, GSF.COLORS.MUTED_HEX) or modeLabel)
     if f.modeBtn.icon then f.modeBtn.icon:SetTexture(MODE_ICONS[mode] or SPEC_ICONS.AUTO) end
+    if f.modeNudgeBadge then
+        local lvl = GSF.GetPlayerLevel()
+        local showNudge = (not isAlt)
+            and lvl >= 50 and lvl < 60
+            and mode == "LEVELING"
+            and not (GearSimForeverCharDB and GearSimForeverCharDB.preBisModeNudgeDismissed)
+        f.modeNudgeBadge:SetShown(showNudge)
+    end
     local specText = (isAuto and "Auto: " or "") .. ((specCfg and specCfg.label) or specKey)
     f.specBtn.label:SetText(isAlt and GSF.ColorText(specText, GSF.COLORS.MUTED_HEX) or specText)
     if f.specBtn.icon then f.specBtn.icon:SetTexture(GetSpecIcon(classFile, specKey)) end
@@ -484,6 +492,52 @@ local function CreateMainFrame()
 
     f.modeBtn = CreateHeaderDropdownBtn(134, "Single Target", function(self) OpenModeDropdown(self) end)
     f.modeBtn:SetPoint("LEFT", modeHit, "RIGHT", 4, 0)
+
+    -- Compact amber '!' badge on Mode dropdown for Level 50-59 players still in Leveling mode
+    local nudge = CreateFrame("Button", nil, topBar, "BackdropTemplate")
+    nudge:SetSize(16, 16)
+    nudge:SetPoint("TOPRIGHT", f.modeBtn, "TOPRIGHT", 6, 6)
+    nudge:SetFrameLevel(f.modeBtn:GetFrameLevel() + 5)
+    nudge:SetBackdrop({
+        bgFile   = "Interface\\Buttons\\WHITE8X8",
+        edgeFile = "Interface\\Buttons\\WHITE8X8",
+        edgeSize = 1,
+    })
+    nudge:SetBackdropColor(0.95, 0.68, 0.14, 0.98)
+    nudge:SetBackdropBorderColor(0.10, 0.08, 0.04, 1)
+    nudge.txt = nudge:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    nudge.txt:SetPoint("CENTER", 0, 0)
+    nudge.txt:SetText("|cff12100a!|r")
+    nudge:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    nudge:SetScript("OnClick", function(self, btn)
+        if GearSimForeverCharDB then
+            GearSimForeverCharDB.preBisModeNudgeDismissed = true
+        end
+        GameTooltip:Hide()
+        if btn == "RightButton" then
+            self:Hide()
+        else
+            GSF.SetActiveMode("ST")
+        end
+    end)
+    nudge:SetScript("OnEnter", function(self)
+        self:SetBackdropColor(1.0, 0.80, 0.24, 1)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine("Level 50+ Pre-BiS Tip", 1.0, 0.82, 0.25)
+        GameTooltip:AddLine(
+            "You're Level 50+ — most players start collecting Pre-BiS & pre-raid gear around now.\n\n"
+            .. "|cff44dd66Left-Click:|r Switch to Single Target (ST) mode\n"
+            .. "|cff9aa5b1Right-Click:|r Dismiss (stay in Leveling)",
+            0.86, 0.90, 0.94, true
+        )
+        GameTooltip:Show()
+    end)
+    nudge:SetScript("OnLeave", function(self)
+        self:SetBackdropColor(0.95, 0.68, 0.14, 0.98)
+        GameTooltip:Hide()
+    end)
+    nudge:Hide()
+    f.modeNudgeBadge = nudge
 
     local specHit = CreateFrame("Frame", nil, topBar)
     specHit:SetSize(32, 24)

@@ -252,6 +252,221 @@ local CLASS_NAME_TO_FILE = {
     priest = "PRIEST", shaman = "SHAMAN", mage = "MAGE", warlock = "WARLOCK", druid = "DRUID",
 }
 
+local SCHOOL_SP_KEYS = {
+    shadow = "SHADOW_SP", fire = "FIRE_SP", frost = "FROST_SP",
+    arcane = "ARCANE_SP", nature = "NATURE_SP", holy = "HOLY_SP",
+}
+
+local function IsTemporaryOrProcLine(lower)
+    return lower:find("for %d+%s*sec")
+        or lower:find("when struck")
+        or lower:find("when hit")
+        or lower:find("have a chance")
+        or lower:find("has a %d*%%?%s*chance")
+        or lower:find("chance on ")
+        or lower:find("on melee")
+        or lower:find("on spell")
+        or lower:find("on ranged")
+end
+
+-- Parse a passive Equip: or (N) Set: stat line into targetStats; returns true if any stat matched.
+local function ParsePassiveStatLine(lower, targetStats)
+    local matchedStat = false
+
+    -- 1. Split Healing + Damage ("Increases healing done by up to 67 and damage done by up to 22 for all magical spells and effects.")
+    local splitHeal, splitDmg = lower:match("healing done by up to (%d+) and damage done by up to (%d+)")
+    if splitHeal and splitDmg then
+        local hVal, dVal = tonumber(splitHeal), tonumber(splitDmg)
+        targetStats.HEAL = math.max(targetStats.HEAL or 0, hVal or 0)
+        targetStats.SP   = math.max(targetStats.SP   or 0, dVal or 0)
+        matchedStat = true
+    end
+
+    -- 2. Combined Spell Damage & Healing ("Increases damage and healing done by magical spells and effects by up to 22.")
+    if not matchedStat then
+        local spVal = lower:match("damage and healing done by magical spells.-by up to (%d+)")
+                   or lower:match("increases spell power by (%d+)")
+        if spVal then
+            local val = tonumber(spVal)
+            if val then
+                targetStats.SP   = math.max(targetStats.SP   or 0, val)
+                targetStats.HEAL = math.max(targetStats.HEAL or 0, val)
+            end
+            matchedStat = true
+        end
+    end
+
+    -- 2b. Pure Spell Damage ("Increases damage done by magical spells and effects by up to 9.")
+    if not matchedStat then
+        local pureDmg = lower:match("increases damage done by magical spells.-by up to (%d+)")
+        if pureDmg then
+            local val = tonumber(pureDmg)
+            if val then
+                targetStats.SP = math.max(targetStats.SP or 0, val)
+            end
+            matchedStat = true
+        end
+    end
+
+    -- 3. Pure Healing ("Increases healing done by spells and effects by up to 44.")
+    if not matchedStat then
+        local healVal = lower:match("increases healing done by spells.-by up to (%d+)")
+        if healVal then
+            targetStats.HEAL = math.max(targetStats.HEAL or 0, tonumber(healVal) or 0)
+            matchedStat = true
+        end
+    end
+
+    -- 4. School-specific spell damage (single or dual school, e.g. "Shadow spells" or "Frost and Shadow spells")
+    if not matchedStat then
+        local dualA, dualB, dualVal = lower:match("damage done by (%a+) and (%a+) spells and effects by up to (%d+)")
+        if dualA and dualB and dualVal then
+            local v = tonumber(dualVal)
+            local kA, kB = SCHOOL_SP_KEYS[dualA], SCHOOL_SP_KEYS[dualB]
+            if v and (kA or kB) then
+                if kA then targetStats[kA] = math.max(targetStats[kA] or 0, v) end
+                if kB then targetStats[kB] = math.max(targetStats[kB] or 0, v) end
+                matchedStat = true
+            end
+        else
+            local scName, scVal = lower:match("damage done by (%a+) spells and effects by up to (%d+)")
+            local scKey = scName and SCHOOL_SP_KEYS[scName]
+            if scKey and scVal then
+                local v = tonumber(scVal)
+                if v then
+                    targetStats[scKey] = math.max(targetStats[scKey] or 0, v)
+                    matchedStat = true
+                end
+            end
+        end
+    end
+
+    -- 5. Hit % ("Improves your chance to hit with spells by 1%." vs physical/generic "chance to hit by 1%.")
+    local hitPct = lower:match("chance to hit.-by (%d+%.?%d*)%%")
+    if hitPct then
+        local v = tonumber(hitPct) or 0
+        if lower:find("with spells") or lower:find("spell hit") then
+            targetStats.SPELL_HIT = math.max(targetStats.SPELL_HIT or 0, v)
+        else
+            targetStats.HIT = math.max(targetStats.HIT or 0, v)
+        end
+        matchedStat = true
+    end
+
+    -- 6. Crit % ("Improves your chance to get a critical strike with spells by 1%." vs physical/generic)
+    local critPct = lower:match("critical strike.-by (%d+%.?%d*)%%")
+    if critPct then
+        local v = tonumber(critPct) or 0
+        if lower:find("with spells") or lower:find("spell critical") then
+            targetStats.SPELL_CRIT = math.max(targetStats.SPELL_CRIT or 0, v)
+        else
+            targetStats.CRIT = math.max(targetStats.CRIT or 0, v)
+        end
+        matchedStat = true
+    end
+
+    -- 7. Haste % ("Increases your attack and casting speed by 1%." — NEVER match mount/movement/run/swim speed!)
+    if not (lower:find("mount speed") or lower:find("movement speed") or lower:find("run speed") or lower:find("swim speed")) then
+        local hastePct = lower:match("attack and casting speed by (%d+%.?%d*)%%")
+                      or lower:match("attack speed by (%d+%.?%d*)%%")
+                      or lower:match("casting speed by (%d+%.?%d*)%%")
+                      or lower:match("haste.-by (%d+%.?%d*)%%")
+        if hastePct then
+            targetStats.HASTE = math.max(targetStats.HASTE or 0, tonumber(hastePct) or 0)
+            matchedStat = true
+        end
+    end
+
+    -- 8. Attack Power / Ranged AP / Feral AP (exclude situational Undead/Demon AP!)
+    local isSituationalAP = lower:find("when fighting") or lower:find("against ")
+    if not isSituationalAP then
+        if lower:find("forms only") or lower:find("cat, bear") then
+            local fapVal = lower:match("%+(%d+) attack power") or lower:match("attack power by (%d+)")
+            if fapVal then
+                targetStats.FERAL_AP = math.max(targetStats.FERAL_AP or 0, tonumber(fapVal) or 0)
+                matchedStat = true
+            end
+        else
+            local rapVal = lower:match("ranged attack power by (%d+)") or lower:match("%+(%d+) ranged attack power")
+            if rapVal then
+                targetStats.RAP = math.max(targetStats.RAP or 0, tonumber(rapVal) or 0)
+                matchedStat = true
+            else
+                local apVal = lower:match("attack power by (%d+)") or lower:match("%+(%d+) attack power")
+                if apVal then
+                    targetStats.AP = math.max(targetStats.AP or 0, tonumber(apVal) or 0)
+                    matchedStat = true
+                end
+            end
+        end
+    end
+
+    -- 9. MP5 ("Restores 5 Mana per 5 sec.")
+    local mp5Val = lower:match("restores (%d+) mana per 5 sec")
+    if mp5Val then
+        targetStats.MP5 = math.max(targetStats.MP5 or 0, tonumber(mp5Val) or 0)
+        matchedStat = true
+    end
+
+    -- 10. Defense / Dodge / Parry / Block % / Block Value / Armor
+    local defVal = lower:match("increased defense %+(%d+)") or lower:match("increases defense by (%d+)") or lower:match("%+(%d+) defense")
+    if defVal then
+        targetStats.DEFENSE = math.max(targetStats.DEFENSE or 0, tonumber(defVal) or 0)
+        matchedStat = true
+    end
+    local dodgeVal = lower:match("chance to dodge.-by (%d+%.?%d*)%%")
+    if dodgeVal then
+        targetStats.DODGE = math.max(targetStats.DODGE or 0, tonumber(dodgeVal) or 0)
+        matchedStat = true
+    end
+    local parryVal = lower:match("chance to parry.-by (%d+%.?%d*)%%")
+    if parryVal then
+        targetStats.PARRY = math.max(targetStats.PARRY or 0, tonumber(parryVal) or 0)
+        matchedStat = true
+    end
+    local blkPct = lower:match("chance to block.-by (%d+%.?%d*)%%")
+    if blkPct then
+        targetStats.BLOCK_CHANCE = math.max(targetStats.BLOCK_CHANCE or 0, tonumber(blkPct) or 0)
+        matchedStat = true
+    end
+    local bvVal = lower:match("block value.-by (%d+)")
+    if bvVal then
+        targetStats.BLOCK_VALUE = math.max(targetStats.BLOCK_VALUE or 0, tonumber(bvVal) or 0)
+        matchedStat = true
+    end
+    local armVal = lower:match("%+(%d+) armor") or lower:match("increases armor by (%d+)")
+    if armVal then
+        targetStats.ARMOR = math.max(targetStats.ARMOR or 0, tonumber(armVal) or 0)
+        matchedStat = true
+    end
+
+    -- 11. Flat primary stats & resistances (common on Classic / Forever set bonuses)
+    local flatMap = {
+        { pat = "%+(%d+) strength",  key = "STR" },
+        { pat = "%+(%d+) agility",   key = "AGI" },
+        { pat = "%+(%d+) stamina",   key = "STA" },
+        { pat = "%+(%d+) intellect", key = "INT" },
+        { pat = "%+(%d+) spirit",    key = "SPI" },
+    }
+    for _, entry in ipairs(flatMap) do
+        local fv = lower:match(entry.pat)
+        if fv then
+            targetStats[entry.key] = math.max(targetStats[entry.key] or 0, tonumber(fv) or 0)
+            matchedStat = true
+        end
+    end
+    local allRes = lower:match("%+(%d+) to all resistances") or lower:match("all resistances by (%d+)")
+    if allRes then
+        local rv = tonumber(allRes) or 0
+        for _, rk in ipairs({ "FIRE_RES", "NATURE_RES", "FROST_RES", "SHADOW_RES", "ARCANE_RES" }) do
+            targetStats[rk] = math.max(targetStats[rk] or 0, rv)
+        end
+        matchedStat = true
+    end
+
+    return matchedStat
+end
+
 local function ParseTooltipData(link, result)
     if not (C_TooltipInfo and C_TooltipInfo.GetHyperlink) then
         return
@@ -353,196 +568,36 @@ local function ParseTooltipData(link, result)
             end
         end
 
-        -- Parse Equip: / Use: / Chance on hit: lines (CASE-INSENSITIVE!)
+        -- Parse Equip: / (N) Set: / Use: / Chance on hit: lines (CASE-INSENSITIVE!)
         if lower:find("^equip:") then
             -- Never parse temporary/conditional Equip: procs (e.g. Argent Defender's "50% block for 10 sec"
             -- or "have a chance to increase ... for X sec") as permanent passive stats!
-            local isProcEquip = lower:find("for %d+%s*sec")
-                or lower:find("when struck")
-                or lower:find("when hit")
-                or lower:find("have a chance")
-                or lower:find("has a %d*%%?%s*chance")
-                or lower:find("chance on ")
-                or lower:find("on melee")
-                or lower:find("on spell")
-                or lower:find("on ranged")
-
-            if isProcEquip then
+            if IsTemporaryOrProcLine(lower) then
                 table.insert(result.specialEffects, left)
             else
-                local matchedStat = false
-
-            -- 1. Split Healing + Damage ("Increases healing done by up to 67 and damage done by up to 22 for all magical spells and effects.")
-            local splitHeal, splitDmg = lower:match("healing done by up to (%d+) and damage done by up to (%d+)")
-            if splitHeal and splitDmg then
-                local hVal, dVal = tonumber(splitHeal), tonumber(splitDmg)
-                result.stats.HEAL = math.max(result.stats.HEAL or 0, hVal or 0)
-                result.stats.SP   = math.max(result.stats.SP   or 0, dVal or 0)
-                matchedStat = true
-            end
-
-            -- 2. Combined Spell Damage & Healing ("Increases damage and healing done by magical spells and effects by up to 22.")
-            if not matchedStat then
-                local spVal = lower:match("damage and healing done by magical spells.-by up to (%d+)")
-                           or lower:match("increases spell power by (%d+)")
-                if spVal then
-                    local val = tonumber(spVal)
-                    if val then
-                        result.stats.SP   = math.max(result.stats.SP   or 0, val)
-                        result.stats.HEAL = math.max(result.stats.HEAL or 0, val)
-                    end
-                    matchedStat = true
+                local matchedStat = ParsePassiveStatLine(lower, result.stats)
+                if not matchedStat then
+                    table.insert(result.specialEffects, left)
                 end
             end
-
-            -- 2b. Pure Spell Damage ("Increases damage done by magical spells and effects by up to 9.")
-            if not matchedStat then
-                local pureDmg = lower:match("increases damage done by magical spells.-by up to (%d+)")
-                if pureDmg then
-                    local val = tonumber(pureDmg)
-                    if val then
-                        result.stats.SP = math.max(result.stats.SP or 0, val)
-                    end
-                    matchedStat = true
+        elseif lower:find("^%(%d+%)%s*set:") then
+            local reqStr, bodyText = left:match("^%((%d+)%)%s*[Ss][Ee][Tt]:%s*(.+)$")
+            local reqNum = tonumber(reqStr)
+            if reqNum and bodyText and bodyText ~= "" then
+                local bodyLower = bodyText:lower()
+                local bonusStats = {}
+                local hasStats = false
+                if not IsTemporaryOrProcLine(bodyLower) then
+                    hasStats = ParsePassiveStatLine(bodyLower, bonusStats)
                 end
+                table.insert(result.setBonuses, {
+                    req       = reqNum,
+                    stats     = bonusStats,
+                    hasStats  = hasStats,
+                    text      = left,
+                    shortText = bodyText,
+                })
             end
-
-            -- 3. Pure Healing ("Increases healing done by spells and effects by up to 44.")
-            if not matchedStat then
-                local healVal = lower:match("increases healing done by spells.-by up to (%d+)")
-                if healVal then
-                    result.stats.HEAL = math.max(result.stats.HEAL or 0, tonumber(healVal) or 0)
-                    matchedStat = true
-                end
-            end
-
-            -- 4. School-specific spell damage (single or dual school, e.g. "Shadow spells" or "Frost and Shadow spells")
-            if not matchedStat then
-                local dualA, dualB, dualVal = lower:match("damage done by (%a+) and (%a+) spells and effects by up to (%d+)")
-                local SCHOOL_KEYS = {
-                    shadow = "SHADOW_SP", fire = "FIRE_SP", frost = "FROST_SP",
-                    arcane = "ARCANE_SP", nature = "NATURE_SP", holy = "HOLY_SP",
-                }
-                if dualA and dualB and dualVal then
-                    local v = tonumber(dualVal)
-                    local kA, kB = SCHOOL_KEYS[dualA], SCHOOL_KEYS[dualB]
-                    if v and (kA or kB) then
-                        if kA then result.stats[kA] = math.max(result.stats[kA] or 0, v) end
-                        if kB then result.stats[kB] = math.max(result.stats[kB] or 0, v) end
-                        matchedStat = true
-                    end
-                else
-                    local scName, scVal = lower:match("damage done by (%a+) spells and effects by up to (%d+)")
-                    local scKey = scName and SCHOOL_KEYS[scName]
-                    if scKey and scVal then
-                        local v = tonumber(scVal)
-                        if v then
-                            result.stats[scKey] = math.max(result.stats[scKey] or 0, v)
-                            matchedStat = true
-                        end
-                    end
-                end
-            end
-
-            -- 5. Hit % ("Improves your chance to hit with spells by 1%." vs physical/generic "chance to hit by 1%.")
-            local hitPct = lower:match("chance to hit.-by (%d+%.?%d*)%%")
-            if hitPct then
-                local v = tonumber(hitPct) or 0
-                if lower:find("with spells") or lower:find("spell hit") then
-                    result.stats.SPELL_HIT = math.max(result.stats.SPELL_HIT or 0, v)
-                else
-                    result.stats.HIT = math.max(result.stats.HIT or 0, v)
-                end
-                matchedStat = true
-            end
-
-            -- 6. Crit % ("Improves your chance to get a critical strike with spells by 1%." vs physical/generic)
-            local critPct = lower:match("critical strike.-by (%d+%.?%d*)%%")
-            if critPct then
-                local v = tonumber(critPct) or 0
-                if lower:find("with spells") or lower:find("spell critical") then
-                    result.stats.SPELL_CRIT = math.max(result.stats.SPELL_CRIT or 0, v)
-                else
-                    result.stats.CRIT = math.max(result.stats.CRIT or 0, v)
-                end
-                matchedStat = true
-            end
-
-            -- 7. Haste % ("Increases your attack and casting speed by 1%." — NEVER match mount/movement/run/swim speed!)
-            if not (lower:find("mount speed") or lower:find("movement speed") or lower:find("run speed") or lower:find("swim speed")) then
-                local hastePct = lower:match("attack and casting speed by (%d+%.?%d*)%%")
-                              or lower:match("attack speed by (%d+%.?%d*)%%")
-                              or lower:match("casting speed by (%d+%.?%d*)%%")
-                              or lower:match("haste.-by (%d+%.?%d*)%%")
-                if hastePct then
-                    result.stats.HASTE = math.max(result.stats.HASTE or 0, tonumber(hastePct) or 0)
-                    matchedStat = true
-                end
-            end
-
-            -- 8. Attack Power / Ranged AP / Feral AP (exclude situational Undead/Demon AP!)
-            local isSituationalAP = lower:find("when fighting") or lower:find("against ")
-            if not isSituationalAP then
-                if lower:find("forms only") or lower:find("cat, bear") then
-                    local fapVal = lower:match("%+(%d+) attack power") or lower:match("attack power by (%d+)")
-                    if fapVal then
-                        result.stats.FERAL_AP = math.max(result.stats.FERAL_AP or 0, tonumber(fapVal) or 0)
-                        matchedStat = true
-                    end
-                else
-                    local rapVal = lower:match("ranged attack power by (%d+)")
-                    if rapVal then
-                        result.stats.RAP = math.max(result.stats.RAP or 0, tonumber(rapVal) or 0)
-                        matchedStat = true
-                    else
-                        local apVal = lower:match("attack power by (%d+)") or lower:match("%+(%d+) attack power")
-                        if apVal then
-                            result.stats.AP = math.max(result.stats.AP or 0, tonumber(apVal) or 0)
-                            matchedStat = true
-                        end
-                    end
-                end
-            end
-
-            -- 9. MP5 ("Restores 5 Mana per 5 sec.")
-            local mp5Val = lower:match("restores (%d+) mana per 5 sec")
-            if mp5Val then
-                result.stats.MP5 = math.max(result.stats.MP5 or 0, tonumber(mp5Val) or 0)
-                matchedStat = true
-            end
-
-            -- 10. Defense / Dodge / Parry / Block % / Block Value
-            local defVal = lower:match("increased defense %+(%d+)")
-            if defVal then
-                result.stats.DEFENSE = math.max(result.stats.DEFENSE or 0, tonumber(defVal) or 0)
-                matchedStat = true
-            end
-            local dodgeVal = lower:match("chance to dodge.-by (%d+%.?%d*)%%")
-            if dodgeVal then
-                result.stats.DODGE = math.max(result.stats.DODGE or 0, tonumber(dodgeVal) or 0)
-                matchedStat = true
-            end
-            local parryVal = lower:match("chance to parry.-by (%d+%.?%d*)%%")
-            if parryVal then
-                result.stats.PARRY = math.max(result.stats.PARRY or 0, tonumber(parryVal) or 0)
-                matchedStat = true
-            end
-            local blkPct = lower:match("chance to block.-by (%d+%.?%d*)%%")
-            if blkPct then
-                result.stats.BLOCK_CHANCE = math.max(result.stats.BLOCK_CHANCE or 0, tonumber(blkPct) or 0)
-                matchedStat = true
-            end
-            local bvVal = lower:match("block value.-by (%d+)")
-            if bvVal then
-                result.stats.BLOCK_VALUE = math.max(result.stats.BLOCK_VALUE or 0, tonumber(bvVal) or 0)
-                matchedStat = true
-            end
-
-            -- 11. Unparsed Equip proc -> record transparently
-            if not matchedStat then
-                table.insert(result.specialEffects, left)
-            end
-            end -- not isProcEquip
         elseif lower:find("^use:") then
             local evaluated = ParseOnUseEffect(lower, result)
             if not evaluated then
@@ -666,6 +721,7 @@ function SE.Extract(link, forceIncludeEnchants)
         weaponMin        = nil,
         weaponMax        = nil,
         stats            = {},
+        setBonuses       = {},
         specialEffects   = {},
         evaluatedEffects = {},
     }

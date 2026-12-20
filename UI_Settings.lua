@@ -446,7 +446,31 @@ function UI.BuildSettingsTab(f, sidebar)
         end)
     settingsPanel.rowAltTooltip:SetPoint("TOPRIGHT", -12, -36)
 
-    settingsPanel.rowCrossFactionAlts = CreateToggleRow(altCard, -72, "Show Opposite-Faction Alts in Switcher & List",
+    local ALT_LVL_DIFF_OPTIONS = {
+        { diff = 0,  label = "Now (+0)",  hex = GSF.COLORS.GREEN_HEX },
+        { diff = 5,  label = "+5 Levels", hex = GSF.COLORS.ACCENT_HEX },
+        { diff = 8,  label = "+8 Levels", hex = GSF.COLORS.ACCENT_HEX },
+        { diff = 12, label = "+12 Levels", hex = GSF.COLORS.AMBER_HEX },
+        { diff = -1, label = "Any Level", hex = GSF.COLORS.MUTED_HEX },
+    }
+    settingsPanel.ALT_LVL_DIFF_OPTIONS = ALT_LVL_DIFF_OPTIONS
+    settingsPanel.rowAltMaxLevel = CreateToggleRow(altCard, -72, "Alt Tooltip Upgrade Level Window",
+        "Alt Tooltip Upgrade Level Window", "Limits how many levels above an alt's current level an unbound BoE can be and still trigger an 'Alt upgrade:' tooltip alert. Prevents high-level BoEs from spamming low-level alts that will likely outgear them first.",
+        function()
+            local cur = (GearSimForeverDB.altUpgradeMaxLevelDiff ~= nil) and tonumber(GearSimForeverDB.altUpgradeMaxLevelDiff) or 8
+            local idx = 3
+            for i, opt in ipairs(ALT_LVL_DIFF_OPTIONS) do
+                if opt.diff == cur then idx = i break end
+            end
+            local nextOpt = ALT_LVL_DIFF_OPTIONS[(idx % #ALT_LVL_DIFF_OPTIONS) + 1]
+            GearSimForeverDB.altUpgradeMaxLevelDiff = nextOpt.diff
+            GSF.FireCallback("SETTINGS_CHANGED")
+            f.RefreshSettingsTab()
+        end)
+    settingsPanel.rowAltMaxLevel:SetPoint("TOPRIGHT", -12, -72)
+    settingsPanel.rowAltMaxLevel.btn:SetWidth(96)
+
+    settingsPanel.rowCrossFactionAlts = CreateToggleRow(altCard, -108, "Show Opposite-Faction Alts in Switcher & List",
         "Show Opposite-Faction Alts (Opt-In)", "When OFF (default), only characters of your current faction appear in the Character Switcher and the list below. Note: BoE upgrade pulling and tooltip alerts are always same-faction only.",
         function()
             GearSimForeverDB.showCrossFactionAlts = not (GearSimForeverDB.showCrossFactionAlts == true)
@@ -457,16 +481,16 @@ function UI.BuildSettingsTab(f, sidebar)
             GSF.FireCallback("VAULT_UPDATED")
             f.RefreshSettingsTab()
         end)
-    settingsPanel.rowCrossFactionAlts:SetPoint("TOPRIGHT", -12, -72)
+    settingsPanel.rowCrossFactionAlts:SetPoint("TOPRIGHT", -12, -108)
 
     altCard.note = altCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    altCard.note:SetPoint("TOPLEFT", 14, -110)
+    altCard.note:SetPoint("TOPLEFT", 14, -146)
     altCard.note:SetWidth(602); altCard.note:SetJustifyH("LEFT")
     altCard.note:SetText(GSF.ColorText("Choose which alts receive tooltip upgrade alerts. Unchecked alts (e.g. bank mules) still supply BoEs to Gear -> Alts.", GSF.COLORS.MUTED_HEX))
 
     altCard.rows = {}
     altCard.emptyTxt = altCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    altCard.emptyTxt:SetPoint("TOPLEFT", 14, -140)
+    altCard.emptyTxt:SetPoint("TOPLEFT", 14, -176)
     altCard.emptyTxt:SetText(GSF.ColorText("Log into your other characters on this realm to populate the Alt Vault.", GSF.COLORS.MUTED_HEX))
     altCard.emptyTxt:Hide()
 
@@ -530,7 +554,7 @@ function UI.BuildSettingsTab(f, sidebar)
         SetToggleLabel(settingsPanel.rowMyProf,         GearSimForeverDB.onlyMyProfessions == true)
         SetToggleLabel(settingsPanel.rowVendorSync,     GearSimForeverDB.vendorSync ~= false)
 
-        if not settingsPanel.setBelowBox:HasFocus() then settingsPanel.setBelowBox:SetText(tostring(GearSimForeverDB.myLvlBelow or 6)) end
+        if not settingsPanel.setBelowBox:HasFocus() then settingsPanel.setBelowBox:SetText(tostring(GearSimForeverDB.myLvlBelow or 12)) end
         if not settingsPanel.setAboveBox:HasFocus() then settingsPanel.setAboveBox:SetText(tostring(GearSimForeverDB.myLvlAbove or 6)) end
 
         local curDef = GearSimForeverDB.defaultGearPreset or "MYLVL"
@@ -544,6 +568,14 @@ function UI.BuildSettingsTab(f, sidebar)
         if settingsPanel.rowAltTooltip then
             SetToggleLabel(settingsPanel.rowAltTooltip, GearSimForeverDB.showAltUpgradesInTooltip == true)
         end
+        if settingsPanel.rowAltMaxLevel and settingsPanel.ALT_LVL_DIFF_OPTIONS then
+            local curDiff = (GearSimForeverDB.altUpgradeMaxLevelDiff ~= nil) and tonumber(GearSimForeverDB.altUpgradeMaxLevelDiff) or 8
+            local opt = settingsPanel.ALT_LVL_DIFF_OPTIONS[3]
+            for _, o in ipairs(settingsPanel.ALT_LVL_DIFF_OPTIONS) do
+                if o.diff == curDiff then opt = o break end
+            end
+            settingsPanel.rowAltMaxLevel.btn.label:SetText(GSF.ColorText(opt.label, opt.hex))
+        end
         if settingsPanel.rowCrossFactionAlts then
             SetToggleLabel(settingsPanel.rowCrossFactionAlts, GearSimForeverDB.showCrossFactionAlts == true)
         end
@@ -552,8 +584,8 @@ function UI.BuildSettingsTab(f, sidebar)
             for _, r in ipairs(settingsPanel.altCard.rows) do r:Hide() end
             if #chars == 0 then
                 settingsPanel.altCard.emptyTxt:Show()
-                settingsPanel.altCard:SetHeight(170)
-                child:SetHeight(740)
+                settingsPanel.altCard:SetHeight(206)
+                child:SetHeight(776)
             else
                 settingsPanel.altCard.emptyTxt:Hide()
                 for idx, ch in ipairs(chars) do
@@ -599,7 +631,7 @@ function UI.BuildSettingsTab(f, sidebar)
                     end
 
                     row:ClearAllPoints()
-                    row:SetPoint("TOPLEFT", 12, -136 - ((idx - 1) * 30))
+                    row:SetPoint("TOPLEFT", 12, -172 - ((idx - 1) * 30))
                     row._charName = ch.name
                     row._tracked = ch.trackUpgrades == true
 
@@ -630,7 +662,7 @@ function UI.BuildSettingsTab(f, sidebar)
                     row.delBtn:SetShown(not ch.isSelf)
                     row:Show()
                 end
-                local cardH = 144 + (#chars * 30)
+                local cardH = 180 + (#chars * 30)
                 settingsPanel.altCard:SetHeight(cardH)
                 child:SetHeight(564 + cardH + 16)
             end

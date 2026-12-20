@@ -2,7 +2,7 @@
 local ADDON_NAME, GSF = ...
 _G.GearSimForever = GSF
 
-GSF.VERSION = "1.1.2"
+GSF.VERSION = "1.1.3"
 GSF.ADDON_NAME = ADDON_NAME
 
 -- 5 selectable UI themes with crests & ornamental art (live-swappable in Settings)
@@ -407,6 +407,7 @@ local ACCOUNT_DEFAULTS = {
     showBothModesInTooltip = true,
     showPartyUpgrades = true,
     showAltUpgradesInTooltip = false, -- Opt-in: show unbound BoE upgrades for tracked alts in tooltips
+    altUpgradeMaxLevelDiff = 8,       -- Max levels above alt's current level for tooltip BoE alerts (0 = now, -1 = any)
     showCrossFactionAlts = false,     -- Opt-in: show opposite-faction alts in Character Switcher & Alt Vault list
     stripEnchants = true,
     showCharButton = true,
@@ -424,7 +425,7 @@ local ACCOUNT_DEFAULTS = {
     hideUnreleasedEnchants = true,
     onlyMyProfessions = false,
     defaultGearPreset = "MYLVL", -- "MYLVL", "UPCOMING", "PREBIS", "BIS60"
-    myLvlBelow = 6,
+    myLvlBelow = 12,
     myLvlAbove = 6,
     maxWhyLines = 4,
     lastSeenVersion = "",
@@ -437,6 +438,7 @@ local CHAR_DEFAULTS = {
     customWeights = {},      -- [profileKey] = { STAT = weight, ... }
     savedWeightPresets = {}, -- [presetName] = { STAT = weight, ... }
     wishlist = {},           -- [itemID] = true
+    preBisModeNudgeDismissed = false, -- One-time Level 50-59 '!' badge on Mode dropdown suggesting ST for Pre-BiS prep
 }
 
 local function ApplyDefaults(target, defaults)

@@ -42,8 +42,8 @@ GSF.Profiles = {
                         INT = 0.26, SPI = 0.10, MP5 = 0.15, STA = 0.05,
                     },
                     LEVELING = {
-                        SP = 1.00, SPI = 0.85, INT = 0.65, STA = 0.45,
-                        MP5 = 0.70, HIT = 7.0, CRIT = 6.0, HASTE = 5.5,
+                        SP = 1.00, SPI = 1.05, INT = 0.65, STA = 0.35,
+                        MP5 = 0.75, HIT = 7.0, CRIT = 6.0, HASTE = 5.5,
                         RANGED_DPS = 0.80, -- Wands matter hugely while leveling!
                     },
                 },
@@ -63,8 +63,8 @@ GSF.Profiles = {
                         INT = 0.75, CRIT = 7.5, HASTE = 10.0, STA = 0.10,
                     },
                     LEVELING = {
-                        HEAL = 0.95, SP = 0.25, SPI = 0.90, INT = 0.75,
-                        STA = 0.45, MP5 = 0.85, CRIT = 6.0, RANGED_DPS = 0.80,
+                        SPI = 1.10, HEAL = 0.95, MP5 = 0.90, INT = 0.75,
+                        SP = 0.30, STA = 0.35, CRIT = 6.0, RANGED_DPS = 0.80,
                     },
                 },
             },
@@ -83,8 +83,8 @@ GSF.Profiles = {
                         SPI = 0.80, CRIT = 9.0, HASTE = 10.5, STA = 0.10,
                     },
                     LEVELING = {
-                        HEAL = 0.95, SP = 0.25, SPI = 0.90, INT = 0.75,
-                        STA = 0.50, MP5 = 0.85, CRIT = 6.5, RANGED_DPS = 0.80,
+                        SPI = 1.10, HEAL = 0.95, MP5 = 0.90, INT = 0.80,
+                        SP = 0.30, STA = 0.30, CRIT = 6.5, RANGED_DPS = 0.80,
                     },
                 },
             },
@@ -120,7 +120,7 @@ GSF.Profiles = {
                     LEVELING = {
                         RANGED_DPS = 13.0, RANGED_SPEED = 7.5,
                         AGI = 2.35, AP = 1.00, RAP = 1.00,
-                        STA = 0.60, INT = 0.50, SPI = 0.30,
+                        INT = 0.65, SPI = 0.50, STA = 0.35,
                         HIT = 16.0, CRIT = 18.0, HASTE = 10.0,
                     },
                 },
@@ -147,7 +147,7 @@ GSF.Profiles = {
                     LEVELING = {
                         RANGED_DPS = 12.0, RANGED_SPEED = 5.0,
                         AGI = 2.25, AP = 1.00, RAP = 1.00,
-                        STA = 0.65, INT = 0.50, SPI = 0.30,
+                        INT = 0.65, SPI = 0.50, STA = 0.35,
                         HIT = 15.0, CRIT = 16.0, HASTE = 13.0,
                     },
                 },
@@ -174,7 +174,7 @@ GSF.Profiles = {
                     LEVELING = {
                         WEAPON_DPS = 10.5, WEAPON_SPEED = 4.5,
                         AGI = 2.35, STR = 1.15, AP = 1.00,
-                        STA = 0.75, INT = 0.40, SPI = 0.25,
+                        STA = 0.65, INT = 0.50, SPI = 0.35,
                         HIT = 15.0, CRIT = 17.0,
                     },
                 },
@@ -263,8 +263,8 @@ GSF.Profiles = {
                         HIT = 18.0, CRIT = 15.0, WEAPON_DPS = 4.00,
                     },
                     LEVELING = {
-                        STA = 1.80, STR = 1.80, AP = 0.70, ARMOR = 0.12,
-                        AGI = 1.30, DEFENSE = 1.40, DODGE = 12.0, PARRY = 12.0,
+                        STA = 1.80, STR = 1.80, AP = 0.70, ARMOR = 0.07,
+                        AGI = 1.30, DEFENSE = 1.70, DODGE = 12.0, PARRY = 12.0,
                         BLOCK_CHANCE = 10.0, BLOCK_VALUE = 0.90,
                         WEAPON_DPS = 5.50, HIT = 14.0, CRIT = 13.0,
                     },
@@ -328,7 +328,8 @@ GSF.Profiles = {
                     LEVELING = {
                         WEAPON_DPS = 6.50, WEAPON_SPEED = 1.50,
                         AGI = 2.15, STR = 1.00, AP = 1.00,
-                        STA = 0.90, HIT = 18.0, CRIT = 18.0,
+                        STA = 0.90, SPI = 0.25, ARMOR = 0.02,
+                        HIT = 18.0, CRIT = 18.0,
                     },
                 },
             },
@@ -354,7 +355,8 @@ GSF.Profiles = {
                     LEVELING = {
                         WEAPON_DPS = 7.00, WEAPON_SPEED = 4.50,
                         AGI = 2.25, STR = 1.05, AP = 1.00,
-                        STA = 0.90, HIT = 17.0, CRIT = 18.0,
+                        STA = 0.90, SPI = 0.25, ARMOR = 0.02,
+                        HIT = 17.0, CRIT = 18.0,
                     },
                 },
             },
@@ -377,7 +379,7 @@ GSF.Profiles = {
                     -- Calibrated via wowsimcli v1.0.92 (Arcane Mage — post v1.0.86 hotfixes)
                     ST       = { SP = 1.00, HIT = 13.2, CRIT = 10.0, HASTE = 3.7, INT = 1.40, SPI = 1.10, MP5 = 1.40 },
                     AOE      = { SP = 1.00, HIT = 11.5, CRIT = 10.9, HASTE = 5.7, INT = 1.50, SPI = 1.10, MP5 = 1.65 },
-                    LEVELING = { SP = 1.00, INT = 0.85, SPI = 0.65, STA = 0.45, CRIT = 7.0, HIT = 7.0, MP5 = 0.60, RANGED_DPS = 0.60 },
+                    LEVELING = { SP = 1.00, INT = 0.90, SPI = 0.70, MP5 = 0.65, STA = 0.40, CRIT = 7.0, HIT = 7.0, RANGED_DPS = 0.60 },
                 },
             },
             FIRE = {
@@ -389,7 +391,7 @@ GSF.Profiles = {
                     -- Calibrated via wowsimcli v1.0.92 (Fire Mage)
                     ST       = { SP = 1.00, HIT = 13.7, CRIT = 8.8, HASTE = 2.0, INT = 1.10, SPI = 1.00, MP5 = 1.30 },
                     AOE      = { SP = 1.00, HIT = 13.5, CRIT = 8.5, HASTE = 1.5, INT = 0.99, SPI = 1.00, MP5 = 1.45 },
-                    LEVELING = { SP = 1.00, INT = 0.80, SPI = 0.60, STA = 0.45, CRIT = 8.5, HIT = 7.0, RANGED_DPS = 0.60 },
+                    LEVELING = { SP = 1.00, INT = 0.85, SPI = 0.65, MP5 = 0.60, STA = 0.40, CRIT = 8.5, HIT = 7.0, RANGED_DPS = 0.60 },
                 },
             },
             FROST = {
@@ -401,7 +403,7 @@ GSF.Profiles = {
                     -- Calibrated via wowsimcli v1.0.92 (Frost Mage)
                     ST       = { SP = 1.00, HIT = 12.4, CRIT = 7.0, HASTE = 1.5, INT = 1.15, SPI = 1.00, MP5 = 1.45 },
                     AOE      = { SP = 1.00, HIT = 14.0, CRIT = 17.5, HASTE = 2.0, INT = 1.85, SPI = 1.25, MP5 = 2.20, STA = 0.15 },
-                    LEVELING = { SP = 1.00, INT = 0.85, SPI = 0.65, STA = 0.50, CRIT = 7.5, HIT = 6.5, RANGED_DPS = 0.60 },
+                    LEVELING = { SP = 1.00, INT = 0.90, SPI = 0.70, MP5 = 0.60, STA = 0.45, CRIT = 7.5, HIT = 6.5, RANGED_DPS = 0.60 },
                 },
             },
         },
@@ -462,7 +464,7 @@ GSF.Profiles = {
                 modes = {
                     ST       = { WEAPON_DPS = 7.80, WEAPON_SPEED = 6.00, STR = 2.15, AP = 1.00, AGI = 1.25, SP = 0.45, INT = 0.30, HIT = 28.0, CRIT = 24.0, HASTE = 16.0 },
                     AOE      = { WEAPON_DPS = 7.50, WEAPON_SPEED = 6.50, STR = 2.10, AP = 1.00, AGI = 1.15, SP = 0.65, INT = 0.45, HIT = 24.0, CRIT = 25.0, HASTE = 15.0 },
-                    LEVELING = { WEAPON_DPS = 7.20, WEAPON_SPEED = 4.50, STR = 2.10, AGI = 1.20, SP = 0.45, STA = 1.05, INT = 0.45, AP = 1.00, HIT = 16.0, CRIT = 17.0 },
+                    LEVELING = { WEAPON_DPS = 7.20, WEAPON_SPEED = 4.50, STR = 2.10, AGI = 1.20, SP = 0.45, STA = 0.90, INT = 0.50, SPI = 0.35, MP5 = 0.45, AP = 1.00, HIT = 16.0, CRIT = 17.0 },
                 },
             },
             HOLY = {
@@ -473,7 +475,7 @@ GSF.Profiles = {
                 modes = {
                     ST       = { HEAL = 1.00, SP = 0.05, INT = 0.95, CRIT = 11.5, MP5 = 1.50, HASTE = 9.0, SPI = 0.35 },
                     AOE      = { HEAL = 1.00, SP = 0.05, INT = 1.00, CRIT = 11.0, MP5 = 1.60, HASTE = 10.0, SPI = 0.35 },
-                    LEVELING = { HEAL = 0.95, SP = 0.25, INT = 0.90, STA = 0.55, CRIT = 8.0, MP5 = 0.90 },
+                    LEVELING = { HEAL = 0.95, SP = 0.30, INT = 0.90, MP5 = 0.90, SPI = 0.55, STA = 0.40, CRIT = 8.0 },
                 },
             },
             PROTECTION = {
@@ -486,7 +488,7 @@ GSF.Profiles = {
                     -- Threat ratios calibrated via wowsimcli v1.0.100, scaled to Classic tank mitigation baseline
                     ST       = { STA = 2.40, DEFENSE = 2.50, ARMOR = 0.12, DODGE = 17.0, PARRY = 18.0, BLOCK_CHANCE = 15.0, BLOCK_VALUE = 1.25, STR = 1.45, SP = 1.35, AGI = 1.20, AP = 0.60, HIT = 18.0, CRIT = 18.0, HASTE = 12.0, WEAPON_DPS = 3.50, INT = 0.35, MP5 = 0.50 },
                     AOE      = { STA = 2.40, DEFENSE = 2.30, ARMOR = 0.14, DODGE = 16.0, PARRY = 17.0, BLOCK_CHANCE = 16.0, BLOCK_VALUE = 1.55, SP = 1.90, STR = 1.35, AGI = 1.20, AP = 0.65, HIT = 20.0, CRIT = 19.0, HASTE = 12.0, WEAPON_DPS = 3.50, INT = 0.45, MP5 = 0.60 },
-                    LEVELING = { STA = 1.80, STR = 1.55, SP = 1.10, AP = 0.65, AGI = 1.15, ARMOR = 0.12, INT = 0.55, MP5 = 0.50, DEFENSE = 1.40, DODGE = 11.0, PARRY = 12.0, BLOCK_CHANCE = 11.0, BLOCK_VALUE = 0.90, HIT = 13.0, CRIT = 13.0, WEAPON_DPS = 4.50 },
+                    LEVELING = { STA = 1.80, STR = 1.55, SP = 1.10, AP = 0.65, AGI = 1.15, ARMOR = 0.07, INT = 0.55, MP5 = 0.50, DEFENSE = 1.70, DODGE = 11.0, PARRY = 12.0, BLOCK_CHANCE = 11.0, BLOCK_VALUE = 0.90, HIT = 13.0, CRIT = 13.0, WEAPON_DPS = 4.50 },
                 },
             },
         },
@@ -505,7 +507,7 @@ GSF.Profiles = {
                     -- Calibrated via wowsimcli v1.0.92 (Elemental Shaman)
                     ST       = { SP = 1.00, HIT = 14.0, CRIT = 8.7, HASTE = 10.3, INT = 0.32, SPI = 0.06, MP5 = 0.15 },
                     AOE      = { SP = 1.00, HIT = 14.0, CRIT = 13.7, HASTE = 6.2, INT = 0.84, SPI = 0.48, MP5 = 1.07 },
-                    LEVELING = { SP = 1.00, INT = 0.85, STA = 0.55, SPI = 0.50, CRIT = 8.0, HIT = 7.0, MP5 = 0.65 },
+                    LEVELING = { SP = 1.00, INT = 0.90, MP5 = 0.70, SPI = 0.60, STA = 0.45, CRIT = 8.0, HIT = 7.0 },
                 },
             },
             ENHANCEMENT = {
@@ -517,7 +519,7 @@ GSF.Profiles = {
                     -- Calibrated via wowsimcli v1.0.100 (Enhancement Shaman — post v1.0.96 gear/MCP update) + practical INT sustain/spell-crit floor
                     ST       = { WEAPON_DPS = 7.00, WEAPON_SPEED = 4.50, STR = 2.28, AGI = 1.21, AP = 1.00, SP = 1.69, INT = 0.35, HIT = 26.0, CRIT = 36.2, HASTE = 28.8 },
                     AOE      = { WEAPON_DPS = 7.20, WEAPON_SPEED = 4.50, STR = 1.99, AGI = 1.25, AP = 1.00, SP = 3.82, INT = 0.50, HIT = 24.0, CRIT = 55.0, HASTE = 30.8 },
-                    LEVELING = { WEAPON_DPS = 6.50, WEAPON_SPEED = 4.00, STR = 1.95, AGI = 1.50, STA = 1.00, INT = 0.55, AP = 1.00, SP = 1.25, HIT = 16.0, CRIT = 17.0 },
+                    LEVELING = { WEAPON_DPS = 6.50, WEAPON_SPEED = 4.00, STR = 1.95, AGI = 1.50, SP = 1.25, AP = 1.00, STA = 0.85, INT = 0.60, SPI = 0.40, MP5 = 0.45, HIT = 16.0, CRIT = 17.0 },
                 },
             },
             RESTORATION = {
@@ -528,7 +530,7 @@ GSF.Profiles = {
                 modes = {
                     ST       = { HEAL = 1.00, SP = 0.05, MP5 = 1.75, INT = 0.80, CRIT = 9.0, HASTE = 10.5, SPI = 0.40 },
                     AOE      = { HEAL = 1.00, SP = 0.05, MP5 = 1.85, INT = 0.85, CRIT = 8.5, HASTE = 11.5, SPI = 0.40 },
-                    LEVELING = { HEAL = 0.95, SP = 0.25, INT = 0.85, STA = 0.55, MP5 = 0.90, CRIT = 7.0 },
+                    LEVELING = { HEAL = 0.95, SP = 0.30, MP5 = 0.90, INT = 0.85, SPI = 0.60, STA = 0.45, CRIT = 7.0 },
                 },
             },
         },
@@ -547,7 +549,7 @@ GSF.Profiles = {
                     -- Calibrated via wowsimcli v1.0.92 (Balance Druid)
                     ST       = { SP = 1.00, HIT = 11.8, CRIT = 8.7, HASTE = 10.3, INT = 0.15, SPI = 0.10, MP5 = 0.20 },
                     AOE      = { SP = 1.00, HIT = 9.4, CRIT = 10.1, HASTE = 7.4, INT = 0.18, SPI = 0.10, MP5 = 0.15 },
-                    LEVELING = { SP = 1.00, INT = 0.85, SPI = 0.65, STA = 0.55, CRIT = 7.5, HIT = 7.0 },
+                    LEVELING = { SP = 1.00, INT = 0.85, SPI = 0.70, MP5 = 0.65, STA = 0.45, CRIT = 7.5, HIT = 7.0 },
                 },
             },
             FERAL = {
@@ -558,7 +560,7 @@ GSF.Profiles = {
                 modes = {
                     ST       = { STR = 2.20, AGI = 2.15, AP = 1.00, HIT = 28.0, CRIT = 24.0, HASTE = 16.0, STA = 0.25 },
                     AOE      = { STR = 2.20, AGI = 2.15, AP = 1.00, HIT = 24.0, CRIT = 25.0, HASTE = 15.0, STA = 0.25 },
-                    LEVELING = { STR = 2.15, AGI = 2.00, STA = 1.15, AP = 1.00, SPI = 0.40, HIT = 16.0, CRIT = 18.0 },
+                    LEVELING = { STR = 2.15, AGI = 2.00, AP = 1.00, STA = 1.00, SPI = 0.45, INT = 0.35, HIT = 16.0, CRIT = 18.0 },
                 },
             },
             FERAL_TANK = {
@@ -581,7 +583,7 @@ GSF.Profiles = {
                 modes = {
                     ST       = { HEAL = 1.00, SP = 0.05, SPI = 1.00, MP5 = 1.60, INT = 0.75, HASTE = 10.0, CRIT = 7.5 },
                     AOE      = { HEAL = 1.00, SP = 0.05, SPI = 1.05, MP5 = 1.70, INT = 0.80, HASTE = 11.0, CRIT = 7.5 },
-                    LEVELING = { HEAL = 0.95, SP = 0.25, INT = 0.80, SPI = 0.80, STA = 0.55, MP5 = 0.80, CRIT = 6.5 },
+                    LEVELING = { HEAL = 0.95, SPI = 0.90, MP5 = 0.85, INT = 0.80, SP = 0.30, STA = 0.45, CRIT = 6.5 },
                 },
             },
         },
@@ -660,6 +662,14 @@ GSF.FUN_PRESETS = {
         },
     },
     MAGE = {
+        {
+            key = "AOE_LEVELING", label = "AoE Leveling (Blizzard)", targetMode = "LEVELING",
+            desc = "Frost Blizzard AoE leveling: max Intellect & Stamina for huge pulls, plus Spirit, Armor & Wand sustain.",
+            weights = {
+                INT = 1.55, STA = 1.25, SPI = 0.85, SP = 0.35,
+                MP5 = 0.65, ARMOR = 0.05, RANGED_DPS = 0.40,
+            },
+        },
         {
             key = "AOE_BLIZZARD", label = "AoE Blizzard Farm", targetMode = "AOE",
             desc = "Max mana pool & survivability (Int/Stam/Spirit/Armor) for large AoE pulls.",

@@ -13,7 +13,7 @@ local GUIDE_SECTIONS = {
             .. "• Mode (Single Target / AoE / Leveling / PvP): What you're doing right now — changes Stat Weights, Hit Caps (5% Lvl/PvP vs 8%/17% Boss), Readiness Bar, and Gear to Get.\n"
             .. "• Spec (Auto or Override): Your Blizzard class specialization — controls base weights, weapon rules (2H / DW / Shield / Caster), and Readiness curves.\n"
             .. "• Weight Presets (Stat Weights tab): Custom or built-in niche weight overrides stored per Spec + Mode (Reset to Defaults anytime).\n"
-            .. "• Base Stats Only & Set-Bonus Protection: Strips enchants for fair comparisons and warns when an upgrade would break a 2pc+ set bonus."
+            .. "• Base Stats Only & Dynamic Set-Bonus Scoring: Strips enchants for fair comparisons, scores gained/lost passive (N) Set: stat bonuses across thresholds, and warns [breaks set] on proc/ability sets."
     },
     {
         title = "2. Modes & Why Stat Weights Change",
@@ -66,7 +66,7 @@ local GUIDE_SECTIONS = {
             .. "• Bags | Bank | Alts Tabs (Gear tab): Switch between your Bags, your Bank, and unbound BoE upgrades sitting on your other same-realm, same-faction alts (including bank mules). When Off-Spec Tracking is enabled in Settings, tracked off-spec upgrades also appear in Bags & Bank with violet [Spec] tags.\n"
             .. "• Character Switcher (Top of Sidebar): Once 2+ characters are cached, click the switcher to inspect any alt's Paperdoll, Readiness, Bags/Bank, Gear to Get, and frozen Stat Weights. "
             .. "Right-click the switcher (or close GearSim) to return to your current character.\n"
-            .. "• Opt-In Alt Tooltip Alerts (Settings): Enable 'Show Alt Upgrades in Tooltips' and pick exactly which alts to track — unchecked bank mules stay quiet in tooltips while still sharing BoEs to Gear -> Alts."
+            .. "• Opt-In Alt Tooltip Alerts (Settings): Enable 'Show Alt Upgrades in Tooltips', choose a Level Window (default +8 Levels), and pick which alts to track — unchecked bank mules stay quiet in tooltips while still sharing BoEs to Gear -> Alts."
     },
     {
         title = "8. Shortcuts, Themes & Slash Commands",

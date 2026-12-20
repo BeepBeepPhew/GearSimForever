@@ -2,6 +2,21 @@
 
 All notable changes to **GearSim Forever** are documented here.
 
+## [1.1.3] — 2026-12-20
+
+### Added
+- **Dynamic Set Bonus Scoring:** `StatExtractor.lua` and `Scorer.lua` now parse passive `(N) Set:` stat bonuses (Armor, Defense, primary stats, Spell/Attack Power, Hit, Crit, MP5, Resistances) and automatically score gained or lost set thresholds whenever equipping or replacing a set piece crosses a threshold (`1 → 2`, `2 → 1`, etc.), while still flagging non-stat/proc set bonuses with **[breaks set]**.
+- **Alt Tooltip Upgrade Level Window (Settings → Alt Vault & Tooltip Tracking):** Added a configurable **Alt Tooltip Upgrade Level Window** setting (default **+8 Levels**; options: **Now (+0)**, **+5 Levels**, **+8 Levels**, **+12 Levels**, **Any Level**) so high-level BoEs no longer spam low-level alts that will likely outgear them first. Future-level items within the window now display a muted **[Lvl X]** tag on the **Alt upgrade:** tooltip line.
+- **Mage AoE Leveling (Blizzard) Preset:** Added **AoE Leveling (Blizzard)** under **Stat Weights → Presets** for Mages (targeting **Leveling** mode) prioritizing Intellect, Stamina, Spirit, MP5, Armor, and Wand DPS for Frost AoE pulls.
+- **Level 50+ Pre-BiS Mode Tip Badge:** Added a subtle, dismissible amber **!** badge on the header **Mode** dropdown for Level 50–59 characters still in **Leveling** mode (**Left-Click** to switch to **Single Target** for Pre-BiS / pre-raid prep; **Right-Click** to dismiss).
+
+### Improved
+- **Leveling Sustain vs. Survivability Rebalance:** Rebalanced **Leveling** weights across classes so mana sustain wins where kits/pets already cover survival — Spirit now leads on **Priest** (Shadow, Holy, Discipline), Intellect & Spirit beat Stamina on ranged **BM / MM Hunter**, missing Spirit/MP5/Int sustain weights were filled in across **Mage**, **Paladin**, **Shaman**, **Druid**, and **Rogue**, and **Prot Warrior / Prot Paladin** Leveling trimmed over-weighted Armor (`0.12 → 0.07`) while bumping Defense (`1.40 → 1.70`).
+- **Pre-BiS Hit Cap & Default Gear to Get Range:** **Single Target** and **AoE** modes now always use the full raid Hit Cap even at Level 50–59 (while **Leveling** keeps the relaxed 5% Hit Cap), and the default **My Level (-/+)** range widened from `-6 / +6` to **`-12 / +6`** so strong lower-level dungeon blues stay visible.
+
+### Updated
+- **WoWSims Forever v1.0.106 Database Sync:** Refreshed **GearDB** (**5,765 items**, +119 items including Council of Thorns raid drops, tier set token boss mappings, and 2026-12-19 item hotfixes).
+
 ## [1.1.2] — 2026-12-19
 
 ### Added

@@ -15,8 +15,8 @@ Run this workflow before merging a release branch into `main` or pushing an anno
 
 ---
 
-## Step 1: Check Upstream `wowsims/forever` Releases
-Fetch the latest releases from `github.com/wowsims/forever` and compare against the last synced version noted in `CHANGELOG.md` / `README.md`:
+## Step 1: Check Upstream `wowsims/forever` Releases, Official Profiles & Run Simulations
+1. **Check latest `wowsims/forever` releases** against the last synced version in `CHANGELOG.md` / `README.md`:
 
 ```powershell
 $releases = Invoke-RestMethod -Uri "https://api.github.com/repos/wowsims/forever/releases?per_page=10" -Headers @{ "User-Agent" = "GearSimForever" }
@@ -26,10 +26,14 @@ $releases | ForEach-Object {
 }
 ```
 
-- **Item / DB / Enchant hotfixes only (Easy Update -> Auto-Apply):**
-  Run `python tools/update_all.py` to refresh `GearDB.lua` and `EnchantDB.lua`, then inspect `git diff --stat GearDB.lua EnchantDB.lua`.
-- **Class / Spec / Sim-Engine changes (Judgment Call -> Ask User):**
-  Summarize *which* classes/specs changed and ask whether to run `python tools/update_all.py --with-sim`. If run, compare the calibrated weights in `tools/cache/siml_specs/calibrated_weights.json` and `tools/cache/json_specs/calibrated_json_weights.json` against `Profiles.lua` and let the user approve which weight changes to apply before editing `Profiles.lua`.
+2. **Audit upstream official profiles & EP files** (`ui/specs/` in `wowsims/forever`):
+   - Check for newly added `.siml` builds, `.json` builds/APLs, or official `*ep*.ts` / healer `presets.ts` weight tables so no new official spec or preset is missed.
+3. **Refresh DB & `wowsimcli.exe` and run simulations:**
+   - **Item / DB / Enchant hotfixes only:** Run `python tools/update_all.py` to refresh `GearDB.lua` and `EnchantDB.lua`, then inspect `git diff --stat GearDB.lua EnchantDB.lua`.
+   - **Any Class / Spec / Talent / Sim-Engine / Official Profile change (Mandatory Sim Sweep):**
+     - Refresh `wowsimcli.exe` to latest (`python tools/update_all.py --with-sim` or full 28-spec sweep using **180s fully-buffed ST + 45s 3-target AoE**, plus Tank TPS/DTPS and Healer HPS sims).
+     - Also check **all sim-backed `GSF.FUN_PRESETS`** (Shockadin, Survival Weave, 2H Fury, Frostfire Bolt, SM/Ruin, etc.) and official upstream `*ep*.ts` files (Feral Cat/Bear, Priest Healer).
+     - Run a **full programmatic numerical diff** across **every single spec and preset** (never skip any spec or gloss over smaller deltas), present **every** discrepancy to the user, and apply all approved updates to `Profiles.lua` before deploying.
 
 ---
 

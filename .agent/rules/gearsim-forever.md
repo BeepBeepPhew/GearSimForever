@@ -23,4 +23,9 @@ description: Core engineering, compatibility, and release rules for GearSim Fore
 ## 4. Release & Packaging
 - This GitHub repository uses **SHA-256** object format — keep `.github/workflows/release.yml` using `git clone` (not `actions/checkout@v4`).
 - Pushing an annotated `v*` tag to `origin` (`git push origin refs/tags/vX.Y.Z`) automatically triggers `BigWigsMods/packager` to publish to both **CurseForge** (`X-Curse-Project-ID: 1875964`) and **GitHub Releases**.
-- Keep repo-only files (`.github`, `.agent`, `tools`, `assets`, `CONTRIBUTING.md`) listed in `.pkgmeta`'s `ignore:` block.
+- Keep repo-only files (`.github`, `.agent`, `tools`, `assets`, `CONTRIBUTING.md`, `RELEASE_NOTES.md`) listed in `.pkgmeta`'s `ignore:` block.
+
+## 5. Simulation & Calibration Discipline (Mandatory Before Deploy)
+- Before every release, check `github.com/wowsims/forever` for both new `wowsimcli` releases **and** new/updated official spec profiles (`ui/specs/**/*.siml`, `*.json`, `*ep*.ts`, healer `presets.ts`).
+- Whenever upstream has class, spec, talent, or sim-engine updates, **run simulations across all simulatable class/spec combinations (DPS, Tanks with TPS+DTPS, Healers) AND sim-backed `GSF.FUN_PRESETS`** using **180s fully-buffed ST** and **45s 3-target AoE** (never 180s AoE OOM cliffs, and never unbuffed JSONs).
+- Always run a **complete programmatic diff** of `Profiles.lua` + `FUN_PRESETS` against the fresh simulation results and official upstream EP files, report **every** discrepancy without skipping or downplaying any spec, and act on every meaningful change before merging/tagging.

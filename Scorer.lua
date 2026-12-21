@@ -194,7 +194,7 @@ function Scorer.ScoreItem(item, weights, specCfg, slotRole, specKey, classFile)
                     contribution = val * (weights.AP or 0)
                 end
             elseif stat == "WEAPON_DPS" then
-                if role == "CASTER" or role == "RANGED_STATSTICK" or role == "FERAL_CAT" or role == "FERAL_BEAR" then
+                if role == "CASTER" or role == "RANGED_STATSTICK" then
                     contribution = 0
                 elseif slotRole == "OH" then
                     local ohMult = (role == "MELEE_2H") and 0.45 or 0.55

@@ -225,14 +225,14 @@ function UI.RefreshWeightsTab()
                 activePresetProfileKey = nil
             end
             local presets = GearSimForeverCharDB and GearSimForeverCharDB.savedWeightPresets or {}
-            local funList = GSF.FUN_PRESETS and GSF.FUN_PRESETS[GSF.GetPlayerClass()] or {}
-            local cnt = #funList
+            local buildList = GSF.BUILD_PRESETS and GSF.BUILD_PRESETS[GSF.GetPlayerClass()] or {}
+            local cnt = #buildList
             for _ in pairs(presets) do cnt = cnt + 1 end
-            local isFunActive = false
-            for _, fp in ipairs(funList) do
-                if activePresetName == fp.label then isFunActive = true break end
+            local isBuildActive = false
+            for _, bp in ipairs(buildList) do
+                if activePresetName == bp.label then isBuildActive = true break end
             end
-            if activePresetName and not presets[activePresetName] and not isFunActive then
+            if activePresetName and not presets[activePresetName] and not isBuildActive then
                 activePresetName = nil
             end
             local lbl = activePresetName or (cnt > 0 and ("Presets (" .. cnt .. ")") or "Saved Presets")
@@ -531,7 +531,7 @@ function UI.BuildWeightsTab(f, sidebar)
         local names = {}
         for k in pairs(presets) do table.insert(names, k) end
         table.sort(names)
-        local funList = GSF.FUN_PRESETS and GSF.FUN_PRESETS[GSF.GetPlayerClass()] or {}
+        local buildList = GSF.BUILD_PRESETS and GSF.BUILD_PRESETS[GSF.GetPlayerClass()] or {}
 
         if not presetMenuFrame then
             local pm = CreateFrame("Frame", nil, weightsPanel, "BackdropTemplate")
@@ -553,7 +553,7 @@ function UI.BuildWeightsTab(f, sidebar)
         for _, r in ipairs(presetMenuFrame.rows) do r:Hide() end
         presetMenuFrame.emptyRow:Hide()
 
-        local totalRows = #names + #funList
+        local totalRows = #names + #buildList
         if totalRows == 0 then
             presetMenuFrame.emptyRow:Show()
             presetMenuFrame:SetHeight(30)
@@ -613,25 +613,25 @@ function UI.BuildWeightsTab(f, sidebar)
                 row:Show()
             end
 
-            for _, fp in ipairs(funList) do
+            for _, bp in ipairs(buildList) do
                 rowIdx = rowIdx + 1
                 local row = GetOrCreateRow(rowIdx)
                 row:ClearAllPoints(); row:SetPoint("TOPLEFT", 4, -4 - ((rowIdx - 1) * 24))
-                local hex = (fp.label == activePresetName) and GSF.COLORS.ACCENT_HEX or "c8a6ff"
-                row.txt:SetText(GSF.ColorText(fp.label, hex))
-                row._tipTitle = fp.label .. " (Built-In Preset)"
-                row._tipDesc = fp.desc
-                if fp.targetMode then
-                    local mLbl = (fp.targetMode == "PVP" and "PvP / Twink") or (fp.targetMode == "AOE" and "AoE") or fp.targetMode
+                local hex = (bp.label == activePresetName) and GSF.COLORS.ACCENT_HEX or "c8a6ff"
+                row.txt:SetText(GSF.ColorText(bp.label, hex))
+                row._tipTitle = bp.label .. " (Built-In Preset)"
+                row._tipDesc = bp.desc
+                if bp.targetMode then
+                    local mLbl = (bp.targetMode == "PVP" and "PvP / Twink") or (bp.targetMode == "AOE" and "AoE") or bp.targetMode
                     row._tipHint = "Auto-switches to " .. mLbl .. " mode & applies weights (Reset anytime)."
                 else
                     row._tipHint = "Applies weights to your currently active mode (Reset anytime)."
                 end
                 row:SetScript("OnClick", function()
-                    activePresetName = fp.label
-                    activePresetProfileKey = GSF.GetProfileKey(nil, nil, fp.targetMode or GSF.GetActiveMode())
+                    activePresetName = bp.label
+                    activePresetProfileKey = GSF.GetProfileKey(nil, nil, bp.targetMode or GSF.GetActiveMode())
                     presetMenuFrame:Hide()
-                    GSF.ApplyFunPreset(fp.key)
+                    GSF.ApplyBuildPreset(bp.key)
                 end)
                 row.delBtn:Hide()
                 row:Show()
@@ -649,7 +649,7 @@ function UI.BuildWeightsTab(f, sidebar)
     presetBtn:HookScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:AddLine("Weight Presets (Saved & Built-In Builds)", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
-        GameTooltip:AddLine("Load your own saved weight profiles or 1-click apply a built-in niche build onto your active Spec + Mode.\n\nPvP/AoE presets automatically switch to their matching Mode so your other modes stay untouched. Hit 'Reset to Defaults' anytime.", 0.86, 0.90, 0.94, true)
+        GameTooltip:AddLine("Load your own saved weight profiles or 1-click apply an additional built-in build preset onto your active Spec + Mode.\n\nPvP/AoE presets automatically switch to their matching Mode so your other modes stay untouched. Hit 'Reset to Defaults' anytime.", 0.86, 0.90, 0.94, true)
         GameTooltip:Show()
     end)
     presetBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)

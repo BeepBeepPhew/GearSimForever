@@ -1,4 +1,4 @@
-# GearSim Forever (`v1.2.0`)
+# GearSim Forever (`v1.2.1`)
 
 [![CurseForge](https://img.shields.io/badge/CurseForge-GearSim%20Forever-f16436?style=flat-square&logo=curseforge)](https://www.curseforge.com/wow/addons/gearsim-forever)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue?style=flat-square)](LICENSE)
@@ -16,7 +16,7 @@ No black-box scores — every recommendation shows the **exact stat changes, poi
 - **4 Fight Modes + Live Rationale:** **Single Target**, **AoE / Cleave**, **Leveling**, and **PvP / Twink** (with automatic spec detection, manual spec override, and a live **Why \<Mode\> Weights?** card on **Stat Weights** showing your top weighted focus stats & hit cap).
 - **Compact Tooltip Mode (Default) + Configurable Expand Key:** Hovering any item shows a crisp verdict, a plain-English takeaway (*"More damage, less survivability"* / *"Stronger across the board"*), and critical alerts — hold **Alt** (configurable to `Alt` / `Shift` / `Ctrl`, or switch to always-Detailed in Settings) to expand the full per-stat breakdown in place.
 - **Cross-Mode Upgrades:** Automatically surfaces an *"Other modes:"* line when an item is an upgrade for another mode (e.g., slightly worse in Leveling, but a big upgrade in Single Target & AoE).
-- **WoWSims Forever Calibration & 15 Built-In Niche Presets:** Level 60 ST, AoE, and Healer weights are calibrated against `wowsims/forever` (`v1.0.110` sim / `v1.0.107` database synced), plus tuned Leveling and PvP/Twink curves, 1-click Raid Resist presets, and 15 built-in niche presets (Survival Weave, Shockadin, AoE Leveling Blizzard, Fury-Prot, Shaman Tank, AoE Blizzard Farm, Hemo PvP, etc.) under **Stat Weights → Presets**.
+- **WoWSims Forever Calibration & 18 Additional Build Presets:** Level 60 ST, AoE, Tank, and Healer weights are calibrated against `wowsims/forever` (`v1.0.110` sim / `v1.0.107` database synced), plus tuned Leveling and PvP/Twink curves, 1-click Raid Resist presets, and 18 built-in alternate build presets (2H Fury, Frostfire Bolt, SM/Ruin, Survival Weave, Shockadin, AoE Leveling Blizzard, Fury-Prot, Shaman Tank, AoE Blizzard Farm, Hemo PvP, etc.) under **Stat Weights → Presets**.
 - **Cap Alerts, Dynamic Set-Bonus Scoring & Procs:** Tracks live Hit Cap & Tank 440 Defense, strips enchants by default (**Base Stats Only**), parses and scores gained/lost passive `(N) Set:` stat bonuses (plus `[breaks set]` warnings on proc/ability sets), averages timed On-Use bursts, and scores iconic procs (`[Est. Proc]`).
 
 ### 2. Smart 1H+OH / Dual-Wield vs. 2H Pairing

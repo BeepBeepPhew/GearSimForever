@@ -32,14 +32,14 @@ GSF.Profiles = {
                 hitCap = 17,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    -- Calibrated via wowsimcli v1.0.92 (Shadow Priest)
+                    -- Calibrated via wowsimcli v1.0.110 (Shadow Priest)
                     ST = {
-                        SP = 1.00, HIT = 12.0, CRIT = 12.9, HASTE = 2.0,
-                        INT = 0.15, SPI = 0.12, MP5 = 0.12, STA = 0.05,
+                        SP = 1.00, HIT = 12.0, CRIT = 14.0, HASTE = 2.1,
+                        INT = 0.30, SPI = 0.12, MP5 = 0.12, STA = 0.05,
                     },
                     AOE = {
-                        SP = 1.00, HIT = 11.0, CRIT = 13.3, HASTE = 1.5,
-                        INT = 0.26, SPI = 0.10, MP5 = 0.15, STA = 0.05,
+                        SP = 1.00, HIT = 11.0, CRIT = 12.5, HASTE = 1.5,
+                        INT = 0.45, SPI = 0.10, MP5 = 0.15, STA = 0.05,
                     },
                     LEVELING = {
                         SP = 1.00, SPI = 1.05, INT = 0.65, STA = 0.35,
@@ -106,18 +106,18 @@ GSF.Profiles = {
                 hitCap = 8,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    -- Calibrated via wowsimcli v1.0.92 (Marksmanship Hunter)
+                    -- Calibrated via wowsimcli v1.0.110 (Marksmanship Hunter — 180s ST + 45s AoE)
                     ST = {
                         RANGED_DPS = 14.0, RANGED_SPEED = 11.0,
-                        AGI = 3.07, AP = 1.00, RAP = 1.00,
-                        HIT = 26.0, CRIT = 36.6, HASTE = 20.0,
-                        INT = 1.36, MP5 = 0.30, STA = 0.05,
+                        AGI = 3.10, AP = 1.00, RAP = 1.00,
+                        HIT = 26.0, CRIT = 42.0, HASTE = 24.0,
+                        INT = 1.45, MP5 = 0.30, STA = 0.05,
                     },
                     AOE = {
                         RANGED_DPS = 14.5, RANGED_SPEED = 12.5,
-                        AGI = 3.04, AP = 1.00, RAP = 1.00,
-                        HIT = 22.0, CRIT = 35.7, HASTE = 12.9,
-                        INT = 1.30, MP5 = 0.40, STA = 0.05,
+                        AGI = 3.01, AP = 1.00, RAP = 1.00,
+                        HIT = 22.0, CRIT = 43.0, HASTE = 18.5,
+                        INT = 1.20, MP5 = 0.40, STA = 0.05,
                     },
                     LEVELING = {
                         RANGED_DPS = 13.0, RANGED_SPEED = 7.5,
@@ -133,18 +133,18 @@ GSF.Profiles = {
                 hitCap = 8,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    -- Calibrated via wowsimcli v1.0.92 (Beast Mastery Hunter)
+                    -- Calibrated via wowsimcli v1.0.110 (Beast Mastery Hunter — 180s ST + 45s AoE)
                     ST = {
                         RANGED_DPS = 12.5, RANGED_SPEED = 6.5,
-                        AGI = 3.02, AP = 1.00, RAP = 1.00,
-                        HIT = 26.0, CRIT = 35.0, HASTE = 18.5,
-                        INT = 1.00, STA = 0.10,
+                        AGI = 2.90, AP = 1.00, RAP = 1.00,
+                        HIT = 26.0, CRIT = 39.0, HASTE = 18.8,
+                        INT = 1.05, STA = 0.10,
                     },
                     AOE = {
                         RANGED_DPS = 13.0, RANGED_SPEED = 7.5,
-                        AGI = 3.04, AP = 1.00, RAP = 1.00,
-                        HIT = 22.0, CRIT = 36.9, HASTE = 12.5,
-                        INT = 1.10, STA = 0.10,
+                        AGI = 3.15, AP = 1.00, RAP = 1.00,
+                        HIT = 22.0, CRIT = 42.0, HASTE = 17.5,
+                        INT = 1.25, STA = 0.10,
                     },
                     LEVELING = {
                         RANGED_DPS = 12.0, RANGED_SPEED = 5.0,
@@ -160,18 +160,18 @@ GSF.Profiles = {
                 hitCap = 8,
                 hitOverflowFactor = 0.30,
                 modes = {
-                    -- Calibrated via wowsimcli v1.0.92 (Survival Melee Hunter)
+                    -- Calibrated via wowsimcli v1.0.110 (Survival Melee Hunter — 180s ST + 45s AoE)
                     ST = {
                         WEAPON_DPS = 11.0, WEAPON_SPEED = 5.5,
-                        AGI = 3.15, STR = 1.27, AP = 1.00, SP = 0.34,
-                        HIT = 25.0, CRIT = 44.9, HASTE = 26.0,
-                        INT = 0.25, STA = 0.10,
+                        AGI = 3.20, STR = 1.27, AP = 1.00, SP = 0.36,
+                        HIT = 26.0, CRIT = 46.5, HASTE = 30.0,
+                        INT = 0.85, STA = 0.10,
                     },
                     AOE = {
                         WEAPON_DPS = 11.5, WEAPON_SPEED = 6.0,
-                        AGI = 2.85, STR = 1.20, AP = 1.00, SP = 1.10,
-                        HIT = 24.0, CRIT = 42.0, HASTE = 24.7,
-                        INT = 0.30, STA = 0.10,
+                        AGI = 2.75, STR = 1.00, AP = 1.00, SP = 0.90,
+                        HIT = 23.5, CRIT = 46.0, HASTE = 20.0,
+                        INT = 0.65, STA = 0.10,
                     },
                     LEVELING = {
                         WEAPON_DPS = 10.5, WEAPON_SPEED = 4.5,
@@ -252,17 +252,18 @@ GSF.Profiles = {
                 hitOverflowFactor = 0.0,
                 defenseCap = 440,
                 modes = {
+                    -- Threat & mitigation calibrated via wowsimcli v1.0.110 (Protection Warrior — TPS + DTPS tank sim)
                     ST = {
                         STA = 2.40, DEFENSE = 2.60, ARMOR = 0.12,
                         DODGE = 18.0, PARRY = 19.0, BLOCK_CHANCE = 14.0, BLOCK_VALUE = 1.15,
-                        STR = 1.40, AGI = 1.50, AP = 0.55,
-                        HIT = 22.0, CRIT = 14.0, WEAPON_DPS = 4.00,
+                        STR = 1.60, AGI = 1.50, AP = 0.55,
+                        HIT = 22.0, CRIT = 15.0, HASTE = 8.0, WEAPON_DPS = 4.00,
                     },
                     AOE = {
                         STA = 2.50, DEFENSE = 2.40, ARMOR = 0.14,
                         DODGE = 17.0, PARRY = 18.0, BLOCK_CHANCE = 15.0, BLOCK_VALUE = 1.50,
-                        STR = 1.50, AGI = 1.40, AP = 0.65,
-                        HIT = 18.0, CRIT = 15.0, WEAPON_DPS = 4.00,
+                        STR = 1.75, AGI = 1.40, AP = 0.65,
+                        HIT = 18.0, CRIT = 15.5, HASTE = 11.0, WEAPON_DPS = 4.00,
                     },
                     LEVELING = {
                         STA = 1.80, STR = 1.80, AP = 0.70, ARMOR = 0.07,
@@ -379,8 +380,8 @@ GSF.Profiles = {
                 hitOverflowFactor = 0.0,
                 modes = {
                     -- Calibrated via wowsimcli v1.0.110 (Arcane Mage — fully buffed ST + 45s AoE)
-                    ST       = { SP = 1.00, HIT = 13.1, CRIT = 13.3, HASTE = 7.5, INT = 1.10, SPI = 0.72, MP5 = 1.00 },
-                    AOE      = { SP = 1.00, HIT = 11.5, CRIT = 11.1, HASTE = 9.3, INT = 1.10, SPI = 0.25, MP5 = 0.30 },
+                    ST       = { SP = 1.00, HIT = 13.1, CRIT = 10.5, HASTE = 5.5, INT = 1.02, SPI = 0.62, MP5 = 0.45 },
+                    AOE      = { SP = 1.00, HIT = 11.5, CRIT = 8.5, HASTE = 5.5, INT = 0.45, SPI = 0.20, MP5 = 0.25 },
                     LEVELING = { SP = 1.00, INT = 0.90, SPI = 0.70, MP5 = 0.65, STA = 0.40, CRIT = 7.0, HIT = 7.0, RANGED_DPS = 0.60 },
                 },
             },
@@ -391,8 +392,8 @@ GSF.Profiles = {
                 hitOverflowFactor = 0.0,
                 modes = {
                     -- Calibrated via wowsimcli v1.0.110 (Fire Mage — fully buffed ST + 45s AoE)
-                    ST       = { SP = 1.00, HIT = 15.3, CRIT = 17.3, HASTE = 5.5, INT = 0.76, SPI = 0.24, MP5 = 0.48 },
-                    AOE      = { SP = 1.00, HIT = 13.5, CRIT = 9.5, HASTE = 5.0, INT = 0.23, SPI = 0.20, MP5 = 0.41 },
+                    ST       = { SP = 1.00, HIT = 14.0, CRIT = 15.0, HASTE = 5.0, INT = 0.65, SPI = 0.22, MP5 = 0.60 },
+                    AOE      = { SP = 1.00, HIT = 14.5, CRIT = 14.5, HASTE = 4.5, INT = 0.28, SPI = 0.15, MP5 = 0.30 },
                     LEVELING = { SP = 1.00, INT = 0.85, SPI = 0.65, MP5 = 0.60, STA = 0.40, CRIT = 8.5, HIT = 7.0, RANGED_DPS = 0.60 },
                 },
             },
@@ -403,8 +404,8 @@ GSF.Profiles = {
                 hitOverflowFactor = 0.0,
                 modes = {
                     -- Calibrated via wowsimcli v1.0.110 (Frost Mage — fully buffed ST + 45s AoE)
-                    ST       = { SP = 1.00, HIT = 12.4, CRIT = 9.6, HASTE = 8.9, INT = 0.20, SPI = 0.10, MP5 = 0.15 },
-                    AOE      = { SP = 1.00, HIT = 11.5, CRIT = 23.2, HASTE = 10.6, INT = 0.25, SPI = 0.10, MP5 = 0.15, STA = 0.15 },
+                    ST       = { SP = 1.00, HIT = 12.4, CRIT = 9.6, HASTE = 10.5, INT = 0.18, SPI = 0.11, MP5 = 0.22 },
+                    AOE      = { SP = 1.00, HIT = 11.5, CRIT = 18.0, HASTE = 4.5, INT = 0.15, SPI = 0.10, MP5 = 0.15, STA = 0.15 },
                     LEVELING = { SP = 1.00, INT = 0.90, SPI = 0.70, MP5 = 0.60, STA = 0.45, CRIT = 7.5, HIT = 6.5, RANGED_DPS = 0.60 },
                 },
             },
@@ -421,9 +422,9 @@ GSF.Profiles = {
                 hitCap = 17,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    -- Calibrated via wowsimcli v1.0.92 (Affliction Warlock)
-                    ST       = { SP = 1.00, HIT = 10.5, CRIT = 7.1, HASTE = 2.0, INT = 0.22, SPI = 0.13, MP5 = 0.26, STA = 0.15 },
-                    AOE      = { SP = 1.00, HIT = 9.5, CRIT = 6.6, HASTE = 1.0, INT = 0.21, SPI = 0.08, MP5 = 0.15, STA = 0.15 },
+                    -- Calibrated via wowsimcli v1.0.110 (Affliction Warlock — fully buffed ST + 45s AoE)
+                    ST       = { SP = 1.00, HIT = 10.5, CRIT = 11.2, HASTE = 2.0, INT = 0.35, SPI = 0.13, MP5 = 0.28, STA = 0.15 },
+                    AOE      = { SP = 1.00, HIT = 10.8, CRIT = 10.7, HASTE = 4.8, INT = 0.42, SPI = 0.12, MP5 = 0.40, STA = 0.15 },
                     LEVELING = { SP = 1.00, STA = 0.70, INT = 0.65, SPI = 0.55, CRIT = 6.5, HIT = 7.0, RANGED_DPS = 0.60 },
                 },
             },
@@ -433,9 +434,9 @@ GSF.Profiles = {
                 hitCap = 17,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    -- Calibrated via wowsimcli v1.0.92 (Demonology Warlock)
-                    ST       = { SP = 1.00, HIT = 10.5, CRIT = 8.4, HASTE = 6.2, INT = 0.36, SPI = 0.27, MP5 = 0.34, STA = 0.25 },
-                    AOE      = { SP = 1.00, HIT = 17.7, CRIT = 13.1, HASTE = 3.2, INT = 0.50, SPI = 0.38, MP5 = 0.70, STA = 0.25 },
+                    -- Calibrated via wowsimcli v1.0.110 (Demonology Warlock — fully buffed ST + 45s AoE)
+                    ST       = { SP = 1.00, HIT = 11.8, CRIT = 9.5, HASTE = 7.2, INT = 0.35, SPI = 0.15, MP5 = 0.45, STA = 0.25 },
+                    AOE      = { SP = 1.00, HIT = 18.0, CRIT = 20.0, HASTE = 6.5, INT = 0.60, SPI = 0.25, MP5 = 0.50, STA = 0.25 },
                     LEVELING = { SP = 1.00, STA = 0.80, INT = 0.65, SPI = 0.50, CRIT = 7.0, HIT = 7.0, RANGED_DPS = 0.60 },
                 },
             },
@@ -445,9 +446,9 @@ GSF.Profiles = {
                 hitCap = 17,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    -- Calibrated via wowsimcli (Destruction Warlock — ST Crit & 45s AoE corrected)
-                    ST       = { SP = 1.00, HIT = 10.5, CRIT = 9.0, HASTE = 4.4, INT = 0.24, SPI = 0.22, MP5 = 0.16, STA = 0.10 },
-                    AOE      = { SP = 1.00, HIT = 14.5, CRIT = 13.4, HASTE = 5.6, INT = 0.28, SPI = 0.15, MP5 = 0.20, STA = 0.10 },
+                    -- Calibrated via wowsimcli v1.0.110 (Destruction Warlock — fully buffed ST + 45s AoE)
+                    ST       = { SP = 1.00, HIT = 11.8, CRIT = 9.3, HASTE = 5.6, INT = 0.30, SPI = 0.19, MP5 = 0.20, STA = 0.10 },
+                    AOE      = { SP = 1.00, HIT = 18.0, CRIT = 22.0, HASTE = 9.5, INT = 0.55, SPI = 0.25, MP5 = 0.25, STA = 0.10 },
                     LEVELING = { SP = 1.00, STA = 0.65, INT = 0.65, SPI = 0.45, CRIT = 8.0, HIT = 7.0, RANGED_DPS = 0.60 },
                 },
             },
@@ -508,9 +509,9 @@ GSF.Profiles = {
                 hitCap = 17,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    -- Calibrated via wowsimcli (Elemental Shaman — 45s AoE corrected)
-                    ST       = { SP = 1.00, HIT = 14.0, CRIT = 8.7, HASTE = 10.3, INT = 0.32, SPI = 0.06, MP5 = 0.15 },
-                    AOE      = { SP = 1.00, HIT = 14.0, CRIT = 13.7, HASTE = 6.2, INT = 0.40, SPI = 0.16, MP5 = 0.35 },
+                    -- Calibrated via wowsimcli v1.0.110 (Elemental Shaman — 180s ST + 45s AoE)
+                    ST       = { SP = 1.00, HIT = 14.0, CRIT = 8.4, HASTE = 10.1, INT = 0.20, SPI = 0.06, MP5 = 0.15 },
+                    AOE      = { SP = 1.00, HIT = 14.0, CRIT = 21.0, HASTE = 20.0, INT = 0.35, SPI = 0.16, MP5 = 0.30 },
                     LEVELING = { SP = 1.00, INT = 0.90, MP5 = 0.70, SPI = 0.60, STA = 0.45, CRIT = 8.0, HIT = 7.0 },
                 },
             },
@@ -520,9 +521,9 @@ GSF.Profiles = {
                 hitCap = 8,
                 hitOverflowFactor = 0.35,
                 modes = {
-                    -- Calibrated via wowsimcli v1.0.100 (Enhancement Shaman — 45s AoE corrected) + practical INT sustain/spell-crit floor
-                    ST       = { WEAPON_DPS = 7.00, WEAPON_SPEED = 4.50, STR = 2.28, AGI = 1.21, AP = 1.00, SP = 1.69, INT = 0.35, HIT = 26.0, CRIT = 36.2, HASTE = 28.8 },
-                    AOE      = { WEAPON_DPS = 7.20, WEAPON_SPEED = 4.50, STR = 1.99, AGI = 1.25, AP = 1.00, SP = 2.05, INT = 0.45, HIT = 24.0, CRIT = 48.0, HASTE = 30.8 },
+                    -- Calibrated via wowsimcli v1.0.110 (Enhancement Shaman — 180s ST + 45s AoE)
+                    ST       = { WEAPON_DPS = 7.00, WEAPON_SPEED = 4.50, STR = 2.65, AGI = 1.45, AP = 1.00, SP = 2.25, INT = 1.00, HIT = 26.0, CRIT = 44.0, HASTE = 26.5 },
+                    AOE      = { WEAPON_DPS = 7.20, WEAPON_SPEED = 4.50, STR = 2.40, AGI = 1.75, AP = 1.00, SP = 2.85, INT = 1.20, HIT = 24.0, CRIT = 56.0, HASTE = 42.0 },
                     LEVELING = { WEAPON_DPS = 6.50, WEAPON_SPEED = 4.00, STR = 1.95, AGI = 1.50, SP = 1.25, AP = 1.00, STA = 0.85, INT = 0.60, SPI = 0.40, MP5 = 0.45, HIT = 16.0, CRIT = 17.0 },
                 },
             },
@@ -551,9 +552,9 @@ GSF.Profiles = {
                 hitCap = 17,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    -- Calibrated via wowsimcli v1.0.92 (Balance Druid)
-                    ST       = { SP = 1.00, HIT = 11.8, CRIT = 10.2, HASTE = 10.3, INT = 0.15, SPI = 0.10, MP5 = 0.20 },
-                    AOE      = { SP = 1.00, HIT = 9.4, CRIT = 10.1, HASTE = 7.4, INT = 0.18, SPI = 0.10, MP5 = 0.15 },
+                    -- Calibrated via wowsimcli v1.0.110 (Balance Druid — 180s ST + 45s AoE)
+                    ST       = { SP = 1.00, HIT = 11.8, CRIT = 10.4, HASTE = 8.6, INT = 0.15, SPI = 0.10, MP5 = 0.20 },
+                    AOE      = { SP = 1.00, HIT = 10.0, CRIT = 9.0, HASTE = 7.5, INT = 0.30, SPI = 0.10, MP5 = 0.15 },
                     LEVELING = { SP = 1.00, INT = 0.85, SPI = 0.70, MP5 = 0.65, STA = 0.45, CRIT = 7.5, HIT = 7.0 },
                 },
             },
@@ -599,10 +600,10 @@ GSF.Profiles = {
 }
 
 -- =============================================================================
--- BUILT-IN FUN / NICHE WEIGHT PRESETS (Applied via Stat Weights -> Presets)
+-- BUILT-IN ADDITIONAL BUILD PRESETS (Applied via Stat Weights -> Presets)
 -- Kept separate from Blizzard talent specs so Readiness curves stay accurate.
 -- =============================================================================
-GSF.FUN_PRESETS = {
+GSF.BUILD_PRESETS = {
     WARRIOR = {
         {
             key = "FURY_PROT", label = "Fury-Prot (DW Tank)",
@@ -619,6 +620,14 @@ GSF.FUN_PRESETS = {
             weights = {
                 AP = 1.00, STR = 2.05, AGI = 1.85, CRIT = 36.0, HIT = 24.0, HASTE = 14.0,
                 WEAPON_DPS = 9.50, WEAPON_SPEED = 6.50, STA = 0.05,
+            },
+        },
+        {
+            key = "FURY_2H", label = "2H Fury (Slam / WW)",
+            desc = "WoW Forever 2-Handed Fury build calibrated via WoWSims (high Crit, Hit, Haste & slow 2H DPS).",
+            weights = {
+                AP = 1.00, STR = 2.00, AGI = 1.95, HIT = 24.0, CRIT = 35.5, HASTE = 16.2,
+                WEAPON_DPS = 8.50, WEAPON_SPEED = 5.50, STA = 0.08,
             },
         },
     },
@@ -692,6 +701,14 @@ GSF.FUN_PRESETS = {
                 SP = 1.00, CRIT = 22.0, HIT = 8.0, INT = 0.45, STA = 0.55, HASTE = 4.0,
             },
         },
+        {
+            key = "FROSTFIRE_BOLT", label = "Frostfire Bolt",
+            desc = "WoW Forever Frostfire Bolt hybrid build calibrated via WoWSims (SP, Crit, Hit & Haste).",
+            weights = {
+                SP = 1.00, HIT = 12.0, CRIT = 12.4, HASTE = 4.3,
+                INT = 0.35, SPI = 0.25, MP5 = 0.15,
+            },
+        },
     },
     WARLOCK = {
         {
@@ -700,6 +717,14 @@ GSF.FUN_PRESETS = {
             weights = {
                 SP = 1.00, STA = 1.20, INT = 0.50, SPI = 0.45,
                 HIT = 9.0, CRIT = 6.5, MP5 = 0.40, ARMOR = 0.03,
+            },
+        },
+        {
+            key = "SM_RUIN", label = "SM / Ruin",
+            desc = "WoW Forever Shadow Mastery / Ruin raid build calibrated via WoWSims (SP, Crit, Hit & Haste).",
+            weights = {
+                SP = 1.00, HIT = 10.5, CRIT = 11.6, HASTE = 6.4,
+                INT = 0.20, SPI = 0.33, MP5 = 0.24, STA = 0.15,
             },
         },
     },
@@ -744,8 +769,8 @@ GSF.FUN_PRESETS = {
     },
 }
 
-function GSF.ApplyFunPreset(presetKey)
-    local list = GSF.FUN_PRESETS and GSF.FUN_PRESETS[GSF.GetPlayerClass()]
+function GSF.ApplyBuildPreset(presetKey)
+    local list = GSF.BUILD_PRESETS and GSF.BUILD_PRESETS[GSF.GetPlayerClass()]
     if not list then return false end
     local found = nil
     for _, p in ipairs(list) do

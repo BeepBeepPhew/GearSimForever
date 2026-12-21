@@ -15,7 +15,7 @@ Thanks for helping improve **GearSim Forever**! Below are the core engineering r
    - Guard combat-sensitive stat reads against 12.0 secret values (`issecretvalue`) and validate numeric types (`type(val) == "number"`) on APIs like `UnitReaction` / `UnitPVPRank`.
 
 3. **Scoring & Readiness Consistency**
-   - Keep the top **Spec** dropdown restricted to genuine Blizzard class specializations so calibrated Readiness curves stay accurate. Put niche/alternative build weights in `GSF.FUN_PRESETS` (**Stat Weights → Presets**).
+   - Keep the top **Spec** dropdown restricted to genuine Blizzard class specializations so calibrated Readiness curves stay accurate. Put additional/alternate build weights in `GSF.BUILD_PRESETS` (**Stat Weights → Presets**).
    - Class Relics (`SHAMAN` Totems, `PALADIN` Librams, `DRUID` Idols) grant spell-specific effects rather than raw stats — keep them excluded from the Slot 18 raw-stat Readiness benchmark.
    - In `GearDB.lua`, always apply the `+8` level quest pickup peek (`rec.qm`) consistently across **Upgrades Only**, **All (By Score)**, and **All Zones**.
 

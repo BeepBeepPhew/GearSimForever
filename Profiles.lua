@@ -252,17 +252,18 @@ GSF.Profiles = {
                 hitOverflowFactor = 0.0,
                 defenseCap = 440,
                 modes = {
+                    -- Threat & mitigation calibrated via wowsimcli v1.0.110 (Protection Warrior — TPS + DTPS tank sim)
                     ST = {
                         STA = 2.40, DEFENSE = 2.60, ARMOR = 0.12,
                         DODGE = 18.0, PARRY = 19.0, BLOCK_CHANCE = 14.0, BLOCK_VALUE = 1.15,
-                        STR = 1.40, AGI = 1.50, AP = 0.55,
-                        HIT = 22.0, CRIT = 14.0, WEAPON_DPS = 4.00,
+                        STR = 1.60, AGI = 1.50, AP = 0.55,
+                        HIT = 22.0, CRIT = 15.0, HASTE = 8.0, WEAPON_DPS = 4.00,
                     },
                     AOE = {
                         STA = 2.50, DEFENSE = 2.40, ARMOR = 0.14,
                         DODGE = 17.0, PARRY = 18.0, BLOCK_CHANCE = 15.0, BLOCK_VALUE = 1.50,
-                        STR = 1.50, AGI = 1.40, AP = 0.65,
-                        HIT = 18.0, CRIT = 15.0, WEAPON_DPS = 4.00,
+                        STR = 1.75, AGI = 1.40, AP = 0.65,
+                        HIT = 18.0, CRIT = 15.5, HASTE = 11.0, WEAPON_DPS = 4.00,
                     },
                     LEVELING = {
                         STA = 1.80, STR = 1.80, AP = 0.70, ARMOR = 0.07,
@@ -621,6 +622,14 @@ GSF.FUN_PRESETS = {
                 WEAPON_DPS = 9.50, WEAPON_SPEED = 6.50, STA = 0.05,
             },
         },
+        {
+            key = "FURY_2H", label = "2H Fury (Slam / WW)",
+            desc = "WoW Forever 2-Handed Fury build calibrated via WoWSims (high Crit, Hit, Haste & slow 2H DPS).",
+            weights = {
+                AP = 1.00, STR = 2.00, AGI = 1.95, HIT = 24.0, CRIT = 35.5, HASTE = 16.2,
+                WEAPON_DPS = 8.50, WEAPON_SPEED = 5.50, STA = 0.08,
+            },
+        },
     },
     PALADIN = {
         {
@@ -692,6 +701,14 @@ GSF.FUN_PRESETS = {
                 SP = 1.00, CRIT = 22.0, HIT = 8.0, INT = 0.45, STA = 0.55, HASTE = 4.0,
             },
         },
+        {
+            key = "FROSTFIRE_BOLT", label = "Frostfire Bolt",
+            desc = "WoW Forever Frostfire Bolt hybrid build calibrated via WoWSims (SP, Crit, Hit & Haste).",
+            weights = {
+                SP = 1.00, HIT = 12.0, CRIT = 12.4, HASTE = 4.3,
+                INT = 0.35, SPI = 0.25, MP5 = 0.15,
+            },
+        },
     },
     WARLOCK = {
         {
@@ -700,6 +717,14 @@ GSF.FUN_PRESETS = {
             weights = {
                 SP = 1.00, STA = 1.20, INT = 0.50, SPI = 0.45,
                 HIT = 9.0, CRIT = 6.5, MP5 = 0.40, ARMOR = 0.03,
+            },
+        },
+        {
+            key = "SM_RUIN", label = "SM / Ruin",
+            desc = "WoW Forever Shadow Mastery / Ruin raid build calibrated via WoWSims (SP, Crit, Hit & Haste).",
+            weights = {
+                SP = 1.00, HIT = 10.5, CRIT = 11.6, HASTE = 6.4,
+                INT = 0.20, SPI = 0.33, MP5 = 0.24, STA = 0.15,
             },
         },
     },

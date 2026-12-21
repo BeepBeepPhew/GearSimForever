@@ -2,6 +2,14 @@
 
 All notable changes to **GearSim Forever** are documented here.
 
+## [1.2.1] — 2026-12-21
+
+### Added
+- **3 New WoWSims-Calibrated Forever Presets (Stat Weights → Presets):** Added **2H Fury (Slam / WW)** for Warriors, **Frostfire Bolt** for Mages, and **SM / Ruin** for Warlocks, all calibrated against WoWSims Forever v1.0.110 (18 built-in presets total).
+
+### Improved
+- **Protection Warrior Tank Calibration (ST & AoE):** Calibrated **Protection Warrior** against WoWSims Forever v1.0.110 tank sims (measuring both TPS threat and DTPS mitigation) — added previously missing Haste (8.0 ST / 11.0 AoE), bumped Strength (1.40 → 1.60 ST, 1.50 → 1.75 AoE) for AP + Shield Slam Block Value scaling, and refined Crit (15.0 ST / 15.5 AoE).
+
 ## [1.2.0] — 2026-12-21
 
 ### Added

@@ -7,6 +7,27 @@ local UI = GSF.UI
 -- Structured release notes (newest first)
 GSF.CHANGELOG = {
     {
+        version = "1.2.1",
+        date    = "2026-12-21",
+        summary = "Protection Warrior tank sim calibration (added missing Haste + Shield Slam STR) and 3 new WoWSims-calibrated Forever presets (2H Fury, Frostfire Bolt, SM/Ruin).",
+        sections = {
+            {
+                heading = "Added",
+                color   = "38f294",
+                items   = {
+                    "3 New Calibrated Forever Presets (Stat Weights -> Presets): Added 2H Fury (Slam / WW) for Warriors, Frostfire Bolt for Mages, and SM / Ruin for Warlocks (18 built-in presets total).",
+                },
+            },
+            {
+                heading = "Improved",
+                color   = "38d6e8",
+                items   = {
+                    "Protection Warrior Tank Calibration: Calibrated ST & AoE against WoWSims Forever v1.0.110 tank sims (TPS + DTPS) — added missing Haste (8.0 ST / 11.0 AoE) and bumped Strength (1.60 ST / 1.75 AoE) for AP + Shield Slam Block Value.",
+                },
+            },
+        },
+    },
+    {
         version = "1.2.0",
         date    = "2026-12-21",
         summary = "WoWSims Forever v1.0.110 major calibration overhaul: Feral Cat/Bear Weapon DPS & official EPs, Retribution Paladin & Shockadin, fully buffed Mage, all 4 Healer specs, and Survival Weave Hunter preset.",

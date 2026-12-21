@@ -7,6 +7,7 @@ __pycache__/
 # Release zips & packaging output
 *.zip
 .release/
+RELEASE_NOTES.md
 
 # OS & editor junk
 .DS_Store

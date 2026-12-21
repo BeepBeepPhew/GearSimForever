@@ -2,6 +2,16 @@
 
 All notable changes to **GearSim Forever** are documented here.
 
+## [1.1.4] — 2026-12-20
+
+### Fixed
+- **Hunter Weight Calibration & AoE Intellect Fix (BM, MM & Survival):** Fixed an OOM-cliff calibration artifact where **Beast Mastery** (INT 3.41) and **Marksmanship** (INT 2.32) AoE weighted Intellect near or above Agility (3.04), causing high-Intellect caster cloth to outscore Agility mail/leather. Recalibrated against realistic 45s–90s AoE pulls (**BM AoE** INT 1.10, Haste 12.5; **MM AoE** INT 1.30), aligned **BM ST** Crit (43.8 → 35.0) and INT (1.32 → 1.00) with WoWSims Forever, and updated **Survival (Melee)** Agility (ST 2.55 → 3.15, AoE 2.63 → 2.85), ST Haste (21.4 → 26.0), and AoE Hit/Crit/STR (38.0/52.5/1.56 → 24.0/42.0/1.20) while keeping its verified SP 1.10 Explosive Trap scaling.
+- **Mage, Warlock, Shaman & Balance Druid Weight Corrections:** Fixed the same 180s OOM-cliff artifact across **Mage** (**Arcane**, **Fire**, and **Frost** ST & AoE — where missing consumables/buffs in the cached JSON sims pushed INT, SPI, and MP5 above SP 1.00 and depressed Crit/Haste), **Destruction Warlock** (ST Crit 7.0 → 9.0; AoE MP5 1.34 → 0.20, INT 0.62 → 0.28, Hit 20.1 → 14.5, Crit 17.6 → 13.4), **Elemental Shaman AoE** (MP5 1.07 → 0.35, INT 0.84 → 0.40, SPI 0.48 → 0.16), **Enhancement Shaman AoE** (SP 3.82 → 2.05, Crit 55.0 → 48.0), and **Balance Druid ST** (Crit 8.7 → 10.2).
+- **Higher-Level Off-Spec Bag/Bank Badge & Sell Guard:** Fixed a short-circuit in Overlays.lua where higher-level items (Requires Level > player level) that were downgrades for your active mode skipped tracked **Off-Spec** checks — they now properly show the violet off-spec badge in Bags/Bank and trigger **Upgrade Sell Guard** at vendors.
+
+### Updated
+- **WoWSims Forever v1.0.107 Sync Check:** Verified **GearDB** (**5,765 items**) and **EnchantDB** (**188 enchants**) against WoWSims Forever v1.0.107.
+
 ## [1.1.3] — 2026-12-20
 
 ### Added

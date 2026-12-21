@@ -7,6 +7,29 @@ local UI = GSF.UI
 -- Structured release notes (newest first)
 GSF.CHANGELOG = {
     {
+        version = "1.1.4",
+        date    = "2026-12-20",
+        summary = "OOM-cliff stat weight fixes for Hunter AoE (BM/MM/Survival), Mage (Arcane/Fire/Frost ST & AoE), Destruction Warlock AoE, and Elemental/Enhancement Shaman AoE.",
+        sections = {
+            {
+                heading = "Fixed",
+                color   = "38f294",
+                items   = {
+                    "Hunter Weight Calibration & AoE Intellect Fix (BM, MM & Survival): Recalibrated AoE INT against 45s-90s pulls (BM 3.41 -> 1.10, MM 2.32 -> 1.30), aligned BM ST Crit (43.8 -> 35.0) & INT (1.32 -> 1.00), and updated Survival Melee Agility/Haste/AoE Hit & Crit while keeping SP = 1.10.",
+                    "Mage, Warlock, Shaman & Balance Druid Weight Corrections: Fixed 180s OOM-cliff artifacts across Arcane/Fire/Frost Mage (ST & AoE), Destruction Warlock (ST Crit 7.0 -> 9.0, AoE MP5 1.34 -> 0.20), Elemental Shaman AoE (MP5 1.07 -> 0.35), Enhancement Shaman AoE (SP 3.82 -> 2.05), and Balance Druid ST (Crit 8.7 -> 10.2).",
+                    "Higher-Level Off-Spec Badge & Sell Guard: Fixed a bug where higher-level items that were downgrades for your active mode skipped tracked Off-Spec checks in Bags/Bank and Upgrade Sell Guard.",
+                },
+            },
+            {
+                heading = "Updated",
+                color   = "38d6e8",
+                items   = {
+                    "WoWSims Forever v1.0.107 Sync Check: Verified GearDB (5,765 items) and EnchantDB (188 enchants) against wowsims/forever v1.0.107.",
+                },
+            },
+        },
+    },
+    {
         version = "1.1.3",
         date    = "2026-12-20",
         summary = "Dynamic Set Bonus scoring, Leveling sustain rebalance, Mage AoE Leveling preset, Alt Tooltip Level Window, and WoWSims Forever v1.0.106 DB sync.",

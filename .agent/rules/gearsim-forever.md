@@ -18,7 +18,7 @@ description: Core engineering, compatibility, and release rules for GearSim Fore
 
 ## 3. Changelog & What's New Sync (Mandatory)
 - **Whenever `CHANGELOG.md` is updated with any user-facing addon change (Added / Improved / Fixed), `GSF.CHANGELOG` in `UI_WhatsNew.lua` MUST also be updated to match.** Do not ship a release where `CHANGELOG.md` and `UI_WhatsNew.lua` are out of sync.
-- Format `CHANGELOG.md` cleanly for CurseForge: use **bold** or plain text for UI labels and reserve inline backticks strictly for slash commands (e.g., `/gsf whatsnew`) or actual code identifiers.
+- Format `CHANGELOG.md` cleanly for CurseForge: use **bold** or plain text for UI labels, stat values, filenames, and slash commands; reserve inline backticks strictly for actual code snippets or file-structure snippets (CurseForge renders backticks as bulky grey boxes).
 
 ## 4. Release & Packaging
 - This GitHub repository uses **SHA-256** object format — keep `.github/workflows/release.yml` using `git clone` (not `actions/checkout@v4`).

@@ -52,7 +52,7 @@ Verify all version numbers, counts, dates, and feature descriptions are consiste
 
 - `GearSimForever.toc` (`## Version: X.Y.Z`)
 - `Core.lua` (`GSF.VERSION = "X.Y.Z"`)
-- `CHANGELOG.md` (clean CurseForge formatting: **bold** or plain text for UI labels; inline backticks strictly for slash commands or code identifiers; accurate release date)
+- `CHANGELOG.md` (clean CurseForge formatting: **bold** or plain text for UI labels, stat values, filenames, and slash commands; reserve backticks strictly for actual code/file-structure snippets; accurate release date)
 - `UI_WhatsNew.lua` (`GSF.CHANGELOG` top entry MUST match `CHANGELOG.md` — never ship out of sync)
 - `README.md` (header version `vX.Y.Z`, `wowsims/forever` synced version, `GearDB` item count, `EnchantDB` count, and any new headline features)
 - `UI_Guide.lua` (ensure any new user-facing UI/workflow feature is documented in the in-game Guide tab)

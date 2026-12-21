@@ -9,7 +9,7 @@ GSF.CHANGELOG = {
     {
         version = "1.2.1",
         date    = "2026-12-21",
-        summary = "Protection Warrior tank sim calibration (added missing Haste + Shield Slam STR) and 3 new WoWSims-calibrated Forever presets (2H Fury, Frostfire Bolt, SM/Ruin).",
+        summary = "Full 28-spec WoWSims Forever v1.0.110 calibration sweep (Protection Warrior tank sim + Warlock/Shaman/Hunter/Mage/Priest/Druid alignments) and 3 new Forever presets.",
         sections = {
             {
                 heading = "Added",
@@ -23,6 +23,7 @@ GSF.CHANGELOG = {
                 color   = "38d6e8",
                 items   = {
                     "Protection Warrior Tank Calibration: Calibrated ST & AoE against WoWSims Forever v1.0.110 tank sims (TPS + DTPS) — added missing Haste (8.0 ST / 11.0 AoE) and bumped Strength (1.60 ST / 1.75 AoE) for AP + Shield Slam Block Value.",
+                    "Full 28-Spec v1.0.110 Alignment: Refined Warlock (Affliction/Demo/Destro), Elemental & Enhancement Shaman, BM/MM/Survival Hunter, Arcane/Fire/Frost Mage, Shadow Priest, and Balance Druid against 180s buffed ST + 45s AoE sims.",
                 },
             },
         },

@@ -1,0 +1,343 @@
+{
+  "specs": {
+    "PRIEST:SHADOW": {
+      "role": "caster",
+      "burst_dps_12s": 678.0,
+      "raw_dps_per_anchor": 0.6199,
+      "base_hp": 4000,
+      "base_armor": 1400,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.32,
+        "HIT": 4.78,
+        "CRIT": 8.68,
+        "MP5": 0.08,
+        "STA": 2.73,
+        "ARMOR": 0.079
+      }
+    },
+    "MAGE:FIRE": {
+      "role": "caster",
+      "burst_dps_12s": 849.4,
+      "raw_dps_per_anchor": 0.9196,
+      "base_hp": 3600,
+      "base_armor": 1100,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.52,
+        "SPI": 0.33,
+        "CRIT": 10.71,
+        "MP5": 0.29,
+        "STA": 2.31,
+        "ARMOR": 0.063
+      }
+    },
+    "MAGE:FROST": {
+      "role": "caster",
+      "burst_dps_12s": 683.2,
+      "raw_dps_per_anchor": 0.6823,
+      "base_hp": 3800,
+      "base_armor": 1600,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.23,
+        "HIT": 1.44,
+        "CRIT": 13.1,
+        "HASTE": 16.03,
+        "MP5": 0.24,
+        "STA": 2.64,
+        "ARMOR": 0.071
+      }
+    },
+    "MAGE:ARCANE": {
+      "role": "caster",
+      "burst_dps_12s": 994.2,
+      "raw_dps_per_anchor": 0.8781,
+      "base_hp": 3700,
+      "base_armor": 1100,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.62,
+        "CRIT": 8.22,
+        "HASTE": 1.57,
+        "MP5": 0.16,
+        "STA": 2.75,
+        "ARMOR": 0.077
+      }
+    },
+    "WARLOCK:AFFLICTION": {
+      "role": "caster",
+      "burst_dps_12s": 567.5,
+      "raw_dps_per_anchor": 0.6064,
+      "base_hp": 4500,
+      "base_armor": 1400,
+      "weights": {
+        "SP": 1.0,
+        "HIT": 2.18,
+        "CRIT": 8.51,
+        "HASTE": 4.36,
+        "STA": 2.39,
+        "ARMOR": 0.086
+      }
+    },
+    "WARLOCK:DEMONOLOGY": {
+      "role": "caster",
+      "burst_dps_12s": 647.3,
+      "raw_dps_per_anchor": 0.7308,
+      "base_hp": 4800,
+      "base_armor": 1600,
+      "weights": {
+        "SP": 1.0,
+        "CRIT": 5.14,
+        "HASTE": 7.16,
+        "STA": 2.21,
+        "ARMOR": 0.082
+      }
+    },
+    "WARLOCK:DESTRUCTION": {
+      "role": "caster",
+      "burst_dps_12s": 596.8,
+      "raw_dps_per_anchor": 0.5973,
+      "base_hp": 4300,
+      "base_armor": 1400,
+      "weights": {
+        "SP": 1.0,
+        "SPI": 0.05,
+        "HIT": 0.13,
+        "CRIT": 10.55,
+        "HASTE": 12.53,
+        "MP5": 0.15,
+        "STA": 2.32,
+        "ARMOR": 0.072
+      }
+    },
+    "SHAMAN:ELEMENTAL": {
+      "role": "caster",
+      "burst_dps_12s": 672.7,
+      "raw_dps_per_anchor": 0.5831,
+      "base_hp": 4300,
+      "base_armor": 3200,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.28,
+        "SPI": 0.34,
+        "HIT": 3.27,
+        "CRIT": 15.16,
+        "HASTE": 17.49,
+        "MP5": 0.76,
+        "STA": 2.82,
+        "ARMOR": 0.077
+      }
+    },
+    "SHAMAN:ENHANCEMENT": {
+      "role": "melee",
+      "burst_dps_12s": 770.3,
+      "raw_dps_per_anchor": 0.165,
+      "base_hp": 4500,
+      "base_armor": 3000,
+      "weights": {
+        "AP": 1.0,
+        "STR": 2.84,
+        "AGI": 1.26,
+        "SP": 0.93,
+        "CRIT": 34.32,
+        "HASTE": 25.03,
+        "STA": 10.89,
+        "ARMOR": 0.346
+      }
+    },
+    "DRUID:BALANCE": {
+      "role": "caster",
+      "burst_dps_12s": 685.4,
+      "raw_dps_per_anchor": 0.7714,
+      "base_hp": 4200,
+      "base_armor": 2600,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.22,
+        "HIT": 1.77,
+        "CRIT": 5.39,
+        "HASTE": 8.09,
+        "STA": 2.22,
+        "ARMOR": 0.063
+      }
+    },
+    "HUNTER:MARKSMANSHIP": {
+      "role": "ranged",
+      "burst_dps_12s": 782.2,
+      "raw_dps_per_anchor": 0.1817,
+      "base_hp": 4400,
+      "base_armor": 2800,
+      "weights": {
+        "RAP": 1.0,
+        "AGI": 2.87,
+        "INT": 0.56,
+        "CRIT": 18.76,
+        "HASTE": 7.84,
+        "STA": 9.29,
+        "ARMOR": 0.246
+      }
+    },
+    "HUNTER:BEAST_MASTERY": {
+      "role": "ranged",
+      "burst_dps_12s": 735.0,
+      "raw_dps_per_anchor": 0.1648,
+      "base_hp": 4400,
+      "base_armor": 2800,
+      "weights": {
+        "RAP": 1.0,
+        "AGI": 1.49,
+        "INT": 1.25,
+        "CRIT": 38.87,
+        "HASTE": 22.49,
+        "STA": 9.63,
+        "ARMOR": 0.255
+      }
+    },
+    "HUNTER:SURVIVAL": {
+      "role": "melee",
+      "burst_dps_12s": 621.5,
+      "raw_dps_per_anchor": 0.1918,
+      "base_hp": 4700,
+      "base_armor": 2900,
+      "weights": {
+        "AP": 1.0,
+        "STR": 0.55,
+        "AGI": 1.9,
+        "SP": 0.04,
+        "HIT": 6.23,
+        "CRIT": 30.35,
+        "HASTE": 15.28,
+        "STA": 7.58,
+        "ARMOR": 0.255
+      }
+    },
+    "WARRIOR:ARMS": {
+      "role": "melee",
+      "burst_dps_12s": 358.1,
+      "raw_dps_per_anchor": 0.188,
+      "base_hp": 5000,
+      "base_armor": 5200,
+      "weights": {
+        "AP": 1.0,
+        "STR": 0.77,
+        "AGI": 2.81,
+        "SP": 0.35,
+        "HIT": 11.68,
+        "CRIT": 51.08,
+        "HASTE": 48.14,
+        "STA": 4.19,
+        "ARMOR": 0.127
+      }
+    },
+    "WARRIOR:FURY": {
+      "role": "melee",
+      "burst_dps_12s": 466.0,
+      "raw_dps_per_anchor": 0.1816,
+      "base_hp": 4800,
+      "base_armor": 4800,
+      "weights": {
+        "AP": 1.0,
+        "STR": 1.8,
+        "AGI": 0.73,
+        "SP": 0.36,
+        "HIT": 18.25,
+        "CRIT": 30.89,
+        "HASTE": 17.9,
+        "STA": 5.61,
+        "ARMOR": 0.17
+      }
+    },
+    "ROGUE:COMBAT": {
+      "role": "melee",
+      "burst_dps_12s": 306.6,
+      "raw_dps_per_anchor": 0.1307,
+      "base_hp": 4200,
+      "base_armor": 2000,
+      "weights": {
+        "AP": 1.0,
+        "STR": 1.53,
+        "AGI": 1.95,
+        "SP": 0.03,
+        "HIT": 9.7,
+        "CRIT": 25.64,
+        "HASTE": 15.62,
+        "STA": 5.31,
+        "ARMOR": 0.178
+      }
+    },
+    "ROGUE:ASSASSINATION": {
+      "role": "melee",
+      "burst_dps_12s": 271.5,
+      "raw_dps_per_anchor": 0.1321,
+      "base_hp": 4200,
+      "base_armor": 2000,
+      "weights": {
+        "AP": 1.0,
+        "STR": 1.26,
+        "AGI": 1.94,
+        "SP": 0.09,
+        "HIT": 14.7,
+        "CRIT": 21.92,
+        "HASTE": 15.39,
+        "STA": 4.65,
+        "ARMOR": 0.156
+      }
+    },
+    "ROGUE:SUBTLETY": {
+      "role": "melee",
+      "burst_dps_12s": 305.5,
+      "raw_dps_per_anchor": 0.1836,
+      "base_hp": 4200,
+      "base_armor": 2000,
+      "weights": {
+        "AP": 1.0,
+        "STR": 1.17,
+        "AGI": 1.31,
+        "SP": 0.25,
+        "HIT": 10.88,
+        "CRIT": 19.78,
+        "HASTE": 8.37,
+        "STA": 3.76,
+        "ARMOR": 0.126
+      }
+    }
+  },
+  "twink_scaling": [
+    {
+      "level": 19,
+      "caster_sta": 2.12,
+      "melee_sta": 2.5,
+      "caster_armor": 0.042,
+      "melee_armor": 0.053
+    },
+    {
+      "level": 29,
+      "caster_sta": 2.02,
+      "melee_sta": 2.46,
+      "caster_armor": 0.045,
+      "melee_armor": 0.062
+    },
+    {
+      "level": 39,
+      "caster_sta": 1.89,
+      "melee_sta": 2.36,
+      "caster_armor": 0.048,
+      "melee_armor": 0.072
+    },
+    {
+      "level": 49,
+      "caster_sta": 1.78,
+      "melee_sta": 2.35,
+      "caster_armor": 0.051,
+      "melee_armor": 0.082
+    },
+    {
+      "level": 60,
+      "caster_sta": 1.79,
+      "melee_sta": 2.42,
+      "caster_armor": 0.059,
+      "melee_armor": 0.095
+    }
+  ]
+}

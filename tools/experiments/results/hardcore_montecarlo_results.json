@@ -1,0 +1,399 @@
+{
+  "weights": {
+    "MELEE": {
+      "15": {
+        "base_death_pct": 11.19,
+        "base_kph": 122.3,
+        "leveling_weights": {
+          "AP": 1.0,
+          "STA": 2.75,
+          "ARMOR": 0.078,
+          "HIT": 5.89,
+          "CRIT": 1.88,
+          "DODGE": 2.36,
+          "SPI": 0.21
+        },
+        "hardcore_weights": {
+          "AP": 1.0,
+          "STA": 4.34,
+          "ARMOR": 0.126,
+          "HIT": 7.48,
+          "CRIT": 2.03,
+          "DODGE": 3.94,
+          "SPI": 0.03
+        }
+      },
+      "30": {
+        "base_death_pct": 9.35,
+        "base_kph": 128.6,
+        "leveling_weights": {
+          "AP": 1.0,
+          "STA": 2.57,
+          "ARMOR": 0.076,
+          "HIT": 8.66,
+          "CRIT": 3.41,
+          "DODGE": 3.95,
+          "SPI": 0.32
+        },
+        "hardcore_weights": {
+          "AP": 1.0,
+          "STA": 4.38,
+          "ARMOR": 0.13,
+          "HIT": 10.95,
+          "CRIT": 3.43,
+          "DODGE": 6.82,
+          "SPI": 0.05
+        }
+      },
+      "45": {
+        "base_death_pct": 7.74,
+        "base_kph": 136.9,
+        "leveling_weights": {
+          "AP": 1.0,
+          "STA": 2.28,
+          "ARMOR": 0.074,
+          "HIT": 9.58,
+          "CRIT": 4.65,
+          "DODGE": 5.84,
+          "SPI": 0.39
+        },
+        "hardcore_weights": {
+          "AP": 1.0,
+          "STA": 4.01,
+          "ARMOR": 0.131,
+          "HIT": 12.56,
+          "CRIT": 4.22,
+          "DODGE": 10.23,
+          "SPI": 0.06
+        }
+      },
+      "58": {
+        "base_death_pct": 6.48,
+        "base_kph": 144.4,
+        "leveling_weights": {
+          "AP": 1.0,
+          "STA": 1.98,
+          "ARMOR": 0.068,
+          "HIT": 9.96,
+          "CRIT": 5.84,
+          "DODGE": 6.98,
+          "SPI": 0.46
+        },
+        "hardcore_weights": {
+          "AP": 1.0,
+          "STA": 3.6,
+          "ARMOR": 0.125,
+          "HIT": 15.25,
+          "CRIT": 5.14,
+          "DODGE": 13.09,
+          "SPI": 0.08
+        }
+      }
+    },
+    "CASTER": {
+      "15": {
+        "base_death_pct": 21.1,
+        "base_kph": 96.8,
+        "leveling_weights": {
+          "SP": 1.0,
+          "STA": 1.24,
+          "INT": 0.01,
+          "SPI": 0.04,
+          "ARMOR": 0.031,
+          "HIT": 1.22,
+          "CRIT": 0.56
+        },
+        "hardcore_weights": {
+          "SP": 1.0,
+          "STA": 1.82,
+          "INT": 0.02,
+          "SPI": 0.0,
+          "ARMOR": 0.049,
+          "HIT": 1.51,
+          "CRIT": 0.67
+        }
+      },
+      "30": {
+        "base_death_pct": 21.08,
+        "base_kph": 96.2,
+        "leveling_weights": {
+          "SP": 1.0,
+          "STA": 1.19,
+          "INT": 0.02,
+          "SPI": 0.05,
+          "ARMOR": 0.034,
+          "HIT": 1.96,
+          "CRIT": 1.09
+        },
+        "hardcore_weights": {
+          "SP": 1.0,
+          "STA": 1.74,
+          "INT": 0.02,
+          "SPI": 0.01,
+          "ARMOR": 0.051,
+          "HIT": 2.31,
+          "CRIT": 1.24
+        }
+      },
+      "45": {
+        "base_death_pct": 20.44,
+        "base_kph": 99.0,
+        "leveling_weights": {
+          "SP": 1.0,
+          "STA": 1.04,
+          "INT": 0.01,
+          "SPI": 0.06,
+          "ARMOR": 0.033,
+          "HIT": 1.61,
+          "CRIT": 1.29
+        },
+        "hardcore_weights": {
+          "SP": 1.0,
+          "STA": 1.53,
+          "INT": 0.01,
+          "SPI": 0.01,
+          "ARMOR": 0.05,
+          "HIT": 1.83,
+          "CRIT": 1.29
+        }
+      },
+      "58": {
+        "base_death_pct": 19.83,
+        "base_kph": 101.9,
+        "leveling_weights": {
+          "SP": 1.0,
+          "STA": 1.0,
+          "INT": 0.04,
+          "SPI": 0.06,
+          "ARMOR": 0.035,
+          "HIT": 1.11,
+          "CRIT": 1.58
+        },
+        "hardcore_weights": {
+          "SP": 1.0,
+          "STA": 1.45,
+          "INT": 0.05,
+          "SPI": 0.01,
+          "ARMOR": 0.052,
+          "HIT": 1.21,
+          "CRIT": 1.63
+        }
+      }
+    },
+    "RANGED": {
+      "15": {
+        "base_death_pct": 6.07,
+        "base_kph": 160.8,
+        "leveling_weights": {
+          "RAP": 1.0,
+          "STA": 2.14,
+          "INT": 0.01,
+          "SPI": 0.23,
+          "ARMOR": 0.063,
+          "HIT": 6.03,
+          "CRIT": 2.3
+        },
+        "hardcore_weights": {
+          "RAP": 1.0,
+          "STA": 4.37,
+          "INT": 0.0,
+          "SPI": 0.05,
+          "ARMOR": 0.132,
+          "HIT": 8.2,
+          "CRIT": 2.69
+        }
+      },
+      "30": {
+        "base_death_pct": 5.56,
+        "base_kph": 161.0,
+        "leveling_weights": {
+          "RAP": 1.0,
+          "STA": 2.04,
+          "INT": 0.03,
+          "SPI": 0.31,
+          "ARMOR": 0.063,
+          "HIT": 10.11,
+          "CRIT": 3.71
+        },
+        "hardcore_weights": {
+          "RAP": 1.0,
+          "STA": 4.21,
+          "INT": 0.01,
+          "SPI": 0.07,
+          "ARMOR": 0.133,
+          "HIT": 14.17,
+          "CRIT": 3.98
+        }
+      },
+      "45": {
+        "base_death_pct": 4.79,
+        "base_kph": 166.6,
+        "leveling_weights": {
+          "RAP": 1.0,
+          "STA": 1.93,
+          "INT": 0.07,
+          "SPI": 0.41,
+          "ARMOR": 0.066,
+          "HIT": 12.34,
+          "CRIT": 5.89
+        },
+        "hardcore_weights": {
+          "RAP": 1.0,
+          "STA": 4.74,
+          "INT": 0.02,
+          "SPI": 0.11,
+          "ARMOR": 0.162,
+          "HIT": 19.9,
+          "CRIT": 6.34
+        }
+      },
+      "58": {
+        "base_death_pct": 4.18,
+        "base_kph": 172.3,
+        "leveling_weights": {
+          "RAP": 1.0,
+          "STA": 1.79,
+          "INT": 0.11,
+          "SPI": 0.46,
+          "ARMOR": 0.062,
+          "HIT": 11.81,
+          "CRIT": 6.98
+        },
+        "hardcore_weights": {
+          "RAP": 1.0,
+          "STA": 4.57,
+          "INT": 0.03,
+          "SPI": 0.13,
+          "ARMOR": 0.159,
+          "HIT": 22.37,
+          "CRIT": 6.58
+        }
+      }
+    }
+  },
+  "ehp_curve": [
+    {
+      "archetype": "MELEE",
+      "points": [
+        {
+          "hp_mult": 0.8,
+          "hp": 1737,
+          "death_pct": 12.77,
+          "kph": 116.6
+        },
+        {
+          "hp_mult": 0.9,
+          "hp": 1955,
+          "death_pct": 9.95,
+          "kph": 127.4
+        },
+        {
+          "hp_mult": 1.0,
+          "hp": 2172,
+          "death_pct": 7.74,
+          "kph": 136.9
+        },
+        {
+          "hp_mult": 1.15,
+          "hp": 2497,
+          "death_pct": 5.45,
+          "kph": 147.5
+        },
+        {
+          "hp_mult": 1.3,
+          "hp": 2823,
+          "death_pct": 3.83,
+          "kph": 155.8
+        },
+        {
+          "hp_mult": 1.45,
+          "hp": 3149,
+          "death_pct": 2.96,
+          "kph": 160.9
+        }
+      ]
+    },
+    {
+      "archetype": "CASTER",
+      "points": [
+        {
+          "hp_mult": 0.8,
+          "hp": 1294,
+          "death_pct": 25.04,
+          "kph": 85.9
+        },
+        {
+          "hp_mult": 0.9,
+          "hp": 1455,
+          "death_pct": 22.98,
+          "kph": 91.3
+        },
+        {
+          "hp_mult": 1.0,
+          "hp": 1617,
+          "death_pct": 20.44,
+          "kph": 99.0
+        },
+        {
+          "hp_mult": 1.15,
+          "hp": 1859,
+          "death_pct": 17.08,
+          "kph": 110.4
+        },
+        {
+          "hp_mult": 1.3,
+          "hp": 2102,
+          "death_pct": 13.88,
+          "kph": 122.7
+        },
+        {
+          "hp_mult": 1.45,
+          "hp": 2345,
+          "death_pct": 11.37,
+          "kph": 133.2
+        }
+      ]
+    },
+    {
+      "archetype": "RANGED",
+      "points": [
+        {
+          "hp_mult": 0.8,
+          "hp": 1533,
+          "death_pct": 8.0,
+          "kph": 150.0
+        },
+        {
+          "hp_mult": 0.9,
+          "hp": 1725,
+          "death_pct": 6.08,
+          "kph": 159.8
+        },
+        {
+          "hp_mult": 1.0,
+          "hp": 1916,
+          "death_pct": 4.79,
+          "kph": 166.6
+        },
+        {
+          "hp_mult": 1.15,
+          "hp": 2204,
+          "death_pct": 3.43,
+          "kph": 174.4
+        },
+        {
+          "hp_mult": 1.3,
+          "hp": 2491,
+          "death_pct": 2.66,
+          "kph": 178.9
+        },
+        {
+          "hp_mult": 1.45,
+          "hp": 2778,
+          "death_pct": 2.17,
+          "kph": 181.9
+        }
+      ]
+    }
+  ]
+}

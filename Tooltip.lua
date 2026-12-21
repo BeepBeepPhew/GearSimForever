@@ -337,9 +337,11 @@ local function AppendComparisonToTooltip(tooltip, link)
                      or (cmp.verdict == "DOWNGRADE" and "Downgrade")
                      or "Sidegrade"
 
+    local isHC = (mode ~= "PVP") and GSF.IsHardcoreActive and GSF.IsHardcoreActive()
+    local hcTag = isHC and GSF.ColorText(" [HC]", GSF.COLORS.RED_HEX) or ""
     local setBreakTag = cmp.breaksSet and GSF.ColorText(" [breaks set]", GSF.COLORS.YELLOW_HEX) or ""
     tooltip:AddDoubleLine(
-        GSF.ColorText("GearSim", GSF.COLORS.ACCENT_HEX) .. GSF.ColorText(" (" .. specLabel .. " • " .. modeDisplay .. ")", GSF.COLORS.MUTED_HEX),
+        GSF.ColorText("GearSim", GSF.COLORS.ACCENT_HEX) .. GSF.ColorText(" (" .. specLabel .. " • " .. modeDisplay .. ")", GSF.COLORS.MUTED_HEX) .. hcTag,
         GSF.ColorText(verdictWord .. ": " .. GSF.FormatSigned(cmp.delta, 1) .. pctStr, vHex) .. setBreakTag
     )
 
@@ -381,6 +383,27 @@ local function AppendComparisonToTooltip(tooltip, link)
 
     for _, alert in ipairs(cmp.capAlerts or {}) do
         tooltip:AddLine("  " .. GSF.ColorText("! " .. alert, GSF.COLORS.YELLOW_HEX), 1, 1, 1, true)
+    end
+
+    -- Hardcore Glass-Cannon Alert: warn when an upgrade/sidegrade drops HP or Armor noticeably
+    if isHC and cmp.statDiffs then
+        local dSta, dArmor = 0, 0
+        for _, diff in ipairs(cmp.statDiffs) do
+            if diff.stat == "STA" then dSta = dSta + (diff.deltaVal or 0)
+            elseif diff.stat == "ARMOR" then dArmor = dArmor + (diff.deltaVal or 0) end
+        end
+        local dHP = math.floor(dSta * 10 + 0.5)
+        local maxHP = (UnitHealthMax and GSF.SafeNumber and GSF.SafeNumber(UnitHealthMax("player"))) or 0
+        local hpDropWarn = (dHP <= -30) or (maxHP > 0 and dHP < 0 and (-dHP / maxHP) >= 0.03)
+        local armorDropWarn = (dArmor <= -75)
+        if hpDropWarn or armorDropWarn then
+            local riskParts = {}
+            if dHP < 0 then table.insert(riskParts, string.format("%d HP", dHP)) end
+            if dArmor <= -40 then table.insert(riskParts, string.format("%d Armor", math.floor(dArmor + 0.5))) end
+            if #riskParts > 0 then
+                tooltip:AddLine("  " .. GSF.ColorText("! [HC Risk] Loses " .. table.concat(riskParts, ", "), GSF.COLORS.RED_HEX), 1, 1, 1, true)
+            end
+        end
     end
 
     if data.otherModes and #data.otherModes > 0 then

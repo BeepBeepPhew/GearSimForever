@@ -534,6 +534,72 @@ function GSF.SetActiveMode(mode)
     GSF.FireCallback("PROFILE_CHANGED")
 end
 
+-- Hardcore Permadeath Ruleset (auto-detects Hardcore realms via C_GameRules, with per-character override)
+function GSF.IsHardcoreRealm()
+    if C_GameRules and C_GameRules.IsHardcoreActive then
+        local ok, val = pcall(C_GameRules.IsHardcoreActive)
+        if ok and val then return true end
+    end
+    return false
+end
+
+function GSF.GetHardcoreSetting()
+    local v = GearSimForeverCharDB and GearSimForeverCharDB.hardcoreMode
+    if v == true or v == false then return v end
+    return "AUTO"
+end
+
+function GSF.IsHardcoreActive()
+    local v = GSF.GetHardcoreSetting()
+    if v == true then return true end
+    if v == false then return false end
+    return GSF.IsHardcoreRealm()
+end
+
+function GSF.SetHardcoreSetting(val)
+    if val == true or val == false then
+        GearSimForeverCharDB.hardcoreMode = val
+    else
+        GearSimForeverCharDB.hardcoreMode = nil -- AUTO
+    end
+    GSF.FireCallback("PROFILE_CHANGED")
+end
+
+-- Confirm before deactivating HC Mode when it is currently active
+local pendingHCDisable = nil
+if StaticPopupDialogs and not StaticPopupDialogs["GEARSIMFOREVER_CONFIRM_DISABLE_HC"] then
+    StaticPopupDialogs["GEARSIMFOREVER_CONFIRM_DISABLE_HC"] = {
+        text = "|cffff5a52Warning: Deactivate HC Mode?|r\n\nTurning off HC Mode will disable Hardcore survival weights (Stamina, Armor, Avoidance & Hit) and turn off [HC Risk] Glass-Cannon alerts in tooltips.\n\nAre you sure you want to deactivate HC Mode?",
+        button1 = "Deactivate HC",
+        button2 = "Keep HC Mode",
+        OnAccept = function()
+            if pendingHCDisable then
+                local nextVal, cb = pendingHCDisable.val, pendingHCDisable.cb
+                pendingHCDisable = nil
+                GSF.SetHardcoreSetting(nextVal)
+                if cb then cb() end
+            end
+        end,
+        OnCancel = function()
+            pendingHCDisable = nil
+        end,
+        timeout = 0,
+        whileDead = true,
+        hideOnEscape = true,
+        preferredIndex = 3,
+    }
+end
+
+function GSF.RequestDisableHardcore(nextVal, onConfirmed)
+    if GSF.IsHardcoreActive() and StaticPopup_Show then
+        pendingHCDisable = { val = nextVal, cb = onConfirmed }
+        StaticPopup_Show("GEARSIMFOREVER_CONFIRM_DISABLE_HC")
+        return
+    end
+    GSF.SetHardcoreSetting(nextVal)
+    if onConfirmed then onConfirmed() end
+end
+
 -- Read 3-tree talent point totals from WoW Forever's unified C_Traits canvas (works for BOTH player & inspect!)
 -- Automatically finds the 2 largest horizontal posX gaps between the 3 talent trees so no magic coordinates are needed.
 function GSF.ReadTraitTreePoints(configID)
@@ -738,29 +804,43 @@ function GSF.GetOffSpecOptions()
     return opts
 end
 
--- Wishlist helpers
-function GSF.SaveWeightPreset(name)
+-- Saved Weight Presets (supports both modern { weights, desc } and legacy flat weight tables)
+function GSF.GetSavedPresetData(name)
+    local presets = GearSimForeverCharDB and GearSimForeverCharDB.savedWeightPresets
+    local p = presets and presets[name]
+    if not p then return nil, nil end
+    if type(p.weights) == "table" then
+        return p.weights, (type(p.desc) == "string" and p.desc or "")
+    end
+    -- Legacy format: flat stat -> weight map
+    return p, ""
+end
+
+function GSF.SaveWeightPreset(name, desc)
     name = name and name:match("^%s*(.-)%s*$")
     if not name or name == "" then return false end
+    desc = (type(desc) == "string") and desc:match("^%s*(.-)%s*$") or ""
     GearSimForeverCharDB.savedWeightPresets = GearSimForeverCharDB.savedWeightPresets or {}
     local cur = GSF.GetWeights(GSF.GetPlayerClass(), GSF.GetActiveSpec(), GSF.GetActiveMode())
     local copy = {}
     for k, v in pairs(cur) do copy[k] = v end
-    GearSimForeverCharDB.savedWeightPresets[name] = copy
+    GearSimForeverCharDB.savedWeightPresets[name] = {
+        weights = copy,
+        desc    = desc,
+    }
     GSF.Print("Saved weight preset: " .. GSF.ColorText(name, GSF.COLORS.ACCENT_HEX))
     GSF.FireCallback("PROFILE_CHANGED")
     return true
 end
 
 function GSF.LoadWeightPreset(name)
-    local presets = GearSimForeverCharDB and GearSimForeverCharDB.savedWeightPresets
-    local p = presets and presets[name]
-    if not p then return false end
+    local wTable = GSF.GetSavedPresetData(name)
+    if not wTable then return false end
     -- Replace active custom weights cleanly with the saved preset using canonical GSF.GetProfileKey()!
     local key = GSF.GetProfileKey()
     GearSimForeverCharDB.customWeights = GearSimForeverCharDB.customWeights or {}
     local copy = {}
-    for k, v in pairs(p) do copy[k] = v end
+    for k, v in pairs(wTable) do copy[k] = v end
     GearSimForeverCharDB.customWeights[key] = copy
     GSF.Print("Loaded weight preset: " .. GSF.ColorText(name, GSF.COLORS.ACCENT_HEX))
     GSF.FireCallback("PROFILE_CHANGED")
@@ -853,6 +933,25 @@ eventFrame:RegisterEvent("CHARACTER_POINTS_CHANGED")
 eventFrame:RegisterEvent("PLAYER_LEVEL_UP")
 pcall(eventFrame.RegisterEvent, eventFrame, "PLAYER_TALENT_UPDATE")
 pcall(eventFrame.RegisterEvent, eventFrame, "ACTIVE_TALENT_GROUP_CHANGED")
+pcall(eventFrame.RegisterEvent, eventFrame, "TRAIT_CONFIG_UPDATED")
+pcall(eventFrame.RegisterEvent, eventFrame, "TRAIT_CONFIG_CREATED")
+pcall(eventFrame.RegisterEvent, eventFrame, "ACTIVE_COMBAT_CONFIG_CHANGED")
+pcall(eventFrame.RegisterEvent, eventFrame, "PLAYER_SPECIALIZATION_CHANGED")
+
+local talentRefreshPending = false
+local function QueueTalentRefresh()
+    if talentRefreshPending then return end
+    talentRefreshPending = true
+    if C_Timer and C_Timer.After then
+        C_Timer.After(0.15, function()
+            talentRefreshPending = false
+            GSF.FireCallback("PROFILE_CHANGED")
+        end)
+    else
+        talentRefreshPending = false
+        GSF.FireCallback("PROFILE_CHANGED")
+    end
+end
 
 eventFrame:SetScript("OnEvent", function(_, event, arg1)
     if event == "ADDON_LOADED" and arg1 == ADDON_NAME then
@@ -878,8 +977,11 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1)
     elseif event == "UNIT_INVENTORY_CHANGED" and arg1 == "player" then
         GSF.FireCallback("GEAR_CHANGED", false)
     elseif event == "CHARACTER_POINTS_CHANGED" or event == "PLAYER_LEVEL_UP"
-        or event == "PLAYER_TALENT_UPDATE" or event == "ACTIVE_TALENT_GROUP_CHANGED" then
-        GSF.FireCallback("PROFILE_CHANGED")
+        or event == "PLAYER_TALENT_UPDATE" or event == "ACTIVE_TALENT_GROUP_CHANGED"
+        or event == "TRAIT_CONFIG_UPDATED" or event == "TRAIT_CONFIG_CREATED"
+        or event == "ACTIVE_COMBAT_CONFIG_CHANGED"
+        or (event == "PLAYER_SPECIALIZATION_CHANGED" and (arg1 == "player" or arg1 == nil)) then
+        QueueTalentRefresh()
     end
 end)
 
@@ -908,6 +1010,15 @@ SlashCmdList["GEARSIMFOREVER"] = function(rawMsg)
     elseif msg == "pvp" or msg == "twink" then
         GSF.SetActiveMode("PVP")
         GSF.Print("Mode set to PvP / Twink (Stamina & burst weighted, PvP Hit Cap).")
+    elseif msg == "hc" or msg == "hardcore" then
+        if GSF.IsHardcoreActive() then
+            GSF.RequestDisableHardcore(false, function()
+                GSF.Print("HC Mode: " .. GSF.ColorText("OFF", GSF.COLORS.MUTED_HEX))
+            end)
+        else
+            GSF.SetHardcoreSetting(true)
+            GSF.Print("HC Mode: " .. GSF.ColorText("ON (Track 3 EHP/Hit survival layer + Glass-Cannon alerts)", GSF.COLORS.RED_HEX))
+        end
     elseif msg == "whatsnew" or msg == "changelog" or msg == "news" then
         if GSF.UI and GSF.UI.ShowWhatsNew then
             GSF.UI.ShowWhatsNew()
@@ -920,9 +1031,9 @@ SlashCmdList["GEARSIMFOREVER"] = function(rawMsg)
     elseif msg == "debug" then
         local dbgSpecCfg = GSF.GetSpecConfig(GSF.GetPlayerClass(), GSF.GetActiveSpec())
         GSF.Print(string.format(
-            "Class=%s Lvl=%d ActiveSpec=%s (Detected=%s) Mode=%s Hit=%.1f%%",
+            "Class=%s Lvl=%d ActiveSpec=%s (Detected=%s) Mode=%s HC=%s Hit=%.1f%%",
             GSF.GetPlayerClass(), GSF.GetPlayerLevel(), GSF.GetActiveSpec(),
-            GSF.DetectPlayerSpec(), GSF.GetActiveMode(), GSF.Scorer.GetPlayerHitPercent(dbgSpecCfg)
+            GSF.DetectPlayerSpec(), GSF.GetActiveMode(), tostring(GSF.IsHardcoreActive()), GSF.Scorer.GetPlayerHitPercent(dbgSpecCfg)
         ))
         GSF.Print(string.format(
             "APIs: GetSpec=%s C_Spec=%s GetTalentTab=%s",

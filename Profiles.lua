@@ -630,6 +630,43 @@ GSF.BUILD_PRESETS = {
                 WEAPON_DPS = 8.50, WEAPON_SPEED = 5.50, STA = 0.08,
             },
         },
+        {
+            key = "FURY_DUNGEON", label = "Dungeon Fury (Unbuffed)",
+            desc = "Calibrated for 60s unbuffed 5-man dungeons: without raid crit auras, rage starvation boosts Crit & Haste strongly.",
+            weights = {
+                WEAPON_DPS = 7.40, WEAPON_SPEED = 3.00,
+                STR = 2.20, AP = 1.00, AGI = 1.90,
+                HIT = 21.0, CRIT = 44.0, HASTE = 22.0, STA = 0.15,
+            },
+        },
+        {
+            key = "ARMS_DUNGEON", label = "Dungeon Arms (Unbuffed)",
+            desc = "Calibrated for 60s unbuffed 5-man dungeons: prioritizes Crit & Haste to overcome unbuffed 2H rage starvation.",
+            weights = {
+                WEAPON_DPS = 8.80, WEAPON_SPEED = 6.80,
+                STR = 2.15, AP = 1.00, AGI = 1.75,
+                HIT = 20.0, CRIT = 42.0, HASTE = 36.0, STA = 0.15,
+            },
+        },
+        {
+            key = "PROT_PROGRESSION", label = "Progression Tank (EHP)",
+            desc = "Heavy Effective Health (Stamina, Armor, Defense, Avoidance) focus for hard-hitting progression raid bosses.",
+            weights = {
+                STA = 2.90, DEFENSE = 3.00, ARMOR = 0.15,
+                DODGE = 20.0, PARRY = 21.0, BLOCK_CHANCE = 15.0, BLOCK_VALUE = 1.15,
+                STR = 1.45, AGI = 1.50, AP = 0.50,
+                HIT = 20.0, CRIT = 12.0, HASTE = 7.0, WEAPON_DPS = 3.60,
+            },
+        },
+        {
+            key = "ARMS_MS_PVP", label = "Arms Mortal Strike PvP", targetMode = "PVP",
+            desc = "Track 2 calibrated PvP Arms: slow 2H top-end, high Stamina & Plate Armor for surviving focus fire, plus unbuffed Crit & Haste.",
+            weights = {
+                WEAPON_DPS = 9.20, WEAPON_SPEED = 9.00,
+                STA = 3.80, ARMOR = 0.12, STR = 2.10, AP = 1.00, AGI = 1.85,
+                HIT = 18.0, CRIT = 42.0, HASTE = 26.0,
+            },
+        },
     },
     PALADIN = {
         {
@@ -646,6 +683,15 @@ GSF.BUILD_PRESETS = {
             weights = {
                 SP = 1.80, STA = 1.80, INT = 1.20, ARMOR = 0.09,
                 BLOCK_VALUE = 1.25, BLOCK_CHANCE = 14.0, DEFENSE = 1.45, MP5 = 0.90, WEAPON_DPS = 3.00,
+            },
+        },
+        {
+            key = "PROT_PROGRESSION", label = "Progression Tank (EHP)",
+            desc = "Heavy Effective Health (Stamina, Armor, Defense, Avoidance) focus for hard-hitting progression raid bosses.",
+            weights = {
+                STA = 2.90, DEFENSE = 2.90, ARMOR = 0.15, DODGE = 19.0, PARRY = 20.0,
+                BLOCK_CHANCE = 16.0, BLOCK_VALUE = 1.25, STR = 1.35, SP = 1.25, AGI = 1.20,
+                AP = 0.55, HIT = 17.0, CRIT = 15.0, HASTE = 10.0, WEAPON_DPS = 3.20, INT = 0.40, MP5 = 0.60,
             },
         },
     },
@@ -667,6 +713,14 @@ GSF.BUILD_PRESETS = {
                 HIT = 18.0, HASTE = 14.0, INT = 0.75, MP5 = 0.55, WEAPON_DPS = 6.50, WEAPON_SPEED = 3.50,
             },
         },
+        {
+            key = "ELE_BURST_PVP", label = "Elemental Burst PvP", targetMode = "PVP",
+            desc = "Track 2 calibrated Elemental PvP: high Stamina & Mail/Shield Armor alongside 12s Chain Lightning Crit & Haste burst.",
+            weights = {
+                SP = 1.00, STA = 1.85, ARMOR = 0.065, CRIT = 15.0, HASTE = 16.0,
+                INT = 0.55, HIT = 10.0, MP5 = 0.25,
+            },
+        },
     },
     PRIEST = {
         {
@@ -675,6 +729,22 @@ GSF.BUILD_PRESETS = {
             weights = {
                 SP = 1.00, CRIT = 15.5, HIT = 14.5, HASTE = 7.0,
                 INT = 0.45, SPI = 0.35, MP5 = 0.45, STA = 0.08,
+            },
+        },
+        {
+            key = "HEAL_PROG", label = "Long Prog Healer (5m)",
+            desc = "5-minute progression raid healing: boosts MP5, Spirit, Intellect, and a Stamina safety floor for marathon fights.",
+            weights = {
+                HEAL = 1.00, SP = 0.05, MP5 = 0.95, SPI = 0.45, INT = 0.45,
+                HASTE = 4.5, CRIT = 4.0, STA = 0.25,
+            },
+        },
+        {
+            key = "DISC_SURVIVAL_PVP", label = "Disc Survival PvP", targetMode = "PVP",
+            desc = "PvP Discipline healer/dispel tank: heavy Stamina, Armor, and Intellect to survive melee trains while keeping teammates alive.",
+            weights = {
+                STA = 1.90, HEAL = 1.00, INT = 0.95, ARMOR = 0.06,
+                CRIT = 8.5, MP5 = 0.55, SPI = 0.25, SP = 0.20,
             },
         },
     },
@@ -702,11 +772,43 @@ GSF.BUILD_PRESETS = {
             },
         },
         {
+            key = "FROST_SHATTER_PVP", label = "Frost Shatter PvP", targetMode = "PVP",
+            desc = "Track 2 calibrated Frost PvP: heavy Stamina & Armor for control fights, plus 12s Shatter-window Haste & Crit burst.",
+            weights = {
+                SP = 1.00, STA = 1.75, ARMOR = 0.055, HASTE = 14.5, CRIT = 13.0,
+                INT = 0.55, HIT = 8.0,
+            },
+        },
+        {
             key = "FROSTFIRE_BOLT", label = "Frostfire Bolt",
             desc = "WoW Forever Frostfire Bolt hybrid build calibrated via WoWSims (SP, Crit, Hit & Haste).",
             weights = {
                 SP = 1.00, HIT = 12.0, CRIT = 12.4, HASTE = 4.3,
                 INT = 0.35, SPI = 0.25, MP5 = 0.15,
+            },
+        },
+        {
+            key = "FIRE_PROG", label = "Fire Raid Prog (5m)",
+            desc = "Calibrated for 5-minute progression bosses: high MP5, Spirit & Int to avoid the late-fight OOM cliff, plus a small Stamina floor.",
+            weights = {
+                SP = 1.00, MP5 = 2.20, SPI = 1.35, INT = 0.95,
+                HIT = 12.0, CRIT = 7.5, HASTE = 1.5, STA = 0.25,
+            },
+        },
+        {
+            key = "FROST_DUNGEON", label = "Frost Dungeon (60s)",
+            desc = "Calibrated for 60s unbuffed 5-man dungeon bosses: no OOM cliff, so Haste & Spellpower shine while MP5/Spirit drop near zero.",
+            weights = {
+                SP = 1.00, HASTE = 11.5, CRIT = 7.5, HIT = 8.0,
+                INT = 0.25, SPI = 0.05, MP5 = 0.08,
+            },
+        },
+        {
+            key = "FROST_PROG", label = "Frost Raid Prog (5m)",
+            desc = "Calibrated for 5-minute progression bosses: prioritizes MP5, Spirit & Int over Haste so you don't run dry mid-fight.",
+            weights = {
+                SP = 1.00, MP5 = 2.40, SPI = 1.25, INT = 1.00,
+                HIT = 11.0, CRIT = 7.0, HASTE = 1.5, STA = 0.25,
             },
         },
     },
@@ -717,6 +819,14 @@ GSF.BUILD_PRESETS = {
             weights = {
                 SP = 1.00, STA = 1.20, INT = 0.50, SPI = 0.45,
                 HIT = 9.0, CRIT = 6.5, MP5 = 0.40, ARMOR = 0.03,
+            },
+        },
+        {
+            key = "SL_WARLOCK_PVP", label = "Soul Link PvP", targetMode = "PVP",
+            desc = "Track 2 calibrated Soul Link PvP: maximum Stamina & Armor EHP scaling with Spellpower and 3% Spell Hit reliability.",
+            weights = {
+                STA = 2.15, SP = 1.00, ARMOR = 0.075, INT = 0.50,
+                CRIT = 8.5, HASTE = 7.0, HIT = 9.0,
             },
         },
         {
@@ -746,6 +856,15 @@ GSF.BUILD_PRESETS = {
                 HIT = 22.0, CRIT = 25.5, HASTE = 12.5, INT = 1.00, STA = 0.10,
             },
         },
+        {
+            key = "MM_DUNGEON", label = "Dungeon MM (Unbuffed)",
+            desc = "Calibrated for 60s unbuffed 5-man dungeons: without Blessing/Judgement of Wisdom or mana pots, Intellect jumps sharply in value.",
+            weights = {
+                RANGED_DPS = 14.0, RANGED_SPEED = 11.0,
+                AGI = 3.00, AP = 1.00, RAP = 1.00, INT = 3.40,
+                HIT = 20.0, CRIT = 36.0, HASTE = 16.0, MP5 = 0.50, STA = 0.10,
+            },
+        },
     },
     ROGUE = {
         {
@@ -764,6 +883,15 @@ GSF.BUILD_PRESETS = {
             weights = {
                 INT = 1.20, STA = 1.15, HEAL = 0.90, SP = 0.65,
                 SPI = 0.70, MP5 = 1.10, ARMOR = 0.05, CRIT = 7.5,
+            },
+        },
+        {
+            key = "BEAR_PROGRESSION", label = "Progression Bear (EHP)",
+            desc = "Heavy Effective Health (Stamina, Armor, Defense, Dodge) focus for hard-hitting progression raid bosses.",
+            weights = {
+                STA = 3.35, ARMOR = 0.60, DEFENSE = 3.20, DODGE = 12.0,
+                WEAPON_DPS = 6.80, STR = 1.10, AGI = 1.25, AP = 0.45,
+                HIT = 17.0, CRIT = 11.0, HASTE = 3.5,
             },
         },
     },
@@ -813,10 +941,53 @@ function GSF.GetProfileKey(classFile, specKey, mode)
     classFile = classFile or GSF.GetPlayerClass()
     specKey = specKey or GSF.GetActiveSpec()
     mode = mode or GSF.GetActiveMode()
-    return classFile .. ":" .. specKey .. ":" .. mode
+    local baseKey = classFile .. ":" .. specKey .. ":" .. mode
+    if mode ~= "PVP" and GSF.IsHardcoreActive and GSF.IsHardcoreActive() then
+        return baseKey .. ":HC"
+    end
+    return baseKey
 end
 
--- Build scale-aware PvP / Twink weights from a spec's ST profile (cached once per spec)
+-- Apply Track 3 Monte Carlo Hardcore survival layer (applies across LEVELING / ST / AOE; leaves PVP untouched)
+local function ApplyHardcoreWeights(base, specCfg, mode)
+    if not base or mode == "PVP" then return base end
+    local out = {}
+    for k, v in pairs(base) do out[k] = v end
+
+    local role = (specCfg and specCfg.weaponRole) or "CASTER"
+    local isCaster = (role == "CASTER")
+    local isHealer = (out.HEAL or 0) > (out.SP or 0) * 1.15 and (out.HEAL or 0) > 0.3
+    local isTank = (role == "TANK_1H_SHIELD" or role == "FERAL_BEAR")
+    local isLvl = (mode == "LEVELING")
+
+    if isTank then
+        if out.STA then out.STA = math.floor(out.STA * 1.25 * 100 + 0.5) / 100 end
+        if out.ARMOR then out.ARMOR = math.floor(out.ARMOR * 1.25 * 1000 + 0.5) / 1000 end
+        if out.DEFENSE then out.DEFENSE = math.floor(out.DEFENSE * 1.20 * 100 + 0.5) / 100 end
+        if out.DODGE then out.DODGE = math.floor(out.DODGE * 1.20 * 10 + 0.5) / 10 end
+        if out.PARRY then out.PARRY = math.floor(out.PARRY * 1.20 * 10 + 0.5) / 10 end
+        if out.HIT then out.HIT = math.floor(out.HIT * 1.15 * 10 + 0.5) / 10 end
+    elseif isHealer then
+        out.STA = math.max(out.STA or 0, 1.35)
+        out.ARMOR = math.max(out.ARMOR or 0, 0.045)
+        out.INT = math.max(out.INT or 0, 0.85)
+    elseif isCaster then
+        out.STA = math.max(out.STA or 0, isLvl and 1.55 or 0.85)
+        out.ARMOR = math.max(out.ARMOR or 0, isLvl and 0.050 or 0.030)
+        out.INT = math.max(out.INT or 0, isLvl and 0.65 or 0.45)
+        if out.HIT then out.HIT = math.floor(out.HIT * 1.20 * 10 + 0.5) / 10 end
+    else
+        -- Physical & Ranged DPS (Track 3 Monte Carlo: ~1.8x-2.0x STA/ARMOR + stronger HIT reliability)
+        out.STA = math.max(out.STA or 0, isLvl and 3.80 or 1.85)
+        out.ARMOR = math.max(out.ARMOR or 0, isLvl and 0.125 or 0.065)
+        out.DODGE = math.max(out.DODGE or 0, isLvl and 8.0 or 4.5)
+        if out.HIT then out.HIT = math.floor(out.HIT * 1.25 * 10 + 0.5) / 10 end
+    end
+
+    return out
+end
+
+-- Build Track 2 EHP/TTK-calibrated PvP / Twink weights from a spec's ST profile (cached once per spec)
 local function BuildPvPWeights(specCfg)
     local st = (specCfg and specCfg.modes and specCfg.modes.ST) or {}
     local out = {}
@@ -827,28 +998,33 @@ local function BuildPvPWeights(specCfg)
     local isHealer = (st.HEAL or 0) > (st.SP or 0) * 1.15 and (st.HEAL or 0) > 0.3
     local isTank = (role == "TANK_1H_SHIELD" or role == "FERAL_BEAR")
 
-    -- Stamina is king in PvP & Twink brackets (scale-matched to caster SP=1.0 vs physical AP=1.0)
+    -- Track 2 EHP/TTK model: Stamina & Armor scale-matched to 12s burst DPS (SP=1.0 vs AP=1.0),
+    -- while long-fight mana sustain (Spirit / MP5) drops sharply for PvP DPS.
     if isTank then
-        out.STA = math.max(out.STA or 0, 2.4)
-        out.ARMOR = math.max(out.ARMOR or 0, 0.08)
+        out.STA = math.max(out.STA or 0, 3.20)
+        out.ARMOR = math.max(out.ARMOR or 0, 0.14)
     elseif isHealer then
-        out.STA = math.max(out.STA or 0, 1.10)
-        out.INT = math.max(out.INT or 0, 0.85)
-        out.ARMOR = math.max(out.ARMOR or 0, 0.03)
+        out.STA = math.max(out.STA or 0, 1.65)
+        out.INT = math.max(out.INT or 0, 0.90)
+        out.ARMOR = math.max(out.ARMOR or 0, 0.05)
+        if out.SPI then out.SPI = math.floor(out.SPI * 0.65 * 100 + 0.5) / 100 end
     elseif isCaster then
-        out.STA = math.max(out.STA or 0, 0.95)
+        out.STA = math.max(out.STA or 0, 1.65)
         out.INT = math.max(out.INT or 0, 0.55)
-        if out.CRIT then out.CRIT = out.CRIT * 1.20 end
-        if out.SPI then out.SPI = out.SPI * 0.70 end
-        if out.MP5 then out.MP5 = out.MP5 * 0.70 end
-        out.ARMOR = math.max(out.ARMOR or 0, 0.02)
+        if out.CRIT then out.CRIT = math.floor(out.CRIT * 1.25 * 10 + 0.5) / 10 end
+        if out.HASTE then out.HASTE = math.floor(out.HASTE * 1.20 * 10 + 0.5) / 10 end
+        if out.SPI then out.SPI = math.floor(out.SPI * 0.35 * 100 + 0.5) / 100 end
+        if out.MP5 then out.MP5 = math.floor(out.MP5 * 0.35 * 100 + 0.5) / 100 end
+        out.ARMOR = math.max(out.ARMOR or 0, 0.055)
     else
         -- Physical DPS (Hunter / Warrior / Rogue / Feral Cat / Ret / Enh)
-        out.STA = math.max(out.STA or 0, 1.85)
-        if out.CRIT then out.CRIT = out.CRIT * 1.15 end
-        if out.WEAPON_SPEED then out.WEAPON_SPEED = out.WEAPON_SPEED * 1.25 end
-        if out.RANGED_SPEED then out.RANGED_SPEED = out.RANGED_SPEED * 1.25 end
-        out.ARMOR = math.max(out.ARMOR or 0, 0.05)
+        out.STA = math.max(out.STA or 0, 3.40)
+        if out.CRIT then out.CRIT = math.floor(out.CRIT * 1.20 * 10 + 0.5) / 10 end
+        if out.WEAPON_SPEED then out.WEAPON_SPEED = math.floor(out.WEAPON_SPEED * 1.30 * 10 + 0.5) / 10 end
+        if out.RANGED_SPEED then out.RANGED_SPEED = math.floor(out.RANGED_SPEED * 1.30 * 10 + 0.5) / 10 end
+        if out.SPI then out.SPI = math.floor(out.SPI * 0.35 * 100 + 0.5) / 100 end
+        if out.MP5 then out.MP5 = math.floor(out.MP5 * 0.35 * 100 + 0.5) / 100 end
+        out.ARMOR = math.max(out.ARMOR or 0, 0.11)
     end
 
     return out
@@ -865,6 +1041,9 @@ function GSF.GetWeights(classFile, specKey, mode, overrideWeights, ignoreCharDB)
         specCfg.modes.PVP = BuildPvPWeights(specCfg)
     end
     local base = specCfg.modes[mode] or specCfg.modes.ST or {}
+    if not ignoreCharDB and mode ~= "PVP" and GSF.IsHardcoreActive and GSF.IsHardcoreActive() then
+        base = ApplyHardcoreWeights(base, specCfg, mode)
+    end
 
     local overrides = overrideWeights
     if not overrides and not ignoreCharDB then

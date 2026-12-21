@@ -32,7 +32,7 @@ $releases | ForEach-Object {
    - **Item / DB / Enchant hotfixes only:** Run `python tools/update_all.py` to refresh `GearDB.lua` and `EnchantDB.lua`, then inspect `git diff --stat GearDB.lua EnchantDB.lua`.
    - **Any Class / Spec / Talent / Sim-Engine / Official Profile change (Mandatory Sim Sweep):**
      - Refresh `wowsimcli.exe` to latest (`python tools/update_all.py --with-sim` or full 28-spec sweep using **180s fully-buffed ST + 45s 3-target AoE**, plus Tank TPS/DTPS and Healer HPS sims).
-     - Also check **all sim-backed `GSF.FUN_PRESETS`** (Shockadin, Survival Weave, 2H Fury, Frostfire Bolt, SM/Ruin, etc.) and official upstream `*ep*.ts` files (Feral Cat/Bear, Priest Healer).
+     - Also check **all sim-backed `GSF.BUILD_PRESETS`** (Shockadin, Survival Weave, 2H Fury, Frostfire Bolt, SM/Ruin, etc.) and official upstream `*ep*.ts` files (Feral Cat/Bear, Priest Healer).
      - Run a **full programmatic numerical diff** across **every single spec and preset** (never skip any spec or gloss over smaller deltas), present **every** discrepancy to the user, and apply all approved updates to `Profiles.lua` before deploying.
 
 ---
@@ -40,7 +40,7 @@ $releases | ForEach-Object {
 ## Step 2: Static Code & Zero-Taint Sanity Audit (Auto-Check)
 Run a quick static check across the addon Lua files:
 
-1. **Canonical Stat-Key Audit:** Verify every stat key in `Profiles.lua` (both `modes` and `GSF.FUN_PRESETS`), `ProcDB.lua`, `EnchantDB.lua`, and `Tooltip.lua` (`OFFENSE_STATS`, `SURV_STATS`, `SUSTAIN_STATS`) exists in `GSF.STAT_LABELS` (`StatExtractor.lua`).
+1. **Canonical Stat-Key Audit:** Verify every stat key in `Profiles.lua` (both `modes` and `GSF.BUILD_PRESETS`), `ProcDB.lua`, `EnchantDB.lua`, and `Tooltip.lua` (`OFFENSE_STATS`, `SURV_STATS`, `SUSTAIN_STATS`) exists in `GSF.STAT_LABELS` (`StatExtractor.lua`).
 2. **Movable Top-Level Modals & Windows:** Confirm every movable `UIParent` frame (`GearSimForeverMainFrame`, `GearSimForeverWhatsNewFrame`, `GearSimForeverScaleModal`, `GearSimForeverModal`, etc.) sets both `SetToplevel(true)` and `SetClampedToScreen(true)`.
 3. **WoW Forever (`Interface: 16001`) Zero-Taint Rules:**
    - No overwriting Blizzard globals or attaching fields directly to `GameTooltip` / `ItemRefTooltip`.

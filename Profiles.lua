@@ -600,10 +600,10 @@ GSF.Profiles = {
 }
 
 -- =============================================================================
--- BUILT-IN FUN / NICHE WEIGHT PRESETS (Applied via Stat Weights -> Presets)
+-- BUILT-IN ADDITIONAL BUILD PRESETS (Applied via Stat Weights -> Presets)
 -- Kept separate from Blizzard talent specs so Readiness curves stay accurate.
 -- =============================================================================
-GSF.FUN_PRESETS = {
+GSF.BUILD_PRESETS = {
     WARRIOR = {
         {
             key = "FURY_PROT", label = "Fury-Prot (DW Tank)",
@@ -769,8 +769,8 @@ GSF.FUN_PRESETS = {
     },
 }
 
-function GSF.ApplyFunPreset(presetKey)
-    local list = GSF.FUN_PRESETS and GSF.FUN_PRESETS[GSF.GetPlayerClass()]
+function GSF.ApplyBuildPreset(presetKey)
+    local list = GSF.BUILD_PRESETS and GSF.BUILD_PRESETS[GSF.GetPlayerClass()]
     if not list then return false end
     local found = nil
     for _, p in ipairs(list) do

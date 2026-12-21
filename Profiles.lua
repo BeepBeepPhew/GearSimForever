@@ -54,13 +54,14 @@ GSF.Profiles = {
                 hitCap = 0,
                 hitOverflowFactor = 0.0,
                 modes = {
+                    -- Calibrated from official wowsims/forever HolySingleTargetEpWeights / HolyRaidHealingEpWeights
                     ST = {
-                        HEAL = 1.00, SP = 0.05, MP5 = 1.60, SPI = 0.85,
-                        INT = 0.70, CRIT = 8.0, HASTE = 9.0, STA = 0.10,
+                        HEAL = 1.00, SP = 0.05, HASTE = 5.0, CRIT = 4.2,
+                        MP5 = 0.65, INT = 0.35, SPI = 0.30, STA = 0.10,
                     },
                     AOE = {
-                        HEAL = 1.00, SP = 0.05, MP5 = 1.75, SPI = 0.90,
-                        INT = 0.75, CRIT = 7.5, HASTE = 10.0, STA = 0.10,
+                        HEAL = 1.00, SP = 0.05, HASTE = 4.8, CRIT = 3.2,
+                        MP5 = 0.65, INT = 0.30, SPI = 0.25, STA = 0.10,
                     },
                     LEVELING = {
                         SPI = 1.10, HEAL = 0.95, MP5 = 0.90, INT = 0.75,
@@ -74,13 +75,14 @@ GSF.Profiles = {
                 hitCap = 0,
                 hitOverflowFactor = 0.0,
                 modes = {
+                    -- Calibrated from official wowsims/forever DiscSingleTargetEpWeights / DiscRaidHealingEpWeights
                     ST = {
-                        HEAL = 1.00, SP = 0.15, INT = 0.85, MP5 = 1.45,
-                        SPI = 0.75, CRIT = 9.5, HASTE = 9.5, STA = 0.10,
+                        HEAL = 1.00, SP = 0.15, CRIT = 9.8, HASTE = 1.5,
+                        MP5 = 0.45, INT = 0.25, SPI = 0.20, STA = 0.10,
                     },
                     AOE = {
-                        HEAL = 1.00, SP = 0.15, INT = 0.90, MP5 = 1.60,
-                        SPI = 0.80, CRIT = 9.0, HASTE = 10.5, STA = 0.10,
+                        HEAL = 1.00, SP = 0.15, CRIT = 6.7, HASTE = 1.0,
+                        MP5 = 0.35, INT = 0.25, SPI = 0.15, STA = 0.10,
                     },
                     LEVELING = {
                         SPI = 1.10, HEAL = 0.95, MP5 = 0.90, INT = 0.80,
@@ -376,9 +378,9 @@ GSF.Profiles = {
                 hitCap = 17,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    -- Calibrated via wowsimcli (Arcane Mage — OOM-cliff corrected)
-                    ST       = { SP = 1.00, HIT = 13.2, CRIT = 10.0, HASTE = 5.6, INT = 0.85, SPI = 0.25, MP5 = 0.45 },
-                    AOE      = { SP = 1.00, HIT = 11.5, CRIT = 10.9, HASTE = 5.7, INT = 0.75, SPI = 0.30, MP5 = 0.40 },
+                    -- Calibrated via wowsimcli v1.0.110 (Arcane Mage — fully buffed ST + 45s AoE)
+                    ST       = { SP = 1.00, HIT = 13.1, CRIT = 13.3, HASTE = 7.5, INT = 1.10, SPI = 0.72, MP5 = 1.00 },
+                    AOE      = { SP = 1.00, HIT = 11.5, CRIT = 11.1, HASTE = 9.3, INT = 1.10, SPI = 0.25, MP5 = 0.30 },
                     LEVELING = { SP = 1.00, INT = 0.90, SPI = 0.70, MP5 = 0.65, STA = 0.40, CRIT = 7.0, HIT = 7.0, RANGED_DPS = 0.60 },
                 },
             },
@@ -388,9 +390,9 @@ GSF.Profiles = {
                 hitCap = 17,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    -- Calibrated via wowsimcli (Fire Mage — OOM-cliff corrected)
-                    ST       = { SP = 1.00, HIT = 13.7, CRIT = 11.5, HASTE = 5.5, INT = 0.45, SPI = 0.20, MP5 = 0.35 },
-                    AOE      = { SP = 1.00, HIT = 13.5, CRIT = 10.5, HASTE = 4.5, INT = 0.35, SPI = 0.15, MP5 = 0.25 },
+                    -- Calibrated via wowsimcli v1.0.110 (Fire Mage — fully buffed ST + 45s AoE)
+                    ST       = { SP = 1.00, HIT = 15.3, CRIT = 17.3, HASTE = 5.5, INT = 0.76, SPI = 0.24, MP5 = 0.48 },
+                    AOE      = { SP = 1.00, HIT = 13.5, CRIT = 9.5, HASTE = 5.0, INT = 0.23, SPI = 0.20, MP5 = 0.41 },
                     LEVELING = { SP = 1.00, INT = 0.85, SPI = 0.65, MP5 = 0.60, STA = 0.40, CRIT = 8.5, HIT = 7.0, RANGED_DPS = 0.60 },
                 },
             },
@@ -400,9 +402,9 @@ GSF.Profiles = {
                 hitCap = 17,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    -- Calibrated via wowsimcli (Frost Mage — OOM-cliff corrected)
-                    ST       = { SP = 1.00, HIT = 12.4, CRIT = 10.5, HASTE = 7.5, INT = 0.55, SPI = 0.20, MP5 = 0.35 },
-                    AOE      = { SP = 1.00, HIT = 14.0, CRIT = 13.5, HASTE = 5.0, INT = 0.90, SPI = 0.25, MP5 = 0.35, STA = 0.15 },
+                    -- Calibrated via wowsimcli v1.0.110 (Frost Mage — fully buffed ST + 45s AoE)
+                    ST       = { SP = 1.00, HIT = 12.4, CRIT = 9.6, HASTE = 8.9, INT = 0.20, SPI = 0.10, MP5 = 0.15 },
+                    AOE      = { SP = 1.00, HIT = 11.5, CRIT = 23.2, HASTE = 10.6, INT = 0.25, SPI = 0.10, MP5 = 0.15, STA = 0.15 },
                     LEVELING = { SP = 1.00, INT = 0.90, SPI = 0.70, MP5 = 0.60, STA = 0.45, CRIT = 7.5, HIT = 6.5, RANGED_DPS = 0.60 },
                 },
             },
@@ -462,8 +464,9 @@ GSF.Profiles = {
                 hitCap = 8,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    ST       = { WEAPON_DPS = 7.80, WEAPON_SPEED = 6.00, STR = 2.15, AP = 1.00, AGI = 1.25, SP = 0.45, INT = 0.30, HIT = 28.0, CRIT = 24.0, HASTE = 16.0 },
-                    AOE      = { WEAPON_DPS = 7.50, WEAPON_SPEED = 6.50, STR = 2.10, AP = 1.00, AGI = 1.15, SP = 0.65, INT = 0.45, HIT = 24.0, CRIT = 25.0, HASTE = 15.0 },
+                    -- Calibrated via wowsimcli v1.0.110 (Unsealed Wrath Retribution Paladin — Forever SP-hybrid)
+                    ST       = { WEAPON_DPS = 7.80, WEAPON_SPEED = 6.00, STR = 1.90, AP = 1.00, AGI = 2.00, SP = 2.95, INT = 1.50, HIT = 26.0, CRIT = 34.8, HASTE = 26.2 },
+                    AOE      = { WEAPON_DPS = 7.50, WEAPON_SPEED = 6.50, STR = 2.00, AP = 1.00, AGI = 1.75, SP = 3.50, INT = 1.60, HIT = 24.0, CRIT = 36.0, HASTE = 18.0 },
                     LEVELING = { WEAPON_DPS = 7.20, WEAPON_SPEED = 4.50, STR = 2.10, AGI = 1.20, SP = 0.45, STA = 0.90, INT = 0.50, SPI = 0.35, MP5 = 0.45, AP = 1.00, HIT = 16.0, CRIT = 17.0 },
                 },
             },
@@ -473,8 +476,9 @@ GSF.Profiles = {
                 hitCap = 0,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    ST       = { HEAL = 1.00, SP = 0.05, INT = 0.95, CRIT = 11.5, MP5 = 1.50, HASTE = 9.0, SPI = 0.35 },
-                    AOE      = { HEAL = 1.00, SP = 0.05, INT = 1.00, CRIT = 11.0, MP5 = 1.60, HASTE = 10.0, SPI = 0.35 },
+                    -- Calibrated via wowsimcli v1.0.110 Holy Paladin HPS + Illumination Crit/MP5 balance
+                    ST       = { HEAL = 1.00, SP = 0.05, CRIT = 9.5, HASTE = 4.5, MP5 = 0.90, INT = 0.65, SPI = 0.20 },
+                    AOE      = { HEAL = 1.00, SP = 0.05, CRIT = 8.5, HASTE = 5.5, MP5 = 0.95, INT = 0.65, SPI = 0.20 },
                     LEVELING = { HEAL = 0.95, SP = 0.30, INT = 0.90, MP5 = 0.90, SPI = 0.55, STA = 0.40, CRIT = 8.0 },
                 },
             },
@@ -528,8 +532,9 @@ GSF.Profiles = {
                 hitCap = 0,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    ST       = { HEAL = 1.00, SP = 0.05, MP5 = 1.75, INT = 0.80, CRIT = 9.0, HASTE = 10.5, SPI = 0.40 },
-                    AOE      = { HEAL = 1.00, SP = 0.05, MP5 = 1.85, INT = 0.85, CRIT = 8.5, HASTE = 11.5, SPI = 0.40 },
+                    -- Aligned to WoW Forever healing scale (Chain Heal Haste + MP5 focus)
+                    ST       = { HEAL = 1.00, SP = 0.05, HASTE = 5.5, CRIT = 5.5, MP5 = 0.95, INT = 0.45, SPI = 0.20 },
+                    AOE      = { HEAL = 1.00, SP = 0.05, HASTE = 6.5, CRIT = 5.0, MP5 = 1.00, INT = 0.45, SPI = 0.20 },
                     LEVELING = { HEAL = 0.95, SP = 0.30, MP5 = 0.90, INT = 0.85, SPI = 0.60, STA = 0.45, CRIT = 7.0 },
                 },
             },
@@ -554,25 +559,27 @@ GSF.Profiles = {
             },
             FERAL = {
                 label = "Feral (Cat)",
-                weaponRole = "FERAL_CAT", -- Physical DPS; ignores melee white swing DPS, uses stats/Feral AP
+                weaponRole = "FERAL_CAT", -- WoW Forever Feral scales with Main-Hand Weapon DPS + Feral AP
                 hitCap = 8,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    ST       = { STR = 2.20, AGI = 2.15, AP = 1.00, HIT = 28.0, CRIT = 24.0, HASTE = 16.0, STA = 0.25 },
-                    AOE      = { STR = 2.20, AGI = 2.15, AP = 1.00, HIT = 24.0, CRIT = 25.0, HASTE = 15.0, STA = 0.25 },
-                    LEVELING = { STR = 2.15, AGI = 2.00, AP = 1.00, STA = 1.00, SPI = 0.45, INT = 0.35, HIT = 16.0, CRIT = 18.0 },
+                    -- Calibrated from official wowsims/forever feral_ep.ts (CatEp, normalized to AP = 1.00)
+                    ST       = { WEAPON_DPS = 8.85, AGI = 2.77, STR = 2.44, AP = 1.00, HIT = 23.5, CRIT = 30.3, HASTE = 8.5, INT = 0.21, MP5 = 0.29, STA = 0.15 },
+                    AOE      = { WEAPON_DPS = 8.85, AGI = 2.70, STR = 2.40, AP = 1.00, HIT = 22.0, CRIT = 31.0, HASTE = 8.5, INT = 0.25, MP5 = 0.30, STA = 0.15 },
+                    LEVELING = { WEAPON_DPS = 7.50, STR = 2.25, AGI = 2.35, AP = 1.00, STA = 1.00, SPI = 0.45, INT = 0.35, HIT = 16.0, CRIT = 18.0 },
                 },
             },
             FERAL_TANK = {
                 label = "Feral (Bear)",
-                weaponRole = "FERAL_BEAR", -- Physical Tank; Armor, Stam, Agi, Defense, Hit; ignores white swing DPS
+                weaponRole = "FERAL_BEAR", -- WoW Forever Bear scales with Main-Hand Weapon DPS + 4.6x Armor
                 hitCap = 8,
                 hitOverflowFactor = 0.0,
                 defenseCap = 440,
                 modes = {
-                    ST       = { STA = 2.80, ARMOR = 0.35, AGI = 2.30, DODGE = 20.0, DEFENSE = 2.20, STR = 1.40, AP = 0.70, HIT = 22.0, CRIT = 15.0 },
-                    AOE      = { STA = 2.80, ARMOR = 0.38, AGI = 2.25, DODGE = 19.0, DEFENSE = 2.10, STR = 1.50, AP = 0.80, HIT = 18.0, CRIT = 16.0 },
-                    LEVELING = { STA = 2.20, ARMOR = 0.25, AGI = 2.10, STR = 1.70, AP = 0.75, DEFENSE = 1.50, DODGE = 14.0, HIT = 15.0, CRIT = 14.0 },
+                    -- Calibrated from official wowsims/forever feralbear/ep.ts (BearEp, scaled to STA = 2.80 baseline)
+                    ST       = { STA = 2.80, ARMOR = 0.51, DEFENSE = 2.80, WEAPON_DPS = 7.35, STR = 1.16, AGI = 1.11, AP = 0.53, DODGE = 10.0, HIT = 18.5, CRIT = 12.2, HASTE = 3.8 },
+                    AOE      = { STA = 2.80, ARMOR = 0.51, DEFENSE = 2.60, WEAPON_DPS = 7.35, STR = 1.25, AGI = 1.15, AP = 0.60, DODGE = 10.0, HIT = 17.0, CRIT = 13.5, HASTE = 4.2 },
+                    LEVELING = { STA = 2.20, ARMOR = 0.35, WEAPON_DPS = 6.00, AGI = 1.90, STR = 1.65, AP = 0.70, DEFENSE = 1.70, DODGE = 11.0, HIT = 15.0, CRIT = 13.0 },
                 },
             },
             RESTORATION = {
@@ -581,8 +588,9 @@ GSF.Profiles = {
                 hitCap = 0,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    ST       = { HEAL = 1.00, SP = 0.05, SPI = 1.00, MP5 = 1.60, INT = 0.75, HASTE = 10.0, CRIT = 7.5 },
-                    AOE      = { HEAL = 1.00, SP = 0.05, SPI = 1.05, MP5 = 1.70, INT = 0.80, HASTE = 11.0, CRIT = 7.5 },
+                    -- Aligned to WoW Forever healing scale (HoTs + Spirit/MP5 sustain)
+                    ST       = { HEAL = 1.00, SP = 0.05, HASTE = 5.0, CRIT = 4.5, MP5 = 0.75, SPI = 0.55, INT = 0.40 },
+                    AOE      = { HEAL = 1.00, SP = 0.05, HASTE = 5.5, CRIT = 4.5, MP5 = 0.80, SPI = 0.60, INT = 0.40 },
                     LEVELING = { HEAL = 0.95, SPI = 0.90, MP5 = 0.85, INT = 0.80, SP = 0.30, STA = 0.45, CRIT = 6.5 },
                 },
             },
@@ -616,11 +624,11 @@ GSF.FUN_PRESETS = {
     },
     PALADIN = {
         {
-            key = "SHOCKADIN", label = "Shockadin (Spell)",
-            desc = "Holy Shock burst build prioritizing Spellpower, Spell Crit, and Intellect.",
+            key = "SHOCKADIN", label = "Shockadin (Holy Shock)",
+            desc = "WoW Forever Holy Shock hybrid build prioritizing Spellpower, Crit, Haste, Strength & Int.",
             weights = {
-                SP = 1.00, CRIT = 18.0, HIT = 11.0, HASTE = 8.0,
-                INT = 0.55, HEAL = 0.25, MP5 = 0.50, STA = 0.45,
+                SP = 1.00, CRIT = 20.3, HIT = 12.0, HASTE = 8.9,
+                STR = 1.15, AP = 0.40, INT = 0.83, HEAL = 0.20, MP5 = 0.40, STA = 0.20,
             },
         },
         {
@@ -702,6 +710,15 @@ GSF.FUN_PRESETS = {
             weights = {
                 AP = 1.00, AGI = 2.65, STR = 1.10, CRIT = 28.0, HIT = 22.0,
                 STA = 0.85, INT = 0.35, WEAPON_DPS = 9.00, WEAPON_SPEED = 5.00,
+            },
+        },
+        {
+            key = "SURV_WEAVE", label = "Survival Weave (Hybrid)",
+            desc = "WoW Forever melee-ranged weave Survival build (Raptor Strike + Multi/Auto Shot).",
+            weights = {
+                RANGED_DPS = 11.0, RANGED_SPEED = 8.0, WEAPON_DPS = 6.5,
+                AGI = 2.45, AP = 1.00, RAP = 1.00, STR = 0.50, SP = 0.30,
+                HIT = 22.0, CRIT = 25.5, HASTE = 12.5, INT = 1.00, STA = 0.10,
             },
         },
     },

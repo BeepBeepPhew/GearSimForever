@@ -7,6 +7,30 @@ local UI = GSF.UI
 -- Structured release notes (newest first)
 GSF.CHANGELOG = {
     {
+        version = "1.2.0",
+        date    = "2026-12-21",
+        summary = "WoWSims Forever v1.0.110 major calibration overhaul: Feral Cat/Bear Weapon DPS & official EPs, Retribution Paladin & Shockadin, fully buffed Mage, all 4 Healer specs, and Survival Weave Hunter preset.",
+        sections = {
+            {
+                heading = "Added",
+                color   = "38f294",
+                items   = {
+                    "Survival Weave Hunter Preset (Stat Weights -> Presets): New WoWSims-calibrated melee-ranged weave Hunter build alongside a refreshed Shockadin (Holy Shock) preset.",
+                },
+            },
+            {
+                heading = "Improved",
+                color   = "38d6e8",
+                items   = {
+                    "Feral Druid Weapon DPS & Official EP Calibration: Feral Cat and Bear now score Main-Hand Weapon DPS (matching WoW Forever Feral AP scaling) with weights from official WoWSims Forever Feral EP tables.",
+                    "Retribution Paladin (Unsealed Wrath) Recalibration: Updated ST & AoE weights to reflect WoW Forever's Spell-Power-heavy Retribution hybrid scaling (SP 2.95 ST / 3.50 AoE).",
+                    "Fully Buffed Mage Recalibration: Re-calibrated Arcane, Fire, and Frost Mage with full raid buffs + mana consumables (180s ST, 45s AoE).",
+                    "Healer Weight Overhaul: Calibrated Discipline & Holy Priest from official WoWSims Forever EP tables and aligned Holy Paladin, Resto Shaman, and Resto Druid (fixing over-weighted Haste and MP5 vs. Healing Power).",
+                },
+            },
+        },
+    },
+    {
         version = "1.1.4",
         date    = "2026-12-20",
         summary = "OOM-cliff stat weight fixes for Hunter AoE (BM/MM/Survival), Mage (Arcane/Fire/Frost ST & AoE), Destruction Warlock AoE, and Elemental/Enhancement Shaman AoE.",

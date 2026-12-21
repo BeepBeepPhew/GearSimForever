@@ -2,6 +2,18 @@
 
 All notable changes to **GearSim Forever** are documented here.
 
+## [1.2.0] — 2026-12-21
+
+### Added
+- **Survival Weave Hunter Preset (Stat Weights → Presets):** Added a new WoWSims-calibrated **Survival Weave (Hybrid)** preset for melee-ranged weave Hunters (Raptor Strike + Multi/Auto Shot) alongside an updated **Shockadin (Holy Shock)** preset calibrated against WoWSims Forever v1.0.110.
+
+### Improved
+- **WoW Forever Feral Druid Weapon DPS & Official EP Calibration (Cat & Bear):** Enabled Main-Hand Weapon DPS scoring for **Feral Cat** and **Feral Bear** in Scorer.lua to match WoW Forever's Feral AP weapon-DPS scaling, and calibrated both specs directly from official WoWSims Forever Feral EP tables (Cat: AGI 2.77 > STR 2.44, Crit 30.3, Haste 8.5, Weapon DPS 8.85; Bear: Armor 0.51 for 4.6x Dire Bear scaling, Defense 2.80, Weapon DPS 7.35).
+- **Retribution Paladin (Unsealed Wrath) Forever Recalibration:** Recalibrated **Retribution Paladin** ST & AoE against WoWSims Forever v1.0.110 — reflecting WoW Forever's Spell-Power-heavy Unsealed Wrath hybrid scaling (SP 2.95 ST / 3.50 AoE, Crit 34.8 ST, Haste 26.2 ST, INT 1.50).
+- **Fully Buffed Mage Recalibration (Arcane, Fire & Frost):** Re-calibrated all three **Mage** specs with full raid buffs and mana consumables in ST (180s) and realistic 45s AoE pulls (Fire ST Crit 17.3, Frost AoE Crit 23.2 / Haste 10.6, Arcane ST INT 1.10 / Haste 7.5).
+- **Healer Weight Overhaul (Priest, Paladin, Shaman & Druid):** Calibrated **Discipline** and **Holy Priest** ST & Raid Healing directly from official WoWSims Forever Priest EP tables (fixing over-weighted Haste and MP5/Spirit/Int vs. Healing Power), and aligned **Holy Paladin**, **Restoration Shaman**, and **Restoration Druid** to the same WoW Forever healing scale.
+- **Upgraded Calibration Pipeline:** Updated batch_calibrate_siml.py and calibrate_json_specs.py to use 180s fully-buffed ST and 45s 3-target AoE (preventing OOM-cliff artifacts on future syncs) and added Retribution, Shockadin, and Survival Weave.
+
 ## [1.1.4] — 2026-12-20
 
 ### Fixed

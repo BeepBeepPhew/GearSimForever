@@ -16,15 +16,17 @@ CACHE = ROOT / "tools" / "cache" / "siml_specs"
 CLI = ROOT / "tools" / "cache" / "wowsimcli.exe"
 
 SPECS = [
-    ("PRIEST",  "SHADOW",        "ui/specs/priest/dps/defaults.siml",               "caster"),
-    ("HUNTER",  "BEAST_MASTERY", "ui/specs/hunter/dps/builds/bm.siml",              "ranged"),
-    ("HUNTER",  "MARKSMANSHIP",  "ui/specs/hunter/dps/builds/mm.siml",              "ranged"),
-    ("HUNTER",  "SURVIVAL",      "ui/specs/hunter/dps/builds/sv_melee.siml",        "melee"),
-    ("DRUID",   "BALANCE",       "ui/specs/druid/balance/defaults.siml",            "caster"),
-    ("PALADIN", "RETRIBUTION",   "ui/specs/paladin/retribution/defaults.siml",      "melee"),
-    ("PALADIN", "PROTECTION",    "ui/specs/paladin/protection/defaults.siml",       "tank"),
-    ("SHAMAN",  "ELEMENTAL",     "ui/specs/shaman/elemental/defaults.siml",         "caster"),
-    ("SHAMAN",  "ENHANCEMENT",   "ui/specs/shaman/enhancement/defaults.siml",       "melee"),
+    ("PRIEST",  "SHADOW",        "ui/specs/priest/dps/defaults.siml",                    "caster", None),
+    ("HUNTER",  "BEAST_MASTERY", "ui/specs/hunter/dps/builds/bm.siml",                   "ranged", None),
+    ("HUNTER",  "MARKSMANSHIP",  "ui/specs/hunter/dps/builds/mm.siml",                   "ranged", None),
+    ("HUNTER",  "SURVIVAL",      "ui/specs/hunter/dps/builds/sv_melee.siml",             "melee",  None),
+    ("HUNTER",  "SURV_WEAVE",    "ui/specs/hunter/dps/builds/sv_weave.siml",             "melee",  None),
+    ("DRUID",   "BALANCE",       "ui/specs/druid/balance/defaults.siml",                 "caster", None),
+    ("PALADIN", "RETRIBUTION",   "ui/specs/paladin/retribution/builds/unsealed_wrath.siml", "melee",  "ui/specs/paladin/retribution/apls/uw_sor_sof.apl.siml"),
+    ("PALADIN", "SHOCKADIN",     "ui/specs/paladin/retribution/builds/holy_shock.siml",     "caster", "ui/specs/paladin/retribution/apls/holy_shock.apl.siml"),
+    ("PALADIN", "PROTECTION",    "ui/specs/paladin/protection/defaults.siml",            "tank",   None),
+    ("SHAMAN",  "ELEMENTAL",     "ui/specs/shaman/elemental/defaults.siml",              "caster", None),
+    ("SHAMAN",  "ENHANCEMENT",   "ui/specs/shaman/enhancement/defaults.siml",            "melee",  None),
 ]
 
 # (key, proto_stat_enum_idx, bonus_added, unit_divisor)
@@ -81,7 +83,7 @@ def run_raid_req(req: dict, tag: str) -> float:
 
 
 def calibrate_one(spec_tuple):
-    cls, spec, rp, role = spec_tuple
+    cls, spec, rp, role, apl_rp = spec_tuple
     full_path = CACHE / rp
     p = subprocess.run([str(CLI), "siml", "parse", "--json", str(full_path)], capture_output=True, text=True)
     if p.returncode != 0:
@@ -103,9 +105,18 @@ def calibrate_one(spec_tuple):
                     bp.update({k: v for k, v in (solo.get("player") or {}).items() if v is not None})
                     solo["player"] = bp
 
+    if apl_rp:
+        ap = subprocess.run([str(CLI), "siml", "parse", "--json", str(CACHE / apl_rp)], capture_output=True, text=True)
+        if ap.returncode == 0:
+            apl_obj = json.loads(ap.stdout)
+            rot = (apl_obj.get("player") or {}).get("rotation") or apl_obj.get("rotation") or apl_obj
+            if rot:
+                solo["player"]["rotation"] = rot
+
     out = {}
-    for mode_name, n_targets in [("ST", 1), ("AOE", 3)]:
-        enc = copy.deepcopy(solo.get("encounter") or {"duration": 180, "targets": [{"level": 63}]})
+    for mode_name, n_targets, dur in [("ST", 1, 180), ("AOE", 3, 45)]:
+        enc = copy.deepcopy(solo.get("encounter") or {"duration": dur, "targets": [{"level": 63}]})
+        enc["duration"] = dur
         if n_targets > 1 and enc.get("targets"):
             t0 = copy.deepcopy(enc["targets"][0])
             enc["targets"] = [copy.deepcopy(t0) for _ in range(n_targets)]
@@ -143,8 +154,10 @@ def calibrate_one(spec_tuple):
 
 
 def main():
-    for _, _, rp, _ in SPECS:
+    for _, _, rp, _, apl_rp in SPECS:
         fetch_siml(rp)
+        if apl_rp:
+            fetch_siml(apl_rp)
 
     results = {}
     with ThreadPoolExecutor(max_workers=4) as ex:

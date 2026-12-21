@@ -2,7 +2,7 @@
 local ADDON_NAME, GSF = ...
 _G.GearSimForever = GSF
 
-GSF.VERSION = "1.1.4"
+GSF.VERSION = "1.2.0"
 GSF.ADDON_NAME = ADDON_NAME
 
 -- 5 selectable UI themes with crests & ornamental art (live-swappable in Settings)

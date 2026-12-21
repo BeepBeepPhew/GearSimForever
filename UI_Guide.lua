@@ -29,7 +29,7 @@ local GUIDE_SECTIONS = {
         body  =
             "GearSim automatically pairs any 1H, Off-Hand, or Shield with the best matching partner equipped or in your bags "
             .. "(respecting Unique-Equipped and Main/Off Hand rules) and equips pairs directly into their exact slots.\n\n"
-            .. "• Role-Aware Weapons: Casters & Feral Druids ignore white weapon DPS; Ranged Hunters evaluate melee weapons as stat-sticks; "
+            .. "• Role-Aware Weapons: Casters ignore white weapon DPS; Feral Druids scale with Main-Hand weapon DPS (WoW Forever Feral AP); Ranged Hunters evaluate melee weapons as stat-sticks; "
             .. "Melee specs weight DPS, slow MH/2H swing speed, and fast OH speed.\n"
             .. "• Enchants & Markers: Click any equipped slot on the Gear tab to see your current enchant plus hoverable/Shift-clickable Best & Budget "
             .. "recommendations (with inline stat previews and source hints). Toggle 'Enchant Recommendations' below the paperdoll for violet/amber 'E' slot badges."

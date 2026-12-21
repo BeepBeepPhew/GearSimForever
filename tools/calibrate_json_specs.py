@@ -132,9 +132,37 @@ def build_jobs():
     return jobs
 
 
+def _load_siml_templates():
+    """Load realistic raid/party/indiv buffs & consumables from cached SIML presets (with safe fallbacks)."""
+    siml_dir = ROOT / "tools" / "cache" / "siml_specs"
+    out = {}
+    for role_key, fname in [("caster", "tmp_PRIEST_SHADOW_ST_base.json"), ("melee", "tmp_HUNTER_MARKSMANSHIP_ST_base.json")]:
+        p = siml_dir / fname
+        if p.exists():
+            d = json.loads(p.read_text(encoding="utf-8"))
+            pl = d["raid"]["parties"][0]["players"][0]
+            out[role_key] = {
+                "raidBuffs": d["raid"].get("buffs", STANDARD_RAID_BUFFS),
+                "partyBuffs": d["raid"]["parties"][0].get("buffs", {}),
+                "debuffs": d["raid"].get("debuffs", STANDARD_DEBUFFS),
+                "buffs": pl.get("buffs", {}),
+                "consumables": pl.get("consumables", {}),
+            }
+        else:
+            out[role_key] = {
+                "raidBuffs": STANDARD_RAID_BUFFS,
+                "partyBuffs": {},
+                "debuffs": STANDARD_DEBUFFS,
+                "buffs": {},
+                "consumables": {},
+            }
+    return out
+
+
 def run_job(job):
     cls, sp, role, cls_enum, race, talents, gear, apl, spec_opt = job
     rot = apl if "type" in apl else {"type": "TypeAPL", "prepullActions": apl.get("prepullActions", []), "priorityList": apl.get("priorityList", [])}
+    tpl = _load_siml_templates().get("caster" if role == "caster" else "melee")
     player = {
         "class": cls_enum,
         "race": race,
@@ -142,20 +170,23 @@ def run_job(job):
         "equipment": gear,
         "rotation": rot,
         "reactionTimeMs": 200,
+        "buffs": copy.deepcopy(tpl["buffs"]),
+        "consumables": copy.deepcopy(tpl["consumables"]),
     }
     player.update(spec_opt)
 
     out = {}
-    for mode_name, n_targets in [("ST", 1), ("AOE", 3)]:
+    for mode_name, n_targets, dur in [("ST", 1, 180), ("AOE", 3, 45)]:
         enc = copy.deepcopy(STANDARD_ENCOUNTER)
+        enc["duration"] = dur
         if n_targets > 1:
             t0 = copy.deepcopy(enc["targets"][0])
             enc["targets"] = [copy.deepcopy(t0) for _ in range(n_targets)]
         base_req = {
             "raid": {
-                "parties": [{"players": [copy.deepcopy(player)], "buffs": {}}],
-                "buffs": STANDARD_RAID_BUFFS,
-                "debuffs": STANDARD_DEBUFFS,
+                "parties": [{"players": [copy.deepcopy(player)], "buffs": copy.deepcopy(tpl["partyBuffs"])}],
+                "buffs": copy.deepcopy(tpl["raidBuffs"]),
+                "debuffs": copy.deepcopy(tpl["debuffs"]),
             },
             "encounter": enc,
             "simOptions": {"iterations": 1000},

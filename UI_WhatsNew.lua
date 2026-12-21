@@ -15,8 +15,8 @@ GSF.CHANGELOG = {
                 heading = "Fixed",
                 color   = "38f294",
                 items   = {
-                    "Hunter AoE Intellect Over-Scoring (BM & MM): Recalibrated against realistic 45s-90s AoE pulls (BM AoE INT 3.41 -> 1.10, MM AoE INT 2.32 -> 1.30) so caster cloth no longer outscores Agility gear, and trimmed inflated Survival Melee AoE Hit (38.0 -> 24.0) and Crit (52.5 -> 42.0) while keeping SP = 1.10.",
-                    "Mage, Warlock & Shaman OOM-Cliff Weight Corrections: Fixed 180s OOM-cliff artifacts across Arcane/Fire/Frost Mage (ST & AoE), Destruction Warlock AoE (MP5 1.34 -> 0.20), Elemental Shaman AoE (MP5 1.07 -> 0.35), and Enhancement Shaman AoE (SP 3.82 -> 2.05, Crit 55.0 -> 48.0).",
+                    "Hunter Weight Calibration & AoE Intellect Fix (BM, MM & Survival): Recalibrated AoE INT against 45s-90s pulls (BM 3.41 -> 1.10, MM 2.32 -> 1.30), aligned BM ST Crit (43.8 -> 35.0) & INT (1.32 -> 1.00), and updated Survival Melee Agility/Haste/AoE Hit & Crit while keeping SP = 1.10.",
+                    "Mage, Warlock, Shaman & Balance Druid Weight Corrections: Fixed 180s OOM-cliff artifacts across Arcane/Fire/Frost Mage (ST & AoE), Destruction Warlock (ST Crit 7.0 -> 9.0, AoE MP5 1.34 -> 0.20), Elemental Shaman AoE (MP5 1.07 -> 0.35), Enhancement Shaman AoE (SP 3.82 -> 2.05), and Balance Druid ST (Crit 8.7 -> 10.2).",
                     "Higher-Level Off-Spec Badge & Sell Guard: Fixed a bug where higher-level items that were downgrades for your active mode skipped tracked Off-Spec checks in Bags/Bank and Upgrade Sell Guard.",
                 },
             },

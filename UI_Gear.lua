@@ -625,7 +625,8 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
     local bankUpgrades = (isAlt and snap and GSF.Scorer.FindSnapshotUpgrades)
         and GSF.Scorer.FindSnapshotUpgrades(snap, "bank", mode, specKey)
         or ((GSF.Scorer.FindBankUpgrades and GSF.Scorer.FindBankUpgrades(mode, specKey, true)) or {})
-    local altUpgrades = (GSF.Scorer.FindAltBoEUpgrades and GSF.Scorer.FindAltBoEUpgrades(isAlt and snap or nil, mode, specKey)) or {}
+    local isSelfFound = (not isAlt) and GSF.IsSelfFoundActive and GSF.IsSelfFoundActive()
+    local altUpgrades = (not isSelfFound and GSF.Scorer.FindAltBoEUpgrades and GSF.Scorer.FindAltBoEUpgrades(isAlt and snap or nil, mode, specKey)) or {}
     local bagCount = isAlt and ((snap and snap.bags and #snap.bags) or 0) or #GSF.Scorer.GetBagItems()
     local bankSnap = isAlt and snap or (GSF.Vault and GSF.Vault.GetSelfSnapshot and GSF.Vault.GetSelfSnapshot())
     local bankScanned = bankSnap and bankSnap.bankScanned == true
@@ -839,7 +840,11 @@ function UI.RefreshGearTab(f, mode, specKey, updateModel)
                 f.noUpgradesText:SetText(GSF.ColorText("Nothing better in bank.\n(Scanned " .. age .. ")", GSF.COLORS.MUTED_HEX))
             end
         elseif activeUpgradeSource == "ALTS" then
-            f.noUpgradesText:SetText(GSF.ColorText("No unbound BoE upgrades found on your other same-faction alts.", GSF.COLORS.MUTED_HEX))
+            if isSelfFound then
+                f.noUpgradesText:SetText(GSF.ColorText("Alt BoE transfers are disabled in Self-Found mode (no mail or trading).", GSF.COLORS.YELLOW_HEX))
+            else
+                f.noUpgradesText:SetText(GSF.ColorText("No unbound BoE upgrades found on your other same-faction alts.", GSF.COLORS.MUTED_HEX))
+            end
         else
             f.noUpgradesText:SetText(GSF.ColorText(isAlt and "Nothing better in this alt's bags." or "Nothing better in your bags right now.", GSF.COLORS.MUTED_HEX))
         end

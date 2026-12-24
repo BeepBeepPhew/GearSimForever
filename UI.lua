@@ -175,9 +175,11 @@ local function OpenModeDropdown(anchorBtn)
         GSF.Print("Viewing an alt snapshot (read-only). Switch back to your current character to change Mode.")
         return
     end
+    local isHC = GSF.IsHardcoreActive and GSF.IsHardcoreActive() or false
     local items = {}
     for _, m in ipairs(GSF.MODES) do
-        table.insert(items, { key = m.key, label = m.label, icon = MODE_ICONS[m.key] })
+        local lbl = (m.key == "PVP" and isHC) and "Mak'gora / PvP" or m.label
+        table.insert(items, { key = m.key, label = lbl, icon = MODE_ICONS[m.key] })
     end
     ShowHeaderDropdown(anchorBtn, items, GSF.GetActiveMode(), function(key)
         GSF.SetActiveMode(key)
@@ -347,10 +349,18 @@ function UI.Refresh(updateModel)
     local isAuto = (not isAlt) and (GearSimForeverCharDB and GearSimForeverCharDB.specOverride == "AUTO")
 
     local modeLabel = mode
+    local isHCActive = (not isAlt) and GSF.IsHardcoreActive and GSF.IsHardcoreActive() or false
     for _, m in ipairs(GSF.MODES) do
-        if m.key == mode then modeLabel = m.label break end
+        if m.key == mode then
+            modeLabel = (m.key == "PVP" and isHCActive) and "Mak'gora / PvP" or m.label
+            break
+        end
     end
     f.modeBtn.label:SetText(isAlt and GSF.ColorText(modeLabel, GSF.COLORS.MUTED_HEX) or modeLabel)
+    if f.hcTitleBadge then
+        local showHC = (not isAlt) and GSF.IsHardcoreActive and GSF.IsHardcoreActive()
+        f.hcTitleBadge:SetShown(showHC)
+    end
     if f.modeBtn.icon then f.modeBtn.icon:SetTexture(MODE_ICONS[mode] or SPEC_ICONS.AUTO) end
     if f.modeNudgeBadge then
         local lvl = GSF.GetPlayerLevel()
@@ -471,9 +481,62 @@ local function CreateMainFrame()
         return btn
     end
 
+    -- Hardcore Permadeath badge (compact skull icon) cleanly between "GEARSIM FOREVER" and "Mode"
+    local hcTitleBadge = CreateFrame("Button", nil, topBar, "BackdropTemplate")
+    hcTitleBadge:SetSize(22, 22)
+    hcTitleBadge:SetPoint("LEFT", 212, 0)
+    hcTitleBadge:SetBackdrop({
+        bgFile   = "Interface\\Buttons\\WHITE8x8",
+        edgeFile = "Interface\\Buttons\\WHITE8x8",
+        edgeSize = 1,
+    })
+    hcTitleBadge:SetBackdropColor(0.32, 0.06, 0.06, 0.92)
+    hcTitleBadge:SetBackdropBorderColor(0.92, 0.28, 0.24, 0.95)
+
+    local hcIcon = hcTitleBadge:CreateTexture(nil, "ARTWORK")
+    hcIcon:SetSize(16, 16)
+    hcIcon:SetPoint("CENTER", 0, 0)
+    hcIcon:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull")
+
+    hcTitleBadge:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    hcTitleBadge:SetScript("OnClick", function(_, btn)
+        if btn == "RightButton" then
+            if GSF.RequestDisableHardcore then
+                GSF.RequestDisableHardcore(false)
+            elseif GSF.SetHardcoreSetting then
+                GSF.SetHardcoreSetting(false)
+            end
+        else
+            if UI.SwitchTab then UI.SwitchTab("SETTINGS") end
+        end
+    end)
+    hcTitleBadge:SetScript("OnEnter", function(self)
+        self:SetBackdropColor(0.45, 0.09, 0.09, 1)
+        local setting = GSF.GetHardcoreSetting and GSF.GetHardcoreSetting() or "AUTO"
+        local srcTxt = (setting == "AUTO") and "Auto-detected Hardcore realm" or "Manually enabled in Settings"
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:AddLine("Hardcore Permadeath Ruleset (Active)", 1.0, 0.35, 0.32)
+        GameTooltip:AddLine(srcTxt, 0.68, 0.74, 0.82)
+        GameTooltip:AddLine(
+            "\nActive across Leveling, Single Target & AoE:\n"
+            .. "• Boosts Stamina, Armor, Avoidance & Hit reliability (Track 3 EHP curve)\n"
+            .. "• Shows [HC Risk] Glass-Cannon alerts in item tooltips\n"
+            .. "• Stores Hardcore custom weights separately from standard weights\n\n"
+            .. "|cff44dd66Left-Click:|r Open Settings   |cff9aa5b1Right-Click:|r Turn OFF",
+            0.86, 0.90, 0.94, true
+        )
+        GameTooltip:Show()
+    end)
+    hcTitleBadge:SetScript("OnLeave", function(self)
+        self:SetBackdropColor(0.32, 0.06, 0.06, 0.92)
+        GameTooltip:Hide()
+    end)
+    hcTitleBadge:Hide()
+    f.hcTitleBadge = hcTitleBadge
+
     local modeHit = CreateFrame("Frame", nil, topBar)
     modeHit:SetSize(34, 24)
-    modeHit:SetPoint("LEFT", 224, 0)
+    modeHit:SetPoint("LEFT", 240, 0)
     modeHit:EnableMouse(true)
     local modeLbl = modeHit:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     modeLbl:SetPoint("CENTER")

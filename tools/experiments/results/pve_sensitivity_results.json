@@ -1,0 +1,486 @@
+{
+  "PRIEST:SHADOW": {
+    "RAID_180_BUFFED": {
+      "dps": 911.1,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.22,
+        "SPI": 0.02,
+        "HIT": 10.44,
+        "CRIT": 15.67,
+        "HASTE": 1.73,
+        "MP5": 0.01
+      }
+    },
+    "RAID_300_PROG": {
+      "dps": 907.6,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.25,
+        "SPI": 0.1,
+        "HIT": 11.44,
+        "CRIT": 14.21,
+        "HASTE": 3.54,
+        "MP5": 0.12
+      }
+    },
+    "DUNGEON_60_UNBUFFED": {
+      "dps": 670.9,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.32,
+        "SPI": 0.1,
+        "HIT": 0.18,
+        "CRIT": 14.0,
+        "HASTE": 0.0,
+        "MP5": 0.18
+      }
+    },
+    "SOLO_30_LV60": {
+      "dps": 677.7,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.1,
+        "SPI": 0.0,
+        "HIT": 0.0,
+        "CRIT": 10.97,
+        "HASTE": 0.0,
+        "MP5": 0.0
+      }
+    }
+  },
+  "MAGE:FIRE": {
+    "RAID_180_BUFFED": {
+      "dps": 531.7,
+      "weights": {
+        "SP": 1.0,
+        "INT": 1.15,
+        "SPI": 1.35,
+        "HIT": 13.48,
+        "CRIT": 7.02,
+        "HASTE": 0.0,
+        "MP5": 1.76
+      }
+    },
+    "RAID_300_PROG": {
+      "dps": 387.8,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.96,
+        "SPI": 1.62,
+        "HIT": 7.72,
+        "CRIT": 6.2,
+        "HASTE": 0.0,
+        "MP5": 2.6
+      }
+    },
+    "DUNGEON_60_UNBUFFED": {
+      "dps": 622.4,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.69,
+        "SPI": 0.06,
+        "HIT": 0.0,
+        "CRIT": 7.79,
+        "HASTE": 0.0,
+        "MP5": 0.54
+      }
+    },
+    "SOLO_30_LV60": {
+      "dps": 691.2,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.17,
+        "SPI": 0.0,
+        "HIT": 0.78,
+        "CRIT": 11.43,
+        "HASTE": 0.0,
+        "MP5": 0.3
+      }
+    }
+  },
+  "MAGE:FROST": {
+    "RAID_180_BUFFED": {
+      "dps": 538.7,
+      "weights": {
+        "SP": 1.0,
+        "INT": 1.49,
+        "SPI": 1.5,
+        "HIT": 0.0,
+        "CRIT": 8.09,
+        "HASTE": 0.92,
+        "MP5": 2.35
+      }
+    },
+    "RAID_300_PROG": {
+      "dps": 380.8,
+      "weights": {
+        "SP": 1.0,
+        "INT": 1.01,
+        "SPI": 1.36,
+        "HIT": 1.12,
+        "CRIT": 6.32,
+        "HASTE": 1.14,
+        "MP5": 2.87
+      }
+    },
+    "DUNGEON_60_UNBUFFED": {
+      "dps": 643.5,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.28,
+        "SPI": 0.0,
+        "HIT": 0.0,
+        "CRIT": 5.1,
+        "HASTE": 7.25,
+        "MP5": 0.07
+      }
+    },
+    "SOLO_30_LV60": {
+      "dps": 674.1,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.09,
+        "SPI": 0.0,
+        "HIT": 0.0,
+        "CRIT": 6.42,
+        "HASTE": 8.89,
+        "MP5": 0.03
+      }
+    }
+  },
+  "WARLOCK:DESTRUCTION": {
+    "RAID_180_BUFFED": {
+      "dps": 631.4,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.29,
+        "SPI": 0.18,
+        "HIT": 9.82,
+        "CRIT": 9.57,
+        "HASTE": 5.41,
+        "MP5": 0.32
+      }
+    },
+    "RAID_300_PROG": {
+      "dps": 623.6,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.2,
+        "SPI": 0.19,
+        "HIT": 7.47,
+        "CRIT": 7.37,
+        "HASTE": 5.15,
+        "MP5": 0.25
+      }
+    },
+    "DUNGEON_60_UNBUFFED": {
+      "dps": 632.6,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.56,
+        "SPI": 0.26,
+        "HIT": 1.85,
+        "CRIT": 7.42,
+        "HASTE": 7.36,
+        "MP5": 0.57
+      }
+    },
+    "SOLO_30_LV60": {
+      "dps": 711.5,
+      "weights": {
+        "SP": 1.0,
+        "INT": 1.4,
+        "SPI": 0.11,
+        "HIT": 0.01,
+        "CRIT": 9.29,
+        "HASTE": 3.35,
+        "MP5": 0.81
+      }
+    }
+  },
+  "SHAMAN:ELEMENTAL": {
+    "RAID_180_BUFFED": {
+      "dps": 998.8,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.31,
+        "SPI": 0.04,
+        "HIT": 4.1,
+        "CRIT": 9.8,
+        "HASTE": 9.37,
+        "MP5": 0.06
+      }
+    },
+    "RAID_300_PROG": {
+      "dps": 992.6,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.18,
+        "SPI": 0.0,
+        "HIT": 3.76,
+        "CRIT": 9.87,
+        "HASTE": 8.57,
+        "MP5": 0.07
+      }
+    },
+    "DUNGEON_60_UNBUFFED": {
+      "dps": 687.3,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.08,
+        "SPI": 0.0,
+        "HIT": 0.23,
+        "CRIT": 7.66,
+        "HASTE": 7.86,
+        "MP5": 0.05
+      }
+    },
+    "SOLO_30_LV60": {
+      "dps": 741.7,
+      "weights": {
+        "SP": 1.0,
+        "INT": 0.59,
+        "SPI": 0.06,
+        "HIT": 0.0,
+        "CRIT": 8.6,
+        "HASTE": 7.07,
+        "MP5": 0.31
+      }
+    }
+  },
+  "HUNTER:MARKSMANSHIP": {
+    "RAID_180_BUFFED": {
+      "dps": 971.9,
+      "weights": {
+        "RAP": 1.0,
+        "AP": 0.1,
+        "AGI": 2.99,
+        "INT": 1.67,
+        "HIT": 4.25,
+        "CRIT": 42.47,
+        "HASTE": 21.7
+      }
+    },
+    "RAID_300_PROG": {
+      "dps": 956.4,
+      "weights": {
+        "RAP": 1.0,
+        "AP": 0.12,
+        "AGI": 3.05,
+        "INT": 1.76,
+        "HIT": 0.86,
+        "CRIT": 38.67,
+        "HASTE": 20.94
+      }
+    },
+    "DUNGEON_60_UNBUFFED": {
+      "dps": 573.3,
+      "weights": {
+        "RAP": 1.0,
+        "AP": 0.0,
+        "AGI": 3.01,
+        "INT": 4.08,
+        "HIT": 0.0,
+        "CRIT": 34.6,
+        "HASTE": 14.45
+      }
+    },
+    "SOLO_30_LV60": {
+      "dps": 724.9,
+      "weights": {
+        "RAP": 1.0,
+        "AP": 0.0,
+        "AGI": 2.27,
+        "INT": 1.31,
+        "HIT": 0.1,
+        "CRIT": 37.84,
+        "HASTE": 17.97
+      }
+    }
+  },
+  "WARRIOR:FURY": {
+    "RAID_180_BUFFED": {
+      "dps": 505.7,
+      "weights": {
+        "AP": 1.0,
+        "STR": 2.77,
+        "AGI": 2.66,
+        "HIT": 16.64,
+        "CRIT": 30.76,
+        "HASTE": 23.29
+      }
+    },
+    "RAID_300_PROG": {
+      "dps": 493.0,
+      "weights": {
+        "AP": 1.0,
+        "STR": 2.38,
+        "AGI": 1.34,
+        "HIT": 21.9,
+        "CRIT": 33.29,
+        "HASTE": 12.38
+      }
+    },
+    "DUNGEON_60_UNBUFFED": {
+      "dps": 478.7,
+      "weights": {
+        "AP": 1.0,
+        "STR": 2.19,
+        "AGI": 1.92,
+        "HIT": 20.87,
+        "CRIT": 48.96,
+        "HASTE": 25.22
+      }
+    },
+    "SOLO_30_LV60": {
+      "dps": 563.4,
+      "weights": {
+        "AP": 1.0,
+        "STR": 2.14,
+        "AGI": 1.54,
+        "HIT": 17.69,
+        "CRIT": 45.23,
+        "HASTE": 23.99
+      }
+    }
+  },
+  "WARRIOR:ARMS": {
+    "RAID_180_BUFFED": {
+      "dps": 420.5,
+      "weights": {
+        "AP": 1.0,
+        "STR": 1.58,
+        "AGI": 1.73,
+        "HIT": 1.02,
+        "CRIT": 30.99,
+        "HASTE": 20.57
+      }
+    },
+    "RAID_300_PROG": {
+      "dps": 413.6,
+      "weights": {
+        "AP": 1.0,
+        "STR": 2.25,
+        "AGI": 2.0,
+        "HIT": 4.9,
+        "CRIT": 34.09,
+        "HASTE": 19.36
+      }
+    },
+    "DUNGEON_60_UNBUFFED": {
+      "dps": 370.2,
+      "weights": {
+        "AP": 1.0,
+        "STR": 1.07,
+        "AGI": 1.72,
+        "HIT": 0.0,
+        "CRIT": 42.4,
+        "HASTE": 44.41
+      }
+    },
+    "SOLO_30_LV60": {
+      "dps": 424.3,
+      "weights": {
+        "AP": 1.0,
+        "STR": 1.43,
+        "AGI": 2.15,
+        "HIT": 6.68,
+        "CRIT": 46.43,
+        "HASTE": 36.93
+      }
+    }
+  },
+  "ROGUE:COMBAT": {
+    "RAID_180_BUFFED": {
+      "dps": 261.3,
+      "weights": {
+        "AP": 1.0,
+        "STR": 0.95,
+        "AGI": 1.48,
+        "HIT": 13.4,
+        "CRIT": 18.54,
+        "HASTE": 10.35
+      }
+    },
+    "RAID_300_PROG": {
+      "dps": 258.6,
+      "weights": {
+        "AP": 1.0,
+        "STR": 1.08,
+        "AGI": 1.8,
+        "HIT": 13.41,
+        "CRIT": 18.23,
+        "HASTE": 10.88
+      }
+    },
+    "DUNGEON_60_UNBUFFED": {
+      "dps": 216.4,
+      "weights": {
+        "AP": 1.0,
+        "STR": 1.04,
+        "AGI": 1.84,
+        "HIT": 15.36,
+        "CRIT": 18.66,
+        "HASTE": 9.15
+      }
+    },
+    "SOLO_30_LV60": {
+      "dps": 259.4,
+      "weights": {
+        "AP": 1.0,
+        "STR": 1.19,
+        "AGI": 1.1,
+        "HIT": 8.89,
+        "CRIT": 12.91,
+        "HASTE": 4.31
+      }
+    }
+  },
+  "PALADIN:RETRIBUTION": {
+    "RAID_180_BUFFED": {
+      "dps": 0.0,
+      "weights": {
+        "AP": 0.0,
+        "STR": 0.0,
+        "AGI": 0.0,
+        "HIT": 0.0,
+        "CRIT": 0.0,
+        "HASTE": 0.0
+      }
+    },
+    "RAID_300_PROG": {
+      "dps": 0.0,
+      "weights": {
+        "AP": 0.0,
+        "STR": 0.0,
+        "AGI": 0.0,
+        "HIT": 0.0,
+        "CRIT": 0.0,
+        "HASTE": 0.0
+      }
+    },
+    "DUNGEON_60_UNBUFFED": {
+      "dps": 0.0,
+      "weights": {
+        "AP": 0.0,
+        "STR": 0.0,
+        "AGI": 0.0,
+        "HIT": 0.0,
+        "CRIT": 0.0,
+        "HASTE": 0.0
+      }
+    },
+    "SOLO_30_LV60": {
+      "dps": 0.0,
+      "weights": {
+        "AP": 0.0,
+        "STR": 0.0,
+        "AGI": 0.0,
+        "HIT": 0.0,
+        "CRIT": 0.0,
+        "HASTE": 0.0
+      }
+    }
+  }
+}

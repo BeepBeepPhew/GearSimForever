@@ -509,10 +509,11 @@ function RD.EvaluatePlayer(mode, specKey, snap)
         tierLabel, tierHex, tierRGB = RD.GetTierInfo(pct, isPvP)
     end
 
-    -- Dual PvP Readiness: also compare against the ceiling of the player's current BG bracket
+    -- Dual PvP Readiness: also compare against the ceiling of the player's current BG bracket (disabled on Hardcore realms where BGs are off)
+    local isHC = (not snap) and GSF.IsHardcoreActive and GSF.IsHardcoreActive() or false
     local bgMin, bgMax, bgLabel = RD.GetBGBracket(lvl)
     local bgPct, bgTierLabel, bgTierHex, bgTierRGB, bgLevelGap = nil, nil, nil, nil, 0
-    if isPvP then
+    if isPvP and not isHC then
         local bgBench = math.max(1.0, RD.GetBenchmarkScoreForLevel(bgMax, cleanW, specCfg, specKey))
         bgPct = math.floor(((equippedTotal / bgBench) * 100) + 0.5)
         bgTierLabel, bgTierHex, bgTierRGB = RD.GetTierInfo(bgPct, true)

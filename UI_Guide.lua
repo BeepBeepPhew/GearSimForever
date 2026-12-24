@@ -12,7 +12,7 @@ local GUIDE_SECTIONS = {
             .. "Level 60 ST & AoE weights are calibrated against WoWSims Forever, and every tooltip shows exact stat diffs & point contributions.\n\n"
             .. "• Mode (Single Target / AoE / Leveling / PvP): What you're doing right now — changes Stat Weights, Hit Caps (5% Lvl/PvP vs 8%/17% Boss), Readiness Bar, and Gear to Get.\n"
             .. "• Spec (Auto or Override): Your Blizzard class specialization — controls base weights, weapon rules (2H / DW / Shield / Caster), and Readiness curves.\n"
-            .. "• Weight Presets (Stat Weights tab): Custom or additional built-in build presets stored per Spec + Mode (Reset to Defaults anytime).\n"
+            .. "• Weight Presets (Stat Weights tab): Custom or 33 built-in build presets (including Dungeon Unbuffed, 5-min Progression, Tank EHP & PvP builds) with editable descriptions stored per Spec + Mode (Reset to Defaults anytime).\n"
             .. "• Base Stats Only & Dynamic Set-Bonus Scoring: Strips enchants for fair comparisons, scores gained/lost passive (N) Set: stat bonuses across thresholds, and warns [breaks set] on proc/ability sets."
     },
     {
@@ -22,7 +22,8 @@ local GUIDE_SECTIONS = {
             .. "• Single Target (Boss DPS / Healing / Tanking): Calibrated against WoWSims Forever Level 60 boss sims (8% melee / 17% caster Hit Cap; 0% for healers). Pure boss throughput for DPS, so survival stats stay 0.\n"
             .. "• AoE / Cleave (Dungeon & Raid Packs): Calibrated against WoWSims Forever multi-target sims — shifts weight toward stats that scale cleave, AoE spells, and procs (such as Crit, Spell Power, Haste, or Block Value for tanks).\n"
             .. "• Leveling (Questing & Dungeons 1–60): Relaxes Hit Cap to 5% (same-level mobs) and adds Stamina, Spirit/MP5, and Wand/Weapon DPS so you kill fast with less drinking and fewer deaths.\n"
-            .. "• PvP / Twink (Battlegrounds & World PvP): Uses the 5% player Hit Cap and heavily prioritizes Stamina for burst survival alongside Crit and Power for quick kills over long-fight sustain."
+            .. "• PvP / Twink (Battlegrounds & World PvP): Uses the 3% spell / 5% melee player Hit Cap and EHP/TTK-calibrated Stamina, Armor, Crit, and Haste weights for burst fights. Automatically switches to Mak'gora / PvP (no BG/Twink gear) when HC Mode is active.\n"
+            .. "• HC Mode & Self-Found (Settings -> HC Mode & Self-Found): Auto-detects Hardcore realms & Self-Found characters (or toggle manually). HC Mode shows a compact Skull icon in the header, applies survival weights across PvE modes, adds [HC Risk] Glass-Cannon tooltip warnings, hides disabled Battleground/Twink items, and prioritizes guaranteed Dungeon Quests for 24h sub-60 lockouts. Self-Found limits crafting to your own professions and hides AH-only World Drops & Alt BoE mail transfers."
     },
     {
         title = "3. Smart Weapon Pairing & Dynamic Enchants",
@@ -75,7 +76,7 @@ local GUIDE_SECTIONS = {
             .. "• Ctrl + Click any item -> Preview in Dressing Room.\n"
             .. "• 6 Live UI Themes (Settings): Midnight Slate, Classic Warcraft, Dalaran, Horde, Alliance, and a dynamic Class Theme (custom Warcraft aesthetics for all 9 classes).\n"
             .. "• Minimap Icon: Left-Click toggles window • Right-Click cycles ST / AoE / Leveling / PvP • Drag to move.\n"
-            .. "• Slash Commands: /gsf (open), /gsf st | aoe | lvl | pvp, /gsf enchants, /gsf party, /gsf whatsnew, /gsf debug."
+            .. "• Slash Commands: /gsf (open), /gsf st | aoe | lvl | pvp, /gsf hc | sf, /gsf enchants, /gsf party, /gsf whatsnew, /gsf debug."
     },
 }
 

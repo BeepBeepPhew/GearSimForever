@@ -125,46 +125,111 @@ local function HasCustomWeightsForActive(classFile, specKey, mode)
 end
 
 local presetMenuFrame = nil
+local savePresetModal = nil
 local activePresetName = nil
+local activePresetDesc = nil
 local activePresetProfileKey = nil
 
-if StaticPopupDialogs and not StaticPopupDialogs["GEARSIMFOREVER_SAVE_PRESET"] then
-    StaticPopupDialogs["GEARSIMFOREVER_SAVE_PRESET"] = {
-        text = "Enter a name for this Stat Weight preset (enter an existing name to overwrite it):",
-        button1 = "Save",
-        button2 = "Cancel",
-        hasEditBox = true,
-        maxLetters = 24,
-        OnShow = function(self)
-            local eb = self.editBox or self.EditBox
-            if eb then
-                eb:SetText(activePresetName or "")
-                eb:HighlightText()
-                eb:SetFocus()
+local function OpenSavePresetModal(defaultName, defaultDesc)
+    if not savePresetModal then
+        local m = CreateFrame("Frame", "GearSimForeverSavePresetModal", UIParent, "BackdropTemplate")
+        m:SetSize(360, 232)
+        m:SetPoint("CENTER")
+        m:SetFrameStrata("DIALOG")
+        m:SetToplevel(true)
+        m:EnableMouse(true)
+        m:SetMovable(true)
+        m:RegisterForDrag("LeftButton")
+        m:SetScript("OnDragStart", m.StartMoving)
+        m:SetScript("OnDragStop", m.StopMovingOrSizing)
+        m:SetClampedToScreen(true)
+        UI.StyleBox(m, nil, nil, "DARK")
+        if UISpecialFrames then
+            tinsert(UISpecialFrames, "GearSimForeverSavePresetModal")
+        end
+
+        local hdr = m:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        hdr:SetPoint("TOPLEFT", 14, -12)
+        hdr:SetText(GSF.ColorText("Save Weight Preset", GSF.COLORS.ACCENT_HEX))
+        m.hdr = hdr
+
+        local closeX = UI.CreateButton(m, 22, 20, "x", function() m:Hide() end)
+        closeX:SetPoint("TOPRIGHT", -10, -9)
+
+        local nameLbl = m:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        nameLbl:SetPoint("TOPLEFT", 14, -36)
+        nameLbl:SetText(GSF.ColorText("Preset Name (existing name overwrites):", GSF.COLORS.MUTED_HEX))
+
+        local nameBox = CreateFrame("EditBox", nil, m, "BackdropTemplate")
+        nameBox:SetSize(332, 24)
+        nameBox:SetPoint("TOPLEFT", 14, -52)
+        nameBox:SetAutoFocus(false)
+        nameBox:SetMaxLetters(28)
+        nameBox:SetFontObject(GameFontHighlightSmall)
+        nameBox:SetTextInsets(8, 8, 0, 0)
+        UI.StyleBox(nameBox, nil, nil, "PANEL")
+        m.nameBox = nameBox
+
+        local descLbl = m:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        descLbl:SetPoint("TOPLEFT", 14, -84)
+        descLbl:SetText(GSF.ColorText("Description (shown on hover & in Why Weights card):", GSF.COLORS.MUTED_HEX))
+
+        local descBg = CreateFrame("Frame", nil, m, "BackdropTemplate")
+        descBg:SetSize(332, 82)
+        descBg:SetPoint("TOPLEFT", 14, -100)
+        UI.StyleBox(descBg, nil, nil, "PANEL")
+
+        local descScroll = CreateFrame("ScrollFrame", nil, descBg)
+        descScroll:SetPoint("TOPLEFT", 6, -6)
+        descScroll:SetPoint("BOTTOMRIGHT", -6, 6)
+        descScroll:EnableMouseWheel(true)
+
+        local descBox = CreateFrame("EditBox", nil, descScroll)
+        descBox:SetWidth(316)
+        descBox:SetMultiLine(true)
+        descBox:SetAutoFocus(false)
+        descBox:SetMaxLetters(260)
+        descBox:SetFontObject(GameFontHighlightSmall)
+        descBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+        descScroll:SetScrollChild(descBox)
+        descBg:EnableMouse(true)
+        descBg:SetScript("OnMouseDown", function() descBox:SetFocus() end)
+        m.descBox = descBox
+
+        local function DoSave()
+            local nm = (nameBox:GetText() or ""):match("^%s*(.-)%s*$")
+            if nm == "" then
+                GSF.Print("Please enter a preset name.")
+                nameBox:SetFocus()
+                return
             end
-        end,
-        OnAccept = function(self)
-            local eb = self.editBox or self.EditBox
-            local txt = eb and eb:GetText() or ""
-            if txt and txt:match("%S") then
-                activePresetName = txt:match("^%s*(.-)%s*$")
-                GSF.SaveWeightPreset(activePresetName)
-            end
-        end,
-        EditBoxOnEnterPressed = function(self)
-            local p = self:GetParent()
-            local txt = self:GetText() or ""
-            if txt and txt:match("%S") then
-                activePresetName = txt:match("^%s*(.-)%s*$")
-                GSF.SaveWeightPreset(activePresetName)
-            end
-            p:Hide()
-        end,
-        timeout = 0,
-        whileDead = true,
-        hideOnEscape = true,
-        preferredIndex = 3,
-    }
+            local ds = (descBox:GetText() or ""):match("^%s*(.-)%s*$")
+            activePresetName = nm
+            activePresetDesc = (ds ~= "") and ds or nil
+            activePresetProfileKey = GSF.GetProfileKey()
+            GSF.SaveWeightPreset(nm, ds)
+            m:Hide()
+        end
+
+        nameBox:SetScript("OnEnterPressed", function() descBox:SetFocus() end)
+        nameBox:SetScript("OnEscapePressed", function() m:Hide() end)
+
+        local saveBtn = UI.CreateButton(m, 110, 24, "Save Preset", DoSave)
+        saveBtn:SetPoint("BOTTOMRIGHT", -14, 12)
+
+        local cancelBtn = UI.CreateButton(m, 80, 24, "Cancel", function() m:Hide() end)
+        cancelBtn:SetPoint("RIGHT", saveBtn, "LEFT", -8, 0)
+
+        savePresetModal = m
+    end
+
+    UI.StyleBox(savePresetModal, nil, nil, "DARK")
+    savePresetModal.hdr:SetText(GSF.ColorText("Save Weight Preset", GSF.COLORS.ACCENT_HEX))
+    savePresetModal.nameBox:SetText(defaultName or "")
+    savePresetModal.descBox:SetText(defaultDesc or "")
+    savePresetModal:Show()
+    savePresetModal.nameBox:SetFocus()
+    savePresetModal.nameBox:HighlightText()
 end
 
 function UI.RefreshWeightsTab()
@@ -186,8 +251,11 @@ function UI.RefreshWeightsTab()
         or GSF.GetWeights(classFile, specKey, mode)
     local specCfg = GSF.GetSpecConfig(classFile, specKey)
 
+    local isHCActive = (not isAlt) and GSF.IsHardcoreActive and GSF.IsHardcoreActive() or false
+    local isHC = isHCActive and mode ~= "PVP"
     local specLabel = (specCfg and specCfg.label) or specKey
-    local modeLabel = MODE_LABELS[mode] or mode
+    local baseModeLabel = (mode == "PVP" and isHCActive) and "Mak'gora / PvP" or (MODE_LABELS[mode] or mode)
+    local modeLabel = baseModeLabel .. (isHC and " [HC]" or "")
     local roleKey = (specCfg and specCfg.weaponRole) or "CASTER"
     local roleLabel = ROLE_LABELS[roleKey] or roleKey
     local hitCap = GSF.Scorer.GetEffectiveHitCap(specCfg, mode)
@@ -222,6 +290,7 @@ function UI.RefreshWeightsTab()
             local curKey = GSF.GetProfileKey()
             if activePresetProfileKey and activePresetProfileKey ~= curKey then
                 activePresetName = nil
+                activePresetDesc = nil
                 activePresetProfileKey = nil
             end
             local presets = GearSimForeverCharDB and GearSimForeverCharDB.savedWeightPresets or {}
@@ -234,6 +303,7 @@ function UI.RefreshWeightsTab()
             end
             if activePresetName and not presets[activePresetName] and not isBuildActive then
                 activePresetName = nil
+                activePresetDesc = nil
             end
             local lbl = activePresetName or (cnt > 0 and ("Presets (" .. cnt .. ")") or "Saved Presets")
             panel.profileCard.presetBtn.label:SetText(lbl)
@@ -257,9 +327,18 @@ function UI.RefreshWeightsTab()
         panel.bridgeCard.hdr:SetText(GSF.ColorText("WoWSims & Sharing", GSF.COLORS.ACCENT_HEX))
     end
     if panel.whyModeCard then
-        panel.whyModeCard.hdr:SetText(GSF.ColorText("Why " .. modeLabel .. " Weights?", GSF.COLORS.ACCENT_HEX))
+        local hdrTitle = (activePresetName and not isAlt)
+            and ("Preset: " .. activePresetName)
+            or ("Why " .. modeLabel .. " Weights?")
+        local bodyTxt = (activePresetName and activePresetDesc and activePresetDesc ~= "" and not isAlt)
+            and activePresetDesc
+            or GetModeRationale(mode, specCfg, weights, hitCap)
+        if isHC and not activePresetName then
+            bodyTxt = "Hardcore Ruleset Active: " .. bodyTxt .. " (Track 3 EHP layer boosts Stamina, Armor, Avoidance & Hit reliability to minimize death risk.)"
+        end
+        panel.whyModeCard.hdr:SetText(GSF.ColorText(hdrTitle, GSF.COLORS.ACCENT_HEX))
         panel.whyModeCard.focus:SetText(BuildTopStatsSummary(weights, hitCap))
-        panel.whyModeCard.body:SetText(GSF.ColorText(GetModeRationale(mode, specCfg, weights, hitCap), "C8D2DE"))
+        panel.whyModeCard.body:SetText(GSF.ColorText(bodyTxt, "C8D2DE"))
     end
 
     -- Build sorted weight list & compute max weight for proportional visual bar
@@ -588,6 +667,7 @@ function UI.BuildWeightsTab(f, sidebar)
                 end
                 row._tipTitle = nil
                 row._tipDesc = nil
+                row._tipHint = nil
                 return row
             end
 
@@ -598,14 +678,22 @@ function UI.BuildWeightsTab(f, sidebar)
                 row:ClearAllPoints(); row:SetPoint("TOPLEFT", 4, -4 - ((rowIdx - 1) * 24))
                 local hex = (pName == activePresetName) and GSF.COLORS.ACCENT_HEX or GSF.COLORS.WHITE_HEX
                 row.txt:SetText(GSF.ColorText(pName, hex))
+                local _, pDesc = GSF.GetSavedPresetData(pName)
+                row._tipTitle = pName .. " (Saved Preset)"
+                row._tipDesc = (pDesc and pDesc ~= "") and pDesc or "Custom saved weight preset."
+                row._tipHint = "Click to load onto your active mode (click Save to edit name/description)."
                 row:SetScript("OnClick", function()
                     activePresetName = pName
+                    activePresetDesc = (pDesc and pDesc ~= "") and pDesc or nil
                     activePresetProfileKey = GSF.GetProfileKey()
                     presetMenuFrame:Hide()
                     GSF.LoadWeightPreset(pName)
                 end)
                 row.delBtn:SetScript("OnClick", function()
-                    if activePresetName == pName then activePresetName = nil end
+                    if activePresetName == pName then
+                        activePresetName = nil
+                        activePresetDesc = nil
+                    end
                     GSF.DeleteWeightPreset(pName)
                     presetMenuFrame:Hide()
                 end)
@@ -623,12 +711,13 @@ function UI.BuildWeightsTab(f, sidebar)
                 row._tipDesc = bp.desc
                 if bp.targetMode then
                     local mLbl = (bp.targetMode == "PVP" and "PvP / Twink") or (bp.targetMode == "AOE" and "AoE") or bp.targetMode
-                    row._tipHint = "Auto-switches to " .. mLbl .. " mode & applies weights (Reset anytime)."
+                    row._tipHint = "Auto-switches to " .. mLbl .. " mode & applies weights (click Save to clone & edit)."
                 else
-                    row._tipHint = "Applies weights to your currently active mode (Reset anytime)."
+                    row._tipHint = "Applies weights to your currently active mode (click Save to clone & edit)."
                 end
                 row:SetScript("OnClick", function()
                     activePresetName = bp.label
+                    activePresetDesc = bp.desc
                     activePresetProfileKey = GSF.GetProfileKey(nil, nil, bp.targetMode or GSF.GetActiveMode())
                     presetMenuFrame:Hide()
                     GSF.ApplyBuildPreset(bp.key)
@@ -664,14 +753,20 @@ function UI.BuildWeightsTab(f, sidebar)
 
     local savePresetBtn = UI.CreateButton(profileCard, 54, 22, "Save", function()
         if presetMenuFrame then presetMenuFrame:Hide() end
-        if StaticPopup_Show then
-            StaticPopup_Show("GEARSIMFOREVER_SAVE_PRESET")
-        end
+        local mode = GSF.GetActiveMode()
+        local specCfg = GSF.GetSpecConfig(GSF.GetPlayerClass(), GSF.GetActiveSpec())
+        local curW = GSF.GetWeights(GSF.GetPlayerClass(), GSF.GetActiveSpec(), mode)
+        local hitCap = GSF.Scorer.GetEffectiveHitCap(specCfg, mode)
+        local defaultDesc = (activePresetDesc and activePresetDesc ~= "")
+            and activePresetDesc
+            or GetModeRationale(mode, specCfg, curW, hitCap)
+        OpenSavePresetModal(activePresetName or "", defaultDesc)
     end)
     savePresetBtn:SetPoint("LEFT", presetBtn, "RIGHT", 6, 0)
 
     profileCard.resetBtn = UI.CreateButton(profileCard, 212, 22, "Reset to Defaults", function()
         activePresetName = nil
+        activePresetDesc = nil
         GSF.ResetCustomWeights()
     end)
     profileCard.resetBtn:SetPoint("BOTTOM", 0, 10)

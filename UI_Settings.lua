@@ -370,6 +370,68 @@ function UI.BuildSettingsTab(f, sidebar)
     defPresetBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
     settingsPanel.defPresetBtn = defPresetBtn
 
+    -- HC Mode cycler at bottom of Right Card (mirrors Off-Spec row on Left Card)
+    local hcRow = CreateFrame("Frame", nil, rightCard)
+    hcRow:SetPoint("TOPLEFT", 12, -324)
+    hcRow:SetPoint("TOPRIGHT", -12, -324)
+    hcRow:SetHeight(48)
+    hcRow:EnableMouse(true)
+
+    local hcLbl = hcRow:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    hcLbl:SetPoint("TOPLEFT", 2, 0)
+    hcLbl:SetText(GSF.ColorText("HC Mode & Self-Found", GSF.COLORS.MUTED_HEX))
+
+    local hcBtn = UI.CreateButton(hcRow, 144, 24, "Auto", function()
+        local cur = GSF.GetHardcoreSetting and GSF.GetHardcoreSetting() or "AUTO"
+        local nextVal
+        if cur == "AUTO" then
+            nextVal = true
+        elseif cur == true then
+            nextVal = false
+        else
+            nextVal = "AUTO"
+        end
+        local wouldDisable = GSF.IsHardcoreActive and GSF.IsHardcoreActive()
+            and (nextVal == false or (nextVal == "AUTO" and not (GSF.IsHardcoreRealm and GSF.IsHardcoreRealm())))
+        if wouldDisable and GSF.RequestDisableHardcore then
+            GSF.RequestDisableHardcore(nextVal, function() f.RefreshSettingsTab() end)
+        else
+            GSF.SetHardcoreSetting(nextVal)
+            f.RefreshSettingsTab()
+        end
+    end)
+    hcBtn:SetPoint("TOPLEFT", 0, -18)
+    hcBtn:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine("HC Mode (Hardcore Permadeath)", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
+        GameTooltip:AddLine("Auto-detects Hardcore realms (or force ON/OFF per character for testing).\n\nWhen active:\n• Applies Track 3 survival weights (Stamina, Armor, Avoidance & Hit)\n• Shows [HC Risk] Glass-Cannon alerts in item tooltips\n• Hides disabled Battleground / Honor items in Gear to Get\n• Prioritizes guaranteed Dungeon Quests for 24h sub-60 lockouts.", 0.86, 0.90, 0.94, true)
+        GameTooltip:Show()
+    end)
+    hcBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    settingsPanel.hcBtn = hcBtn
+
+    local sfBtn = UI.CreateButton(hcRow, 136, 24, "Self-Found: Auto", function()
+        local cur = GSF.GetSelfFoundSetting and GSF.GetSelfFoundSetting() or "AUTO"
+        if cur == "AUTO" then
+            GSF.SetSelfFoundSetting(true)
+        elseif cur == true then
+            GSF.SetSelfFoundSetting(false)
+        else
+            GSF.SetSelfFoundSetting("AUTO")
+        end
+        if UI.InvalidateGearQueryCache then UI.InvalidateGearQueryCache() end
+        f.RefreshSettingsTab()
+    end)
+    sfBtn:SetPoint("LEFT", hcBtn, "RIGHT", 6, 0)
+    sfBtn:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine("Self-Found Mode (No AH / Mail / Trade)", GSF.COLORS.ACCENT[1], GSF.COLORS.ACCENT[2], GSF.COLORS.ACCENT[3])
+        GameTooltip:AddLine("Auto-detects Self-Found characters (or force ON/OFF for testing).\n\nWhen active:\n• Limits Crafted gear in Gear to Get to your own learned professions\n• Hides AH-only World Drops from recommendations\n• Disables Alt Vault BoE mail transfer suggestions.", 0.86, 0.90, 0.94, true)
+        GameTooltip:Show()
+    end)
+    sfBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    settingsPanel.sfBtn = sfBtn
+
     local setAboveBox = CreateFrame("EditBox", nil, rightCard, "BackdropTemplate")
     setAboveBox:SetSize(30, 24)
     setAboveBox:SetPoint("TOPRIGHT", -12, -286)
@@ -393,7 +455,7 @@ function UI.BuildSettingsTab(f, sidebar)
     minusLbl:SetText(GSF.ColorText("-", GSF.COLORS.YELLOW_HEX))
 
     local rangeHint = rightCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    rangeHint:SetPoint("TOPLEFT", 14, -318)
+    rangeHint:SetPoint("TOPLEFT", 14, -384)
     rangeHint:SetWidth(282); rangeHint:SetJustifyH("LEFT")
     rangeHint:SetText(GSF.ColorText("Tip: Hover any option above for details.", GSF.COLORS.MUTED_HEX))
 
@@ -545,6 +607,33 @@ function UI.BuildSettingsTab(f, sidebar)
             end
             local osHex = (curOS ~= "OFF") and "b88cff" or GSF.COLORS.MUTED_HEX
             settingsPanel.offSpecBtn.label:SetText(GSF.ColorText(osLabel, osHex))
+        end
+
+        if settingsPanel.hcBtn and GSF.GetHardcoreSetting then
+            local setting = GSF.GetHardcoreSetting()
+            local active = GSF.IsHardcoreActive and GSF.IsHardcoreActive() or false
+            if setting == "AUTO" then
+                settingsPanel.hcBtn.label:SetText(active
+                    and GSF.ColorText("HC: Auto (ON)", GSF.COLORS.RED_HEX)
+                    or GSF.ColorText("HC: Auto (OFF)", GSF.COLORS.MUTED_HEX))
+            elseif setting == true then
+                settingsPanel.hcBtn.label:SetText(GSF.ColorText("HC: Forced ON", GSF.COLORS.RED_HEX))
+            else
+                settingsPanel.hcBtn.label:SetText(GSF.ColorText("HC: Forced OFF", GSF.COLORS.MUTED_HEX))
+            end
+        end
+        if settingsPanel.sfBtn and GSF.GetSelfFoundSetting then
+            local setting = GSF.GetSelfFoundSetting()
+            local active = GSF.IsSelfFoundActive and GSF.IsSelfFoundActive() or false
+            if setting == "AUTO" then
+                settingsPanel.sfBtn.label:SetText(active
+                    and GSF.ColorText("SF: Auto (ON)", GSF.COLORS.YELLOW_HEX)
+                    or GSF.ColorText("SF: Auto (OFF)", GSF.COLORS.MUTED_HEX))
+            elseif setting == true then
+                settingsPanel.sfBtn.label:SetText(GSF.ColorText("SF: Forced ON", GSF.COLORS.YELLOW_HEX))
+            else
+                settingsPanel.sfBtn.label:SetText(GSF.ColorText("SF: Forced OFF", GSF.COLORS.MUTED_HEX))
+            end
         end
 
         SetToggleLabel(settingsPanel.rowCharBtn,        GearSimForeverDB.showCharButton ~= false)

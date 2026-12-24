@@ -1,4 +1,4 @@
-# GearSim Forever (`v1.2.1`)
+# GearSim Forever (`v1.3.0`)
 
 [![CurseForge](https://img.shields.io/badge/CurseForge-GearSim%20Forever-f16436?style=flat-square&logo=curseforge)](https://www.curseforge.com/wow/addons/gearsim-forever)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue?style=flat-square)](LICENSE)
@@ -16,7 +16,8 @@ No black-box scores — every recommendation shows the **exact stat changes, poi
 - **4 Fight Modes + Live Rationale:** **Single Target**, **AoE / Cleave**, **Leveling**, and **PvP / Twink** (with automatic spec detection, manual spec override, and a live **Why \<Mode\> Weights?** card on **Stat Weights** showing your top weighted focus stats & hit cap).
 - **Compact Tooltip Mode (Default) + Configurable Expand Key:** Hovering any item shows a crisp verdict, a plain-English takeaway (*"More damage, less survivability"* / *"Stronger across the board"*), and critical alerts — hold **Alt** (configurable to `Alt` / `Shift` / `Ctrl`, or switch to always-Detailed in Settings) to expand the full per-stat breakdown in place.
 - **Cross-Mode Upgrades:** Automatically surfaces an *"Other modes:"* line when an item is an upgrade for another mode (e.g., slightly worse in Leveling, but a big upgrade in Single Target & AoE).
-- **WoWSims Forever Calibration & 18 Additional Build Presets:** Level 60 ST, AoE, Tank, and Healer weights are calibrated against `wowsims/forever` (`v1.0.110` sim / `v1.0.107` database synced), plus tuned Leveling and PvP/Twink curves, 1-click Raid Resist presets, and 18 built-in alternate build presets (2H Fury, Frostfire Bolt, SM/Ruin, Survival Weave, Shockadin, AoE Leveling Blizzard, Fury-Prot, Shaman Tank, AoE Blizzard Farm, Hemo PvP, etc.) under **Stat Weights → Presets**.
+- **WoWSims Forever Calibration, 33 Built-In Presets & Editable Descriptions:** Level 60 ST, AoE, Tank, and Healer weights are calibrated against `wowsims/forever` (`v1.0.135` sim & database synced), plus EHP/TTK-calibrated PvP/Twink curves, 1-click Raid Resist presets, and 33 built-in alternate build presets (Dungeon Unbuffed, 5-min Raid Progression, Tank EHP, PvP Burst/Survival, 2H Fury, Frostfire Bolt, SM/Ruin, Survival Weave, Shockadin, etc.) with editable descriptions when saving or cloning custom presets under **Stat Weights → Presets**.
+- **Hardcore (HC Mode) & Self-Found Ruleset (Feb 4 Ready):** Auto-detecting **HC Mode** & **Self-Found** toggles in Settings (`/gsf hc` | `/gsf sf`) with a compact header Skull indicator, Monte Carlo survival weights across PvE modes, **[HC Risk]** Glass-Cannon tooltip alerts, automatic hiding of disabled Battleground/Twink features (**Mak'gora / PvP**), 24h sub-60 dungeon quest prioritization, and Self-Found own-profession / no-AH / no-Alt-mail filtering.
 - **Cap Alerts, Dynamic Set-Bonus Scoring & Procs:** Tracks live Hit Cap & Tank 440 Defense, strips enchants by default (**Base Stats Only**), parses and scores gained/lost passive `(N) Set:` stat bonuses (plus `[breaks set]` warnings on proc/ability sets), averages timed On-Use bursts, and scores iconic procs (`[Est. Proc]`).
 
 ### 2. Smart 1H+OH / Dual-Wield vs. 2H Pairing
@@ -35,7 +36,7 @@ No black-box scores — every recommendation shows the **exact stat changes, poi
 - **Dual PvP Readiness:** In PvP / Twink mode, tracks both **Open-World PvP** and your active **BG Bracket** (`10–19` through `60`).
 
 ### 5. Gear to Get, `Where to Go?`, Quest Zones & Vendor Price Sync
-- **5,765 Named Items** across Classic & WoW Forever Dungeons, Raids, Quests, and Crafting (with **[In Bank]** and **[On Alt]** ownership badges).
+- **6,105 Named Items** across Classic & WoW Forever Dungeons, Raids, Quests, and Crafting (with **[In Bank]** and **[On Alt]** ownership badges).
 - **`Where to Go?` Recommender:** Ranks your top Dungeons (merging boss drops + dungeon quests, with `[Low Drop]` tags for trash/world drops), Outdoor Quest Zones, and Crafting/AH viability (`[You Craft]` badges, BoP-aware, `My Profs` filter).
 - **Tiered Quest Zone Filter, Exact Quest Levels & Native Map Pins:** Faction-aware **All Zones** dropdown sorted by level tier, exact QuestieDB pickup levels & chain status (`Completed`, `In Log`, `On Prereq`, `Ready`, `Chain`), and 1-click **Pin on Map** / **Pin Chain Start** via native Blizzard Waypoints + 3D SuperTrack arrows.
 - **Passive Vendor Price / Honor / BG Mark Scanner & Background Sync (`VendorSync.lua`):** Automatically records real gold, Honor, and BG Mark costs whenever you visit a merchant (normalizing for Reputation & PvP Rank discounts), displays them in **Gear to Get**, and silently syncs discoveries with guild/party/raid peers.
@@ -73,6 +74,7 @@ mklink /J "C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\G
 ## Slash Commands & Shortcuts
 - `/gsf` or `/gearsim` — Toggle the main window
 - `/gsf st` | `/gsf aoe` | `/gsf lvl` | `/gsf pvp` — Switch active fight mode
+- `/gsf hc` | `/gsf sf` — Toggle Hardcore (HC Mode) or Self-Found ruleset
 - `/gsf enchants` — Toggle Base Stats Only (enchant stripping)
 - `/gsf tooltip` — Toggle native tooltip evaluation
 - `/gsf whatsnew` — Open the in-game What's New / Changelog viewer

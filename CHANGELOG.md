@@ -2,6 +2,27 @@
 
 All notable changes to **GearSim Forever** are documented here.
 
+## [1.3.0] — 2026-12-24
+
+### Added
+- **Hardcore Permadeath Ruleset (HC Mode) — Ready for Feb 4:** Added an auto-detecting **HC Mode** (**Auto** / **Forced ON** / **Forced OFF** under **Settings → HC Mode & Self-Found**, or `/gsf hc`) with a compact crimson **Skull** indicator next to the header title, confirmation warning before deactivating, isolated **:HC** custom weights, and full alignment with WoW Forever's February 4 Hardcore ruleset:
+  - **Monte Carlo Survival Layer:** Boosts Stamina, Armor, Avoidance, and Hit reliability across **Leveling**, **Single Target**, and **AoE** modes without overwriting your standard profiles.
+  - **Glass-Cannon Tooltip Alerts:** Flags items that drop your HP or Armor noticeably with a clear **! [HC Risk] Loses -X HP, -Y Armor** warning line.
+  - **Disabled Battlegrounds & Twinks:** Automatically hides unreachable Battleground / Honor / BG-Mark vendor gear in **Gear to Get**, hides the **BG Bracket** dropdown and Dual BG Readiness bar, and renames PvP mode to **Mak'gora / PvP**.
+  - **24-Hour Sub-60 Dungeon Lockouts:** Prioritizes guaranteed **Dungeon Quest** upgrades over RNG boss drops in **Where to Go?** for sub-60 Hardcore characters.
+- **Self-Found Mode (No AH / Mail / Trade):** Added an auto-detecting **Self-Found** toggle right beside **HC Mode** in **Settings** (or `/gsf sf`) that automatically limits Crafted gear to your own learned professions, hides AH-only World Drops in **Gear to Get**, and disables **Gear → Alts** BoE mail transfer suggestions.
+- **Editable Preset Descriptions & Save Preset Modal:** Replaced the single-line preset name popup with a themed **Save Weight Preset** modal featuring an editable **Description** field (pre-filled with the active built-in or saved preset's explanation so cloning and editing presets is effortless). Custom descriptions appear in preset hover tooltips and live in the **Why Weights?** card.
+- **15 New Calibrated PvE & PvP Build Presets (33 Built-In Presets Total):**
+  - **PvE Context Presets:** **Dungeon Fury (Unbuffed)**, **Dungeon Arms (Unbuffed)**, **Progression Tank (EHP)** (Warrior & Paladin), **Progression Bear (EHP)** (Druid), **Fire Raid Prog (5m)**, **Frost Dungeon (60s)**, **Frost Raid Prog (5m)**, **Dungeon MM (Unbuffed)** (Hunter), and **Long Prog Healer (5m)** (Priest).
+  - **PvP Burst & Survivability Presets:** **Arms Mortal Strike PvP**, **Frost Shatter PvP**, **Elemental Burst PvP**, **Soul Link PvP**, and **Disc Survival PvP**.
+
+### Improved
+- **EHP/TTK-Calibrated PvP / Twink Weights:** Upgraded the baseline **PvP / Twink** weight curves across all roles using 12-second unbuffed burst simulations and an EHP vs. Time-To-Kill model — raising Stamina and Armor scaling for both Casters and Physical DPS while sharply reducing long-fight Spirit/MP5 weights.
+- **WoWSims Forever v1.0.135 & QuestieDB 1.1.16 Database Sync:** Refreshed **GearDB** to **6,105 named items** (+340 new items including Nythus, Sonya's cache, and Umbrinoth drops) and verified **EnchantDB** (**188 enchants**).
+
+### Fixed
+- **Live Respec & Dual-Spec Auto-Detection:** Registered WoW Forever's modern `C_Traits` talent & specialization events (`TRAIT_CONFIG_UPDATED`, `TRAIT_CONFIG_CREATED`, `ACTIVE_COMBAT_CONFIG_CHANGED`, `PLAYER_SPECIALIZATION_CHANGED`) with a 0.15s debounce so respecs and Dual-Spec swaps immediately update your active spec, weights, tooltips, and bag arrows without needing `/reload`.
+
 ## [1.2.1] — 2026-12-21
 
 ### Added

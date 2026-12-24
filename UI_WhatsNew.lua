@@ -7,6 +7,38 @@ local UI = GSF.UI
 -- Structured release notes (newest first)
 GSF.CHANGELOG = {
     {
+        version = "1.3.0",
+        date    = "2026-12-24",
+        summary = "Hardcore (HC Mode) & Self-Found ruleset ready for Feb 4, EHP/TTK-calibrated PvP weights, 15 new PvE/PvP presets with editable descriptions, live C_Traits respec detection, and GearDB v1.0.135 sync (6,105 items).",
+        sections = {
+            {
+                heading = "Added",
+                color   = "38f294",
+                items   = {
+                    "Hardcore Permadeath Ruleset (HC Mode): Auto-detecting HC Mode in Settings (or /gsf hc) with a compact top-bar Skull indicator, deactivation warning popup, Monte Carlo survival weights, [HC Risk] Glass-Cannon tooltip alerts, disabled BG/Twink filtering (Mak'gora / PvP), and 24h sub-60 dungeon quest priority.",
+                    "Self-Found Mode: Auto-detecting Self-Found toggle in Settings (or /gsf sf) that enforces own-profession crafting, hides AH-only World Drops, and disables Alt BoE mail transfers.",
+                    "Editable Preset Descriptions: New themed Save Weight Preset modal with an editable Description field (pre-filled when cloning built-in or saved presets), shown on hover and in the Why Weights card.",
+                    "15 New Calibrated Presets (33 Total): Added Dungeon Unbuffed, 5-min Raid Progression, Tank EHP, and dedicated PvP Burst/Survival presets across Warrior, Mage, Hunter, Priest, Paladin, Warlock, Shaman, and Druid.",
+                },
+            },
+            {
+                heading = "Improved",
+                color   = "38d6e8",
+                items   = {
+                    "EHP/TTK-Calibrated PvP Weights: Upgraded PvP / Twink Stamina, Armor, Crit, and Haste curves from 12s burst + survivability modeling while trimming PvE Spirit/MP5 sustain.",
+                    "GearDB v1.0.135 & QuestieDB 1.1.16 Sync: Expanded GearDB to 6,105 named items (+340 new items including Nythus, Sonya's cache, and Umbrinoth loot).",
+                },
+            },
+            {
+                heading = "Fixed",
+                color   = "f2c94c",
+                items   = {
+                    "Live Respec & Dual-Spec Detection: Registered WoW Forever's C_Traits talent/spec events with debouncing so respecs and Dual-Spec swaps immediately refresh your spec, weights, tooltips, and overlays without /reload.",
+                },
+            },
+        },
+    },
+    {
         version = "1.2.1",
         date    = "2026-12-21",
         summary = "Full 28-spec WoWSims Forever v1.0.110 calibration sweep (Protection Warrior tank sim + Warlock/Shaman/Hunter/Mage/Priest/Druid alignments) and 3 new Forever presets.",

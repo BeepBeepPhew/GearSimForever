@@ -270,9 +270,10 @@ local function AppendComparisonToTooltip(tooltip, link)
     if tooltipInjected[tooltip] then return end
 
     local mode = GSF.GetActiveMode()
+    local isHCMode = GSF.IsHardcoreActive and GSF.IsHardcoreActive() or false
     local modeDisplay = (mode == "ST" and "Single Target")
                      or (mode == "AOE" and "AoE")
-                     or (mode == "PVP" and "PvP / Twink")
+                     or (mode == "PVP" and (isHCMode and "Mak'gora / PvP" or "PvP / Twink"))
                      or "Leveling"
     local specKey = GSF.GetActiveSpec()
     local specCfg = GSF.GetSpecConfig(GSF.GetPlayerClass(), specKey)

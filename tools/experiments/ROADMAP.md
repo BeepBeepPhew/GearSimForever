@@ -56,11 +56,23 @@ Enabling **Hardcore** would apply:
 | **1** | **PvE Context Sensitivity Study** | `wowsimcli.exe` matrix across fight length (45s / 180s / 300s), buff state (unbuffed 5-man vs. full raid), and target level (60 / 62 / 63) | **Done** (`results/pve_sensitivity_report.md`) |
 | **2** | **PvP Burst & Survivability Model** | `wowsimcli.exe` 12s burst sims vs. Level 60 target (unbuffed) + Python EHP vs. TTK tradeoff model | **Done** (`results/pvp_burst_report.md`) |
 | **3** | **Hardcore Survival Monte Carlo Sim** | Custom Python Monte Carlo combat simulator (1v1, 1v2 accidental add, crit/miss streaks across levels 10–60) optimizing survival rate + kills/hr | **Done** (`results/hardcore_montecarlo_report.md`) |
-| **4** | **WoW Forever Hardcore Ruleset Tracking** | Track official WoW Forever Feb Hardcore rules (Self-Found, dungeon lockouts, custom survival mechanics) and adapt `Gear to Get` / `VendorSync` / `Readiness` | **Next** |
+| **4** | **WoW Forever Hardcore Ruleset Tracking** | Official Feb 4, 2027 announcement reviewed (`news/24319210`): BG disable, Self-Found (no AH/mail/trade), 24h sub-60 dungeon lockouts, Mak'gora, 1-way transfer | **Spec Ready** |
 
 ---
 
-## 4. Design Decisions Log
+## 4. Official Feb 4, 2027 Hardcore Rules → GearSim Adaptations (Track 4)
+From Blizzard's official announcement (`worldofwarcraft.blizzard.com/en-us/news/24319210`):
+1. **Battlegrounds & Battlemasters Disabled:** Hide unreachable BG/Honor/BG-Mark items from `Gear to Get` & `Where to Go?` while HC Mode is active (keep `PVP` mode for `/makgora` & World PvP without BG items).
+2. **Self-Found Mode (Optional — No AH, Mail, or Trading):** Add a **Self-Found** toggle (auto-detectable via game-rule/buff API + manual override) that automatically:
+   - Forces **Only My Crafted Professions** in `Gear to Get` / `Where to Go?`.
+   - Filters out AH-only BoE recommendations.
+   - Disables `Gear → Alts` BoE mail transfer suggestions.
+3. **24-Hour Sub-60 Dungeon Lockout:** In `Where to Go?` (sub-60 + HC Mode), prioritize dungeons with guaranteed **Dungeon Quest rewards** over low-drop-rate boss RNG so players get maximum value per daily lockout.
+4. **Free One-Way Transfer on Death:** `HC Mode: Auto` (`C_GameRules.IsHardcoreActive()`) will seamlessly revert a transferred character back to Standard scoring with no manual cleanup.
+
+---
+
+## 5. Design Decisions Log
 - **PvE Context (Track 1 Decision → Built-In Presets + Editable Preset Descriptions):**
   - Keep the top bar uncluttered (4 modes: `ST`, `AOE`, `LEVELING`, `PVP` — no 3rd PvE Context dropdown in the header, saving prime UI space for Hardcore).
   - Ship Track 1's biggest context shifts (Dungeon Unbuffed Fury/Arms/Frost/MM, 5-min Progression Fire/Frost/Healer, Progression Tank EHP) as 1-click built-in presets under **Stat Weights → Presets**.

@@ -131,6 +131,8 @@ local function BuildWhereToGoSummary(rawUpgrades, playerProfs, feasibleCap, capL
     local craftedProfs = {}
     local craftedAll = { count = 0, bestBySlot = {} }
     local onlyMyProf = (GearSimForeverDB and GearSimForeverDB.onlyMyProfessions == true)
+        or (GSF.IsSelfFoundActive and GSF.IsSelfFoundActive())
+    local isHCSub60 = (GSF.IsHardcoreActive and GSF.IsHardcoreActive()) and ((playerLvl or GSF.GetPlayerLevel()) < 60)
     playerLvl = playerLvl or GSF.GetPlayerLevel()
 
     local function IsItemFeasible(rec)
@@ -179,8 +181,10 @@ local function BuildWhereToGoSummary(rawUpgrades, playerProfs, feasibleCap, capL
             b.drops = b.drops + 1
             if isLowDrop then b.lowDrops = b.lowDrops + 1 end
         end
-        if val > (b.bestBySlot[slotKey] or 0) then
-            b.bestBySlot[slotKey] = val
+        -- Track 4 (24h sub-60 HC dungeon lockout): prioritize guaranteed Dungeon Quest rewards over RNG boss drops
+        local effVal = (isHCSub60 and isQuest and dInfo) and (val * 1.25) or val
+        if effVal > (b.bestBySlot[slotKey] or 0) then
+            b.bestBySlot[slotKey] = effVal
             b.bestSlotIsLow[slotKey] = (not isQuest) and (isLowDrop == true)
         end
     end
@@ -553,11 +557,19 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
         end
     end
 
-    -- Auto-snap to BG bracket ONLY when transitioning into PvP mode (so user preset clicks in PvP mode are never overridden!)
+    local isHC = (not isAltView) and GSF.IsHardcoreActive and GSF.IsHardcoreActive() or false
+    -- In HC Mode, Battlegrounds & Twink brackets are disabled: clear any active BG bracket
+    if isHC and activeTwinkKey ~= "NONE" then
+        activeTwinkKey = "NONE"
+        gearToGetBiSMode = false
+        UI.ApplyPresetBounds((GearSimForeverDB and GearSimForeverDB.defaultGearPreset) or "MYLVL")
+    end
+
+    -- Auto-snap to BG bracket ONLY when transitioning into PvP mode on non-HC realms
     if mode ~= lastGearToGetMode then
         local prevMode = lastGearToGetMode
         lastGearToGetMode = mode
-        if mode == "PVP" and activeTwinkKey == "NONE" and gearToGetPreset ~= "CUSTOM" then
+        if (not isHC) and mode == "PVP" and activeTwinkKey == "NONE" and gearToGetPreset ~= "CUSTOM" then
             ApplyMyBGBracket()
         elseif prevMode == "PVP" and mode ~= "PVP" and activeTwinkKey == "MYBG" then
             activeTwinkKey = "NONE"
@@ -574,7 +586,10 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
     else
         local hideU = (GearSimForeverDB and GearSimForeverDB.hideUnreleased ~= false) and "1" or "0"
         local bisFlag = gearToGetBiSMode and "1" or "0"
-        local myProfFlag = (GearSimForeverDB and GearSimForeverDB.onlyMyProfessions == true) and "1" or "0"
+        local myProfFlag = ((GearSimForeverDB and GearSimForeverDB.onlyMyProfessions == true) or (GSF.IsSelfFoundActive and GSF.IsSelfFoundActive())) and "1" or "0"
+        local hcFlag = (not isAltView and GSF.IsHardcoreActive and GSF.IsHardcoreActive()) and "1" or "0"
+        local sfFlag = (not isAltView and GSF.IsSelfFoundActive and GSF.IsSelfFoundActive()) and "1" or "0"
+        myProfFlag = myProfFlag .. hcFlag .. sfFlag
         local excludeRaid = (gearToGetPreset == "PREBIS")
         local cacheKey = table.concat({
             curViewKey, mode, specKey, tostring(gearToGetMinLvl), tostring(gearToGetMaxLvl), hideU, bisFlag, myProfFlag, excludeRaid and "NR" or "AR", isAltView and tostring(viewSnap.updatedAt or 0) or GetEquipSignature()
@@ -625,6 +640,7 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
     table.sort(availableDungeons)
     local playerProfs = (isAltView and viewSnap and viewSnap.profs) or (GSF.GetPlayerProfessions and GSF.GetPlayerProfessions()) or {}
     local onlyMyProf = (GearSimForeverDB and GearSimForeverDB.onlyMyProfessions == true)
+        or (not isAltView and GSF.IsSelfFoundActive and GSF.IsSelfFoundActive())
     local pLvl = (isAltView and viewSnap and viewSnap.level) or GSF.GetPlayerLevel()
     local isStarterPlanning = (pLvl < 10 and gearToGetPreset == "MYLVL")
     local isPlanningFuture = gearToGetBiSMode or gearToGetPreset == "PREBIS" or gearToGetPreset == "BIS60" or isStarterPlanning
@@ -634,6 +650,12 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
         or (isPlanningFuture
             and string.format("Target bracket <= Lvl %d • exact dungeon & quest pickup levels", feasibleCap)
             or string.format("Feasible now for Lvl %d • exact dungeon ranges & quest pickup levels", pLvl))
+    if not isAltView and GSF.IsHardcoreActive and GSF.IsHardcoreActive() then
+        capLabel = capLabel .. " • HC (No BGs)"
+    end
+    if not isAltView and GSF.IsSelfFoundActive and GSF.IsSelfFoundActive() then
+        capLabel = capLabel .. " • Self-Found"
+    end
 
     panel._availableDungeons = availableDungeons
     -- Build tiered quest zone list for the active level bracket (includes 0-upgrade zones too)
@@ -718,7 +740,7 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
 
     local modeLabel = (mode == "ST" and "Single Target")
                    or (mode == "AOE" and "AoE")
-                   or (mode == "PVP" and "PvP / Twink")
+                   or (mode == "PVP" and (isHC and "Mak'gora / PvP" or "PvP / Twink"))
                    or "Leveling"
     local specCfg = GSF.GetSpecConfig(GSF.GetPlayerClass(), specKey)
     local specLabel = (specCfg and specCfg.label) or specKey
@@ -731,7 +753,7 @@ function UI.RefreshGearToGetTab(isBackgroundRefresh)
             UI.StyleBox(panel.bisToggleBtn, GSF.COLORS.BG_ELEVATED, GSF.COLORS.BORDER, nil, true)
         end
     end
-    local showTwink = (mode == "PVP") or (activeTwinkKey ~= "NONE")
+    local showTwink = (not isHC) and ((mode == "PVP") or (activeTwinkKey ~= "NONE"))
     if panel.twinkBtn then
         panel.twinkBtn:SetShown(showTwink)
         if not showTwink and twinkMenuFrame then twinkMenuFrame:Hide() end

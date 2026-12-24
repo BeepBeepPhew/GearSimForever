@@ -175,9 +175,11 @@ local function OpenModeDropdown(anchorBtn)
         GSF.Print("Viewing an alt snapshot (read-only). Switch back to your current character to change Mode.")
         return
     end
+    local isHC = GSF.IsHardcoreActive and GSF.IsHardcoreActive() or false
     local items = {}
     for _, m in ipairs(GSF.MODES) do
-        table.insert(items, { key = m.key, label = m.label, icon = MODE_ICONS[m.key] })
+        local lbl = (m.key == "PVP" and isHC) and "Mak'gora / PvP" or m.label
+        table.insert(items, { key = m.key, label = lbl, icon = MODE_ICONS[m.key] })
     end
     ShowHeaderDropdown(anchorBtn, items, GSF.GetActiveMode(), function(key)
         GSF.SetActiveMode(key)
@@ -347,8 +349,12 @@ function UI.Refresh(updateModel)
     local isAuto = (not isAlt) and (GearSimForeverCharDB and GearSimForeverCharDB.specOverride == "AUTO")
 
     local modeLabel = mode
+    local isHCActive = (not isAlt) and GSF.IsHardcoreActive and GSF.IsHardcoreActive() or false
     for _, m in ipairs(GSF.MODES) do
-        if m.key == mode then modeLabel = m.label break end
+        if m.key == mode then
+            modeLabel = (m.key == "PVP" and isHCActive) and "Mak'gora / PvP" or m.label
+            break
+        end
     end
     f.modeBtn.label:SetText(isAlt and GSF.ColorText(modeLabel, GSF.COLORS.MUTED_HEX) or modeLabel)
     if f.hcTitleBadge then

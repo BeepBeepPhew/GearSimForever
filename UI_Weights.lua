@@ -251,9 +251,11 @@ function UI.RefreshWeightsTab()
         or GSF.GetWeights(classFile, specKey, mode)
     local specCfg = GSF.GetSpecConfig(classFile, specKey)
 
-    local isHC = (not isAlt) and mode ~= "PVP" and GSF.IsHardcoreActive and GSF.IsHardcoreActive()
+    local isHCActive = (not isAlt) and GSF.IsHardcoreActive and GSF.IsHardcoreActive() or false
+    local isHC = isHCActive and mode ~= "PVP"
     local specLabel = (specCfg and specCfg.label) or specKey
-    local modeLabel = (MODE_LABELS[mode] or mode) .. (isHC and " [HC]" or "")
+    local baseModeLabel = (mode == "PVP" and isHCActive) and "Mak'gora / PvP" or (MODE_LABELS[mode] or mode)
+    local modeLabel = baseModeLabel .. (isHC and " [HC]" or "")
     local roleKey = (specCfg and specCfg.weaponRole) or "CASTER"
     local roleLabel = ROLE_LABELS[roleKey] or roleKey
     local hitCap = GSF.Scorer.GetEffectiveHitCap(specCfg, mode)

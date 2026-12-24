@@ -5895,6 +5895,25 @@ function GDB.GetQuestZonesForLevelRange(minLvl, maxLvl)
     return out
 end
 
+-- Track 4: Official Feb 4, 2027 Hardcore & Self-Found source filtering
+local function IsBlockedByHCRules(rec, isHC, isSF)
+    if isHC then
+        -- Battlegrounds & Battlemasters are completely disabled on Hardcore realms
+        if rec.s == "PvP Vendor" then return true end
+        if rec.rep and (rec.rep:find("^PvP")
+            or rec.rep:find("Warsong") or rec.rep:find("Silverwing")
+            or rec.rep:find("Arathi") or rec.rep:find("Defilers") or rec.rep:find("League of Arathor")
+            or rec.rep:find("Alterac") or rec.rep:find("Stormpike") or rec.rep:find("Frostwolf")) then
+            return true
+        end
+    end
+    if isSF then
+        -- Self-Found disables Auction House & player trading: hide AH-only World Drops
+        if rec.s and rec.s:find("^World Drop") then return true end
+    end
+    return false
+end
+
 -- Return ranked upgrades (or full Bracket BiS when bisMode == true) for active spec, mode, category & level range
 -- Optional targetSnap evaluates against a cached alt snapshot instead of the logged-in player!
 function GDB.FindRecommendedUpgrades(mode, specKey, categoryFilter, minLvl, maxLvl, bisMode, targetSnap)
@@ -5928,6 +5947,8 @@ function GDB.FindRecommendedUpgrades(mode, specKey, categoryFilter, minLvl, maxL
     end
 
     local hideUnreleased = (GearSimForeverDB and GearSimForeverDB.hideUnreleased ~= false)
+    local isHC = (not targetSnap) and GSF.IsHardcoreActive and GSF.IsHardcoreActive() or false
+    local isSF = (not targetSnap) and GSF.IsSelfFoundActive and GSF.IsSelfFoundActive() or false
     local pFac = (targetSnap and targetSnap.faction) or (UnitFactionGroup and UnitFactionGroup('player'))
     local myF = (pFac == 'Alliance' and 'A') or (pFac == 'Horde' and 'H') or nil
     -- Always peek up to +8 levels for quest rewards whose exact pickup level (qm) falls inside [minLvl, maxLvl]!
@@ -5940,6 +5961,7 @@ function GDB.FindRecommendedUpgrades(mode, specKey, categoryFilter, minLvl, maxL
                 if inRange
                    and (not rec.f or not myF or rec.f == myF)
                    and (not hideUnreleased or (rec.ph or 1) <= 1)
+                   and (not IsBlockedByHCRules(rec, isHC, isSF))
                    and (not categoryFilter or categoryFilter == 'ALL' or rec.c == categoryFilter)
                    and InstantClassMayEquip(rec.id, effLvl, classToken) then
                     local _, link = GSF.API.GetItemInfo(rec.id)
@@ -6179,6 +6201,8 @@ function GDB.StartOrStepScan(queryKey, mode, specKey, minLvl, maxLvl, bisMode, t
             }
         end
         local hideUnreleased = (GearSimForeverDB and GearSimForeverDB.hideUnreleased ~= false)
+        local isHC = (not targetSnap) and GSF.IsHardcoreActive and GSF.IsHardcoreActive() or false
+        local isSF = (not targetSnap) and GSF.IsSelfFoundActive and GSF.IsSelfFoundActive() or false
         local pFac = (targetSnap and targetSnap.faction) or (UnitFactionGroup and UnitFactionGroup('player'))
         local myF = (pFac == 'Alliance' and 'A') or (pFac == 'Horde' and 'H') or nil
 
@@ -6192,7 +6216,8 @@ function GDB.StartOrStepScan(queryKey, mode, specKey, minLvl, maxLvl, bisMode, t
                     if inRange
                        and (not excludeRaid or rec.c ~= 'RAID')
                        and (not rec.f or not myF or rec.f == myF)
-                       and (not hideUnreleased or (rec.ph or 1) <= 1) then
+                       and (not hideUnreleased or (rec.ph or 1) <= 1)
+                       and (not IsBlockedByHCRules(rec, isHC, isSF)) then
                         table.insert(queue, rec)
                     end
                 end

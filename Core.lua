@@ -600,6 +600,42 @@ function GSF.RequestDisableHardcore(nextVal, onConfirmed)
     if onConfirmed then onConfirmed() end
 end
 
+-- Self-Found Mode (Feb 4, 2027 HC rule: no AH, mail, or player trading; auto-detects game rule/buff or manual override)
+function GSF.IsSelfFoundDetected()
+    if C_GameRules and C_GameRules.IsSelfFoundActive then
+        local ok, val = pcall(C_GameRules.IsSelfFoundActive)
+        if ok and val then return true end
+    end
+    -- Classic Hardcore Self-Found Adventurer aura (431567) fallback
+    if C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID then
+        local ok, aura = pcall(C_UnitAuras.GetPlayerAuraBySpellID, 431567)
+        if ok and aura then return true end
+    end
+    return false
+end
+
+function GSF.GetSelfFoundSetting()
+    local v = GearSimForeverCharDB and GearSimForeverCharDB.selfFoundMode
+    if v == true or v == false then return v end
+    return "AUTO"
+end
+
+function GSF.IsSelfFoundActive()
+    local v = GSF.GetSelfFoundSetting()
+    if v == true then return true end
+    if v == false then return false end
+    return GSF.IsSelfFoundDetected()
+end
+
+function GSF.SetSelfFoundSetting(val)
+    if val == true or val == false then
+        GearSimForeverCharDB.selfFoundMode = val
+    else
+        GearSimForeverCharDB.selfFoundMode = nil -- AUTO
+    end
+    GSF.FireCallback("PROFILE_CHANGED")
+end
+
 -- Read 3-tree talent point totals from WoW Forever's unified C_Traits canvas (works for BOTH player & inspect!)
 -- Automatically finds the 2 largest horizontal posX gaps between the 3 talent trees so no magic coordinates are needed.
 function GSF.ReadTraitTreePoints(configID)
@@ -1019,6 +1055,10 @@ SlashCmdList["GEARSIMFOREVER"] = function(rawMsg)
             GSF.SetHardcoreSetting(true)
             GSF.Print("HC Mode: " .. GSF.ColorText("ON (Track 3 EHP/Hit survival layer + Glass-Cannon alerts)", GSF.COLORS.RED_HEX))
         end
+    elseif msg == "sf" or msg == "selffound" then
+        local nextOn = not GSF.IsSelfFoundActive()
+        GSF.SetSelfFoundSetting(nextOn)
+        GSF.Print("Self-Found Mode: " .. (nextOn and GSF.ColorText("ON (No AH / Mail / Trade — own professions & solo sources)", GSF.COLORS.YELLOW_HEX) or GSF.ColorText("OFF", GSF.COLORS.MUTED_HEX)))
     elseif msg == "whatsnew" or msg == "changelog" or msg == "news" then
         if GSF.UI and GSF.UI.ShowWhatsNew then
             GSF.UI.ShowWhatsNew()
@@ -1031,9 +1071,9 @@ SlashCmdList["GEARSIMFOREVER"] = function(rawMsg)
     elseif msg == "debug" then
         local dbgSpecCfg = GSF.GetSpecConfig(GSF.GetPlayerClass(), GSF.GetActiveSpec())
         GSF.Print(string.format(
-            "Class=%s Lvl=%d ActiveSpec=%s (Detected=%s) Mode=%s HC=%s Hit=%.1f%%",
+            "Class=%s Lvl=%d ActiveSpec=%s (Detected=%s) Mode=%s HC=%s SF=%s Hit=%.1f%%",
             GSF.GetPlayerClass(), GSF.GetPlayerLevel(), GSF.GetActiveSpec(),
-            GSF.DetectPlayerSpec(), GSF.GetActiveMode(), tostring(GSF.IsHardcoreActive()), GSF.Scorer.GetPlayerHitPercent(dbgSpecCfg)
+            GSF.DetectPlayerSpec(), GSF.GetActiveMode(), tostring(GSF.IsHardcoreActive()), tostring(GSF.IsSelfFoundActive()), GSF.Scorer.GetPlayerHitPercent(dbgSpecCfg)
         ))
         GSF.Print(string.format(
             "APIs: GetSpec=%s C_Spec=%s GetTalentTab=%s",

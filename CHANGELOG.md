@@ -18,7 +18,7 @@ All notable changes to **GearSim Forever** are documented here.
 
 ### Improved
 - **EHP/TTK-Calibrated PvP / Twink Weights:** Upgraded the baseline **PvP / Twink** weight curves across all roles using 12-second unbuffed burst simulations and an EHP vs. Time-To-Kill model — raising Stamina and Armor scaling for both Casters and Physical DPS while sharply reducing long-fight Spirit/MP5 weights.
-- **WoWSims Forever v1.0.135 & QuestieDB 1.1.16 Database Sync:** Refreshed **GearDB** to **6,105 named items** (+340 new items including Nythus, Sonya's cache, and Umbrinoth drops) and verified **EnchantDB** (**188 enchants**).
+- **WoWSims Forever v1.0.135 & QuestieDB 1.1.16 Sync + Weight Recalibration:** Refreshed **GearDB** to **6,105 named items** (+340 new items including Nythus, Sonya's cache, and Umbrinoth drops), verified **EnchantDB** (**188 enchants**), and recalibrated **Retribution Paladin**, **Shockadin**, **Enhancement Shaman**, **Elemental Shaman**, and **Shadow Priest** against WoWSims Forever v1.0.135 P1 BiS sets & rotations.
 
 ### Fixed
 - **Live Respec & Dual-Spec Auto-Detection:** Registered WoW Forever's modern `C_Traits` talent & specialization events (`TRAIT_CONFIG_UPDATED`, `TRAIT_CONFIG_CREATED`, `ACTIVE_COMBAT_CONFIG_CHANGED`, `PLAYER_SPECIALIZATION_CHANGED`) with a 0.15s debounce so respecs and Dual-Spec swaps immediately update your active spec, weights, tooltips, and bag arrows without needing `/reload`.

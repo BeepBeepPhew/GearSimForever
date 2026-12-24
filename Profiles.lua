@@ -32,14 +32,14 @@ GSF.Profiles = {
                 hitCap = 17,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    -- Calibrated via wowsimcli v1.0.110 (Shadow Priest)
+                    -- Calibrated via wowsimcli v1.0.135 (Shadow Priest P1 BiS)
                     ST = {
-                        SP = 1.00, HIT = 12.0, CRIT = 14.0, HASTE = 2.1,
-                        INT = 0.30, SPI = 0.12, MP5 = 0.12, STA = 0.05,
+                        SP = 1.00, HIT = 12.0, CRIT = 12.9, HASTE = 2.3,
+                        INT = 0.36, SPI = 0.12, MP5 = 0.16, STA = 0.05,
                     },
                     AOE = {
-                        SP = 1.00, HIT = 11.0, CRIT = 12.5, HASTE = 1.5,
-                        INT = 0.45, SPI = 0.10, MP5 = 0.15, STA = 0.05,
+                        SP = 1.00, HIT = 11.0, CRIT = 13.7, HASTE = 1.5,
+                        INT = 0.15, SPI = 0.10, MP5 = 0.15, STA = 0.05,
                     },
                     LEVELING = {
                         SP = 1.00, SPI = 1.05, INT = 0.65, STA = 0.35,
@@ -465,9 +465,9 @@ GSF.Profiles = {
                 hitCap = 8,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    -- Calibrated via wowsimcli v1.0.110 (Unsealed Wrath Retribution Paladin — Forever SP-hybrid)
-                    ST       = { WEAPON_DPS = 7.80, WEAPON_SPEED = 6.00, STR = 1.90, AP = 1.00, AGI = 2.00, SP = 2.95, INT = 1.50, HIT = 26.0, CRIT = 34.8, HASTE = 26.2 },
-                    AOE      = { WEAPON_DPS = 7.50, WEAPON_SPEED = 6.50, STR = 2.00, AP = 1.00, AGI = 1.75, SP = 3.50, INT = 1.60, HIT = 24.0, CRIT = 36.0, HASTE = 18.0 },
+                    -- Calibrated via wowsimcli v1.0.135 (Unsealed Wrath Retribution Paladin — P1 BiS)
+                    ST       = { WEAPON_DPS = 7.80, WEAPON_SPEED = 6.00, STR = 2.90, AP = 1.00, AGI = 2.73, SP = 3.11, INT = 1.20, HIT = 26.0, CRIT = 62.8, HASTE = 44.7 },
+                    AOE      = { WEAPON_DPS = 7.50, WEAPON_SPEED = 6.50, STR = 3.82, AP = 1.00, AGI = 3.99, SP = 4.67, INT = 1.20, HIT = 32.0, CRIT = 75.1, HASTE = 40.3 },
                     LEVELING = { WEAPON_DPS = 7.20, WEAPON_SPEED = 4.50, STR = 2.10, AGI = 1.20, SP = 0.45, STA = 0.90, INT = 0.50, SPI = 0.35, MP5 = 0.45, AP = 1.00, HIT = 16.0, CRIT = 17.0 },
                 },
             },
@@ -509,9 +509,9 @@ GSF.Profiles = {
                 hitCap = 17,
                 hitOverflowFactor = 0.0,
                 modes = {
-                    -- Calibrated via wowsimcli v1.0.110 (Elemental Shaman — 180s ST + 45s AoE)
-                    ST       = { SP = 1.00, HIT = 14.0, CRIT = 8.4, HASTE = 10.1, INT = 0.20, SPI = 0.06, MP5 = 0.15 },
-                    AOE      = { SP = 1.00, HIT = 14.0, CRIT = 21.0, HASTE = 20.0, INT = 0.35, SPI = 0.16, MP5 = 0.30 },
+                    -- Calibrated via wowsimcli v1.0.135 (Elemental Shaman — 180s ST + 45s AoE)
+                    ST       = { SP = 1.00, HIT = 14.0, CRIT = 8.6, HASTE = 14.6, INT = 0.15, SPI = 0.06, MP5 = 0.15 },
+                    AOE      = { SP = 1.00, HIT = 14.0, CRIT = 13.9, HASTE = 28.7, INT = 0.25, SPI = 0.12, MP5 = 0.25 },
                     LEVELING = { SP = 1.00, INT = 0.90, MP5 = 0.70, SPI = 0.60, STA = 0.45, CRIT = 8.0, HIT = 7.0 },
                 },
             },
@@ -521,9 +521,9 @@ GSF.Profiles = {
                 hitCap = 8,
                 hitOverflowFactor = 0.35,
                 modes = {
-                    -- Calibrated via wowsimcli v1.0.110 (Enhancement Shaman — 180s ST + 45s AoE)
-                    ST       = { WEAPON_DPS = 7.00, WEAPON_SPEED = 4.50, STR = 2.65, AGI = 1.45, AP = 1.00, SP = 2.25, INT = 1.00, HIT = 26.0, CRIT = 44.0, HASTE = 26.5 },
-                    AOE      = { WEAPON_DPS = 7.20, WEAPON_SPEED = 4.50, STR = 2.40, AGI = 1.75, AP = 1.00, SP = 2.85, INT = 1.20, HIT = 24.0, CRIT = 56.0, HASTE = 42.0 },
+                    -- Calibrated via wowsimcli v1.0.135 (Enhancement Shaman — P1 BiS 180s ST + 45s AoE)
+                    ST       = { WEAPON_DPS = 7.00, WEAPON_SPEED = 4.50, STR = 2.46, AGI = 1.83, AP = 1.00, SP = 1.59, INT = 0.65, HIT = 26.0, CRIT = 41.5, HASTE = 27.1 },
+                    AOE      = { WEAPON_DPS = 7.20, WEAPON_SPEED = 4.50, STR = 1.42, AGI = 1.28, AP = 1.00, SP = 2.22, INT = 0.65, HIT = 24.0, CRIT = 36.2, HASTE = 28.5 },
                     LEVELING = { WEAPON_DPS = 6.50, WEAPON_SPEED = 4.00, STR = 1.95, AGI = 1.50, SP = 1.25, AP = 1.00, STA = 0.85, INT = 0.60, SPI = 0.40, MP5 = 0.45, HIT = 16.0, CRIT = 17.0 },
                 },
             },
@@ -671,10 +671,10 @@ GSF.BUILD_PRESETS = {
     PALADIN = {
         {
             key = "SHOCKADIN", label = "Shockadin (Holy Shock)",
-            desc = "WoW Forever Holy Shock hybrid build prioritizing Spellpower, Crit, Haste, Strength & Int.",
+            desc = "WoW Forever Holy Shock caster build calibrated via WoWSims v1.0.135 (Spellpower, Crit, Haste & Int).",
             weights = {
-                SP = 1.00, CRIT = 20.3, HIT = 12.0, HASTE = 8.9,
-                STR = 1.15, AP = 0.40, INT = 0.83, HEAL = 0.20, MP5 = 0.40, STA = 0.20,
+                SP = 1.00, CRIT = 18.9, HIT = 12.0, HASTE = 8.5,
+                INT = 0.45, HEAL = 0.20, MP5 = 0.35, STA = 0.15,
             },
         },
         {

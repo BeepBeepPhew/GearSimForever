@@ -26,7 +26,7 @@ GSF.CHANGELOG = {
                 color   = "38d6e8",
                 items   = {
                     "EHP/TTK-Calibrated PvP Weights: Upgraded PvP / Twink Stamina, Armor, Crit, and Haste curves from 12s burst + survivability modeling while trimming PvE Spirit/MP5 sustain.",
-                    "GearDB v1.0.135 & QuestieDB 1.1.16 Sync: Expanded GearDB to 6,105 named items (+340 new items including Nythus, Sonya's cache, and Umbrinoth loot).",
+                    "WoWSims Forever v1.0.135 Sync & Recalibration: Expanded GearDB to 6,105 named items (+340 new items including Nythus, Sonya's cache, and Umbrinoth loot) and recalibrated Retribution Paladin, Shockadin, Enhancement & Elemental Shaman, and Shadow Priest against v1.0.135 P1 BiS sims.",
                 },
             },
             {

@@ -2,6 +2,12 @@
 
 All notable changes to **GearSim Forever** are documented here.
 
+## [1.3.1] — 2026-12-24
+
+### Improved
+- **WoWSims Forever v1.0.138 Weight Recalibration (Warrior, Mage & Warlock):** Recalibrated **Fury** & **Arms Warrior** (post swing-timer reset fix: Fury ST Crit 32.7 / Haste 20.8, Arms ST Crit 38.0 / Haste 22.6 / AGI 2.10), **Arcane / Fire / Frost Mage**, **Affliction / Demonology / Destruction Warlock** (against refreshed upstream P1 builds & gear sets, including Demonology ST Crit 12.4 / Haste 10.2 / Hit 15.0 and Destruction AoE Crit 27.8), and the **2H Fury (Slam / WW)**, **Frostfire Bolt**, and **SM / Ruin** build presets against WoWSims Forever v1.0.138.
+- **QuestieDB Quest Chain Sync:** Updated **GearDB** with the latest QuestieDB Forever quest-chain metadata (**772 quest chains** across **6,105 named items**).
+
 ## [1.3.0] — 2026-12-24
 
 ### Added

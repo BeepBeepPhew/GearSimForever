@@ -1,5 +1,5 @@
 -- GearSimForever: WoW Forever Upgrade Source & Crafted Recipe Database
--- Auto-generated from github.com/wowsims/forever db.json + QuestieDB (6105 items, 1166 exact quest levels, 771 quest chains, 3111 map pins).
+-- Auto-generated from github.com/wowsims/forever db.json + QuestieDB (6105 items, 1166 exact quest levels, 772 quest chains, 3111 map pins).
 -- Actual stats & icons are fetched live from the client so stats are never stale.
 local _, GSF = ...
 
@@ -3358,7 +3358,7 @@ GDB.ITEMS = {
     {id=276434,c="DUNGEON",s="Stratholme (Black Guard Swordsmith)",l=55,m=1423,x=30.8,y=14.4},
     {id=276455,c="DUNGEON",s="Stratholme (Black Guard Swordsmith)",l=55,m=1423,x=30.8,y=14.4},
     {id=276456,c="DUNGEON",s="Stratholme (Black Guard Swordsmith)",l=55,m=1423,x=30.8,y=14.4},
-    {id=277559,c="QUEST",s="Quest: Maul or Nothing! (The Maul)",l=55,qid=97271,qm=55,ql=60,m=1444},
+    {id=277559,c="QUEST",s="Quest: Maul or Nothing! (The Maul)",l=55,qid=97271,qm=55,ql=60,pq=97270,cl=2,cn="Brawl at the Maul",m=1444},
     {id=278420,c="DUNGEON",s="Hyjal Summit (Old Gloomlurker)",l=55},
     {id=280059,c="DUNGEON",s="Blackmaw Hold (Bonesnout the Unbroken)",l=55,m=1447,x=42.0,y=24.0},
     {id=280060,c="DUNGEON",s="Blackmaw Hold (Bonesnout the Unbroken)",l=55,m=1447,x=42.0,y=24.0},

@@ -7,6 +7,21 @@ local UI = GSF.UI
 -- Structured release notes (newest first)
 GSF.CHANGELOG = {
     {
+        version = "1.3.1",
+        date    = "2026-12-24",
+        summary = "WoWSims Forever v1.0.138 stat-weight recalibration for Warrior, Mage, and Warlock (plus 2H Fury, Frostfire Bolt & SM/Ruin presets) and QuestieDB quest-chain sync.",
+        sections = {
+            {
+                heading = "Improved",
+                color   = "38d6e8",
+                items   = {
+                    "WoWSims Forever v1.0.138 Weight Recalibration: Recalibrated Fury & Arms Warrior (post swing-timer reset fix), Arcane/Fire/Frost Mage, Affliction/Demonology/Destruction Warlock (against refreshed upstream builds & gear sets), and the 2H Fury, Frostfire Bolt, and SM / Ruin presets.",
+                    "QuestieDB Quest Chain Sync: Updated GearDB with the latest QuestieDB Forever quest-chain data (772 quest chains across 6,105 named items).",
+                },
+            },
+        },
+    },
+    {
         version = "1.3.0",
         date    = "2026-12-24",
         summary = "Hardcore (HC Mode) & Self-Found ruleset ready for Feb 4, EHP/TTK-calibrated PvP weights, 15 new PvE/PvP presets with editable descriptions, live C_Traits respec detection, and GearDB v1.0.135 sync (6,105 items).",

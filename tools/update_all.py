@@ -14,6 +14,9 @@ Usage:
 """
 import argparse
 import json
+import os
+import platform
+import stat
 import subprocess
 import sys
 import urllib.request
@@ -47,42 +50,62 @@ def download(url: str, dest: Path):
         dest.write_bytes(r.read())
 
 
+def _wowsimcli_asset_and_binary():
+    sys_name = platform.system().lower()
+    mach = platform.machine().lower()
+    arch = "arm64" if mach in ("arm64", "aarch64") else "amd64"
+    if sys_name == "darwin":
+        return f"wowsimcli_darwin_{arch}.zip", "wowsimcli"
+    if sys_name == "linux":
+        return f"wowsimcli_linux_{arch}.zip", "wowsimcli"
+    return f"wowsimcli_windows_{arch}.zip", "wowsimcli.exe"
+
+
 def update_wowsimcli():
     print("[3/4] Checking latest wowsimcli release from github.com/wowsims/forever ...")
     req = urllib.request.Request("https://api.github.com/repos/wowsims/forever/releases/latest", headers=HEADERS)
     rel = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8"))
     tag = rel.get("tag_name", "unknown")
-    asset = next((a for a in rel.get("assets", []) if a.get("name") == "wowsimcli_windows_amd64.zip"), None)
+    asset_name, bin_name = _wowsimcli_asset_and_binary()
+    asset = next((a for a in rel.get("assets", []) if a.get("name") == asset_name), None)
     if not asset:
-        print("  WARNING: wowsimcli_windows_amd64.zip not found in release", tag)
+        print(f"  WARNING: {asset_name} not found in release {tag}")
         return
-    zpath = CACHE / "wowsimcli_windows_amd64.zip"
+    zpath = CACHE / asset_name
     download(asset["browser_download_url"], zpath)
     with zipfile.ZipFile(zpath) as zf:
         zf.extractall(CACHE)
-    print(f"  Updated wowsimcli.exe to {tag}")
+    cli_path = CACHE / bin_name
+    if cli_path.exists() and os.name != "nt":
+        cli_path.chmod(cli_path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    print(f"  Updated {bin_name} to {tag}")
 
 
 def main():
     parser = argparse.ArgumentParser(description="Refresh GearSimForever data & optional WoWSims calibration.")
-    parser.add_argument("--with-sim", action="store_true", help="Also download latest wowsimcli.exe and re-run ST/AoE calibration")
+    parser.add_argument("--with-sim", action="store_true", help="Also download latest wowsimcli and re-run ST/AoE calibration")
     parser.add_argument("--skip-download", action="store_true", help="Regenerate from existing cached files without downloading")
+    parser.add_argument("--download-only", action="store_true", help="Only download upstream files (and wowsimcli if --with-sim) into tools/cache")
     args = parser.parse_args()
 
     if not args.skip_download:
         print("[1/4] Downloading latest WoWSims Forever & QuestieDB upstream files ...")
         for fname, url in DATA_DOWNLOADS.items():
             download(url, CACHE / fname)
+        if args.with_sim:
+            update_wowsimcli()
     else:
         print("[1/4] Skipping downloads (--skip-download).")
+
+    if args.download_only:
+        print("Download complete (--download-only).")
+        return
 
     print("[2/4] Regenerating GearDB.lua & EnchantDB.lua ...")
     subprocess.run([sys.executable, str(TOOLS / "generate_geardb.py")], check=True)
     subprocess.run([sys.executable, str(TOOLS / "generate_enchantdb.py")], check=True)
 
     if args.with_sim:
-        if not args.skip_download:
-            update_wowsimcli()
         print("[4/4] Running batch ST & AoE stat-weight calibration ...")
         subprocess.run([sys.executable, str(TOOLS / "batch_calibrate_siml.py")], check=True)
         subprocess.run([sys.executable, str(TOOLS / "calibrate_json_specs.py")], check=True)

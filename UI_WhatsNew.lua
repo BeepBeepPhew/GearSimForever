@@ -7,6 +7,29 @@ local UI = GSF.UI
 -- Structured release notes (newest first)
 GSF.CHANGELOG = {
     {
+        version = "1.3.2",
+        date    = "2026-12-26",
+        summary = "WoWSims Forever v1.0.146 pet-Haste weight recalibration, Phase 1 Raid filter fix (Hyjal Summit & Barrow Deeps), and Arcanum of Rapidity / enchant pseudo-stat support.",
+        sections = {
+            {
+                heading = "Improved",
+                color   = "38d6e8",
+                items   = {
+                    "WoWSims Forever v1.0.146 Weight Recalibration (Pet Item-Haste & Full Sweep): Recalibrated 180s ST and 45s 3-target AoE weights for Beast Mastery, Marksmanship, Survival Melee, Survival Weave, and Melee Survival Hunter, Demonology & Destruction Warlock (pet item-Haste inheritance), Enhancement & Elemental Shaman, Retribution Paladin & Shockadin, Balance Druid, Shadow Priest, Fury/Arms Warrior AoE, Assassination Rogue, Arcane Mage, and Prot Paladin.",
+                    "WoW Forever 1.60.1.71619 & QuestieDB v1.1.17 Sync: Updated GearDB (6,107 named items with Dec 25 hotfixes & Umbrinoth loot) and EnchantDB (196 scorable enchants).",
+                },
+            },
+            {
+                heading = "Fixed",
+                color   = "ffd147",
+                items   = {
+                    "Phase 1 Raid Tagging in Pre-BiS & Raids Filters: Hyjal Summit (280 items) and The Barrow Deeps (143 items) are now properly tagged as Raids instead of Dungeons, keeping Phase 1 raid loot out of Pre-BiS and showing it under the Raids filter.",
+                    "Arcanum of Rapidity & Enchant Pseudo-Stats: EnchantDB now extracts upstream pseudoStats with role-aware scoring — adding Arcanum of Rapidity (+1% melee/ranged/spell haste, caster BiS post-Dec 22), SAF-T Ultra Precision Scope (+2% Ranged Crit), Weapon Counterweight, Minor Haste, Arcanum of Protection, Cloak Dodge, Shield Lesser Block & Critical Strike, and ZG/Naxx Hit/Crit/Dodge bonuses.",
+                },
+            },
+        },
+    },
+    {
         version = "1.3.1",
         date    = "2026-12-24",
         summary = "WoWSims Forever v1.0.138 stat-weight recalibration for Warrior, Mage, and Warlock (plus 2H Fury, Frostfire Bolt & SM/Ruin presets) and QuestieDB quest-chain sync.",

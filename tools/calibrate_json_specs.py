@@ -5,6 +5,7 @@ using wowsimcli.exe v1.0.45 and official gear_sets + apls from github.com/wowsim
 """
 import copy
 import json
+import os
 import re
 import subprocess
 import urllib.request
@@ -13,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "tools" / "cache" / "json_specs"
-CLI = ROOT / "tools" / "cache" / "wowsimcli.exe"
+CLI = ROOT / "tools" / "cache" / ("wowsimcli.exe" if os.name == "nt" else "wowsimcli")
 CACHE.mkdir(parents=True, exist_ok=True)
 
 RAW_BASE = "https://raw.githubusercontent.com/wowsims/forever/master/"
@@ -189,7 +190,7 @@ def run_job(job):
                 "debuffs": copy.deepcopy(tpl["debuffs"]),
             },
             "encounter": enc,
-            "simOptions": {"iterations": 1000},
+            "simOptions": {"iterations": 2500, "randomSeed": 42},
         }
         try:
             base_dps = run_sim(base_req, f"{cls}_{sp}_{mode_name}_base")

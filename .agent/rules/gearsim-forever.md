@@ -4,6 +4,9 @@ description: Core engineering, compatibility, and release rules for GearSim Fore
 
 # GearSim Forever — Workspace Rules
 
+## 0. Always Sync With `origin` First (Mandatory)
+- **Before starting any new feature, sim check, bugfix, or release prep, ALWAYS run `git fetch origin --tags` and compare local `HEAD` against `origin/main`** (this repo is worked on across multiple machines). If local `main` is behind `origin/main`, fast-forward/pull first so you never work against stale versions or collide with existing release tags.
+
 ## 1. WoW Forever (`Interface: 16001`) & Zero-Taint Safety
 - Never overwrite Blizzard globals (`C_Container.UseContainerItem`, etc.) or attach fields directly to `GameTooltip` / `ItemRefTooltip` (use weak-keyed tables).
 - Any interactive overlay over Blizzard frames (e.g., Merchant Sell Guard in `Overlays.lua`) must ONLY be shown out of combat and must immediately hide on `PLAYER_REGEN_DISABLED` and `MERCHANT_CLOSED`.

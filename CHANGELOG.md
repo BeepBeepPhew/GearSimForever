@@ -2,6 +2,18 @@
 
 All notable changes to **GearSim Forever** are documented here.
 
+## [1.3.2] — 2026-12-26
+
+### Improved
+- **WoWSims Forever v1.0.146 Weight Recalibration (Pet Item-Haste Inheritance & Full 22-Spec Sweep):** Recalibrated Level 60 180s ST and 45s 3-target AoE weights with fixed-seed 2,500-iteration simulations against WoWSims Forever v1.0.146:
+  - **Hunter & Warlock Pet Haste Inheritance:** Updated **Beast Mastery** (ST Haste 18.8 → 27.5, AoE Haste 17.5 → 22.0), **Marksmanship** (AoE Haste 18.5 → 23.5), **Survival Melee** (AoE Haste 20.0 → 32.6, Crit 46.0 → 54.6), **Survival Weave** & **Melee Survival** presets (synced to official v1.0.146 Weave EPs), **Demonology Warlock** (ST Haste 10.2 → 11.3, AoE Haste 6.9 → 9.2), and **Destruction Warlock** (AoE Haste 10.3 → 12.3).
+  - **Full-Sweep Alignments & Noise Cleanup:** Refined **Enhancement Shaman** (fixed AoE STR 1.42 → 2.20, AGI 1.28 → 1.80, Crit 36.2 → 52.7), **Retribution Paladin** (cleaned up STR/SP/Crit/Haste scaling), **Shockadin** preset (Crit 18.9 → 19.6, Haste 8.5 → 9.7), **Balance Druid** (ST Haste 8.6 → 10.6, AoE Haste 7.5 → 9.1), **Elemental Shaman**, **Shadow Priest**, **Fury & Arms Warrior** AoE, **Assassination Rogue** (fully buffed ST & AoE), **Arcane Mage**, and **Protection Paladin** threat Haste/Crit.
+- **WoW Forever 1.60.1.71619 & QuestieDB v1.1.17 Database Sync:** Refreshed **GearDB** (**6,107 named items**, adding the latest Dec 25 hotfixes and Umbrinoth raid drop) and **EnchantDB** (**196 scorable enchants**).
+
+### Fixed
+- **Phase 1 Raid Tagging in Pre-BiS & Raids Filters:** **Hyjal Summit** (280 items) and **The Barrow Deeps** (143 items) are now properly classified as **Raid** zones (with automatic raid-instance detection in GearDB generation) instead of **Dungeon**, preventing Phase 1 raid drops from leaking into **Pre-BiS** and ensuring they appear under the **Raids** filter.
+- **Arcanum of Rapidity & Enchant Pseudo-Stats (EnchantDB.lua):** Added upstream pseudo-stat extraction with role-aware scoring — restoring **Arcanum of Rapidity** (+1% melee/ranged/spell haste, caster BiS post-Dec 22 hotfix), **SAF-T Ultra Precision Scope** (+2% Ranged Crit), **Weapon Counterweight** (melee-only), **Minor Haste** (Gloves), **Arcanum of Protection**, **Cloak Dodge**, **Shield Lesser Block**, **Shield Critical Strike**, and missing Hit/Crit/Dodge bonuses on Zul'Gurub and Naxxramas enchants.
+
 ## [1.3.1] — 2026-12-24
 
 ### Improved

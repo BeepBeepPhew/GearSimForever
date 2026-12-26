@@ -15,6 +15,17 @@ Run this workflow before merging a release branch into `main` or pushing an anno
 
 ---
 
+## Step 0: Sync Local Repo With `origin` (Mandatory)
+Before checking sims, editing files, or choosing a target version number, always fetch from `origin` and verify your local branch is up to date (prevents working on a stale multi-machine checkout or colliding with existing tags):
+
+```bash
+git fetch origin --tags && git status -sb && git log --oneline --decorate -n 5 origin/main
+```
+
+If local `main` is behind `origin/main`, pull/fast-forward first before doing any work.
+
+---
+
 ## Step 1: Check Upstream `wowsims/forever` Releases, Official Profiles & Run Simulations
 1. **Check latest `wowsims/forever` releases** against the last synced version in `CHANGELOG.md` / `README.md`:
 

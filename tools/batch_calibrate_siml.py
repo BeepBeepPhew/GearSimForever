@@ -5,6 +5,7 @@ official SIML specs in github.com/wowsims/forever using wowsimcli.exe.
 """
 import copy
 import json
+import os
 import re
 import subprocess
 import urllib.request
@@ -13,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "tools" / "cache" / "siml_specs"
-CLI = ROOT / "tools" / "cache" / "wowsimcli.exe"
+CLI = ROOT / "tools" / "cache" / ("wowsimcli.exe" if os.name == "nt" else "wowsimcli")
 
 SPECS = [
     ("PRIEST",  "SHADOW",        "ui/specs/priest/dps/defaults.siml",                    "caster", None),
@@ -127,7 +128,7 @@ def calibrate_one(spec_tuple):
                 "debuffs": solo.get("debuffs", {}),
             },
             "encounter": enc,
-            "simOptions": {"iterations": 1200},
+            "simOptions": {"iterations": 2500, "randomSeed": 42},
         }
         try:
             base_dps = run_raid_req(base_req, f"{cls}_{spec}_{mode_name}_base")

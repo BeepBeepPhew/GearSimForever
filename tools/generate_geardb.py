@@ -334,6 +334,7 @@ RAID_ZONE_KEYWORDS = {
     "molten core", "onyxia", "blackwing lair", "zul'gurub",
     "ruins of ahn'qiraj", "temple of ahn'qiraj", "ahn'qiraj",
     "naxxramas", "karazhan", "emerald", "scarlet enclave",
+    "hyjal summit", "the barrow deeps",
 }
 
 # Curated recipe acquisition hints for iconic crafted gear
@@ -418,7 +419,7 @@ def detect_faction(it: dict):
     return None
 
 
-def build_source(it: dict, zones: dict, npcs: dict, factions: dict, quest_levels: dict, area_to_uimap: dict, npc_spawns: dict, quest_starters: dict, quest_names: dict, quest_prereqs: dict):
+def build_source(it: dict, zones: dict, raid_zone_ids: set, npcs: dict, factions: dict, quest_levels: dict, area_to_uimap: dict, npc_spawns: dict, quest_starters: dict, quest_names: dict, quest_prereqs: dict):
     """Return (category, source_str, prof_name, recipe_name, recipe_src, rep_req, q_min, q_lvl, map_id, mx, my, qid, chain_info) or None."""
     sources = it.get("sources") or []
     if not sources:
@@ -454,7 +455,11 @@ def build_source(it: dict, zones: dict, npcs: dict, factions: dict, quest_levels
             zname = zones.get(zid, "")
             nid = d.get("npcId")
             nname = npcs.get(nid, d.get("otherName", ""))
-            is_raid = any(rk in zname.lower() for rk in RAID_ZONE_KEYWORDS)
+            is_raid = (
+                (zid in raid_zone_ids)
+                or (d.get("difficulty") == 2)
+                or any(rk in zname.lower() for rk in RAID_ZONE_KEYWORDS)
+            )
             cat = "RAID" if is_raid else "DUNGEON"
             if zname and nname:
                 src = f"{zname} ({nname})"
@@ -623,6 +628,7 @@ def build_source(it: dict, zones: dict, npcs: dict, factions: dict, quest_levels
 def main():
     data = json.loads(DB_PATH.read_text(encoding="utf-8"))
     zones = {z["id"]: z["name"] for z in data.get("zones", []) if "id" in z and "name" in z}
+    raid_zone_ids = {z["id"] for z in data.get("zones", []) if "id" in z and z.get("instanceType") == 2}
     npcs = {n["id"]: n["name"] for n in data.get("npcs", []) if "id" in n and "name" in n}
     factions = {f["id"]: f["name"] for f in data.get("factions", []) if "id" in f and "name" in f}
     quest_levels = load_questie_levels()
@@ -645,7 +651,7 @@ def main():
         # Skip grey/white items
         if quality < 2:
             continue
-        info = build_source(it, zones, npcs, factions, quest_levels, area_to_uimap, npc_spawns, quest_starters, quest_names, quest_prereqs)
+        info = build_source(it, zones, raid_zone_ids, npcs, factions, quest_levels, area_to_uimap, npc_spawns, quest_starters, quest_names, quest_prereqs)
         if not info:
             continue
         cat, src, prof, rname, rsrc, rep_req, q_min, q_lvl, mid, mx, my, qid, chain_info = info[:13]

@@ -1,17 +1,18 @@
 -- GearSimForever: WoW Forever Enchant Database & Dynamic Scorer
--- Auto-generated from github.com/wowsims/forever db.json (188 scorable enchants).
+-- Auto-generated from github.com/wowsims/forever db.json (196 scorable enchants).
 local _, GSF = ...
 
 GSF.EnchantDB = {}
 local EDB = GSF.EnchantDB
 
--- Fields: id (effectId), item (itemId), sp (spellId), t (slotType), et (0=any,1=2H,2=Shield,5=Holdable), sc (spell school), cls (class), ph (phase>1), n (name), eg (1=endgame), st (stats)
+-- Fields: id (effectId), item (itemId), sp (spellId), t (slotType), et (0=any,1=2H,2=Shield,5=Holdable), sc (spell school), rl (role mask), cls (class), ph (phase>1), n (name), eg (1=endgame), st (stats)
 EDB.ENCHANTS = {
     {id=15,item=2304,sp=2831,t=5,n="Light Armor Kit",st={ARMOR=8.0,STA=1.0}},
     {id=24,sp=7442,t=5,n="Minor Intellect",st={INT=2.0}},
     {id=30,item=4405,sp=3974,t=14,n="Crude Scope",st={RANGED_DPS=0.35}},
     {id=32,item=4406,sp=3975,t=14,n="Standard Scope",st={RANGED_DPS=0.7}},
     {id=33,item=4407,sp=3976,t=14,n="Accurate Scope",st={RANGED_DPS=1.05}},
+    {id=34,item=6043,sp=7217,t=13,et=1,rl="MELEE",n="Weapon Counterweight",st={HASTE=3.0}},
     {id=41,sp=7419,t=5,n="Inferior Stamina",st={STA=2.0}},
     {id=41,sp=7419,t=6,n="Inferior Stamina",st={STA=2.0}},
     {id=65,sp=7452,t=4,n="Minor Resistance",st={ARCANE_RES=2.0,FIRE_RES=2.0,FROST_RES=2.0,NATURE_RES=2.0,SHADOW_RES=2.0}},
@@ -55,6 +56,7 @@ EDB.ENCHANTS = {
     {id=856,sp=13372,t=2,n="Strength",st={STR=5.0}},
     {id=856,sp=13372,t=6,n="Strength",st={STR=5.0}},
     {id=857,sp=13664,t=5,n="Greater Intellect",st={INT=6.0}},
+    {id=863,sp=13690,t=13,et=2,n="Lesser Block",st={BLOCK_CHANCE=2.0}},
     {id=866,sp=13625,t=5,n="Lesser Stats",st={AGI=2.0,INT=2.0,SPI=2.0,STA=2.0,STR=2.0}},
     {id=884,sp=13746,t=4,n="Greater Defense",st={ARMOR=60.0}},
     {id=903,sp=13796,t=4,n="Resistance",st={ARCANE_RES=3.0,FIRE_RES=3.0,FROST_RES=3.0,NATURE_RES=3.0,SHADOW_RES=3.0}},
@@ -78,6 +80,7 @@ EDB.ENCHANTS = {
     {id=929,sp=13827,t=6,n="Greater Stamina",st={STA=7.0}},
     {id=929,sp=13827,t=10,n="Greater Stamina",st={STA=7.0}},
     {id=929,sp=13827,t=13,et=2,n="Stamina",st={STA=7.0}},
+    {id=931,sp=13928,t=7,n="Minor Haste",st={HASTE=1.0}},
     {id=1503,item=11642,sp=15388,t=1,n="Lesser Arcane Amalgamation",st={STA=15.0}},
     {id=1505,item=11644,sp=15393,t=1,n="Lesser Arcane Amalgamation",st={FIRE_RES=20.0}},
     {id=1506,item=11645,sp=15396,t=1,n="Lesser Arcane Amalgamation",st={STR=8.0}},
@@ -114,8 +117,10 @@ EDB.ENCHANTS = {
     {id=2503,item=18251,sp=22725,t=5,eg=1,ph=2,n="Core Armor Kit",st={DEFENSE=2.0}},
     {id=2504,sp=22747,t=13,eg=1,n="Spell Power",st={HEAL=30.0,SP=30.0}},
     {id=2505,sp=22748,t=13,eg=1,n="Healing Power",st={HEAL=55.0,SP=19.0}},
-    {id=2523,item=18283,sp=22780,t=14,eg=1,ph=2,n="Biznicks 247x128 Accurascope",st={HIT=3.0}},
+    {id=2523,item=18283,sp=22780,t=14,eg=1,rl="RANGED",ph=2,n="Biznicks 247x128 Accurascope",st={HIT=3.0}},
+    {id=2543,item=18329,sp=22841,t=1,eg=1,n="Arcanum of Rapidity",st={HASTE=1.0}},
     {id=2544,item=18330,sp=22843,t=1,eg=1,n="Arcanum of Focus",st={HEAL=8.0,SP=8.0}},
+    {id=2545,item=18331,sp=22847,t=1,eg=1,n="Arcanum of Protection",st={DODGE=1.0}},
     {id=2563,sp=23793,t=7,eg=1,n="Superior Strength",st={STR=15.0}},
     {id=2563,sp=23793,t=13,n="Strength",st={STR=15.0}},
     {id=2563,sp=23793,t=13,et=1,n="Lesser Strength",st={STR=15.0}},
@@ -127,10 +132,10 @@ EDB.ENCHANTS = {
     {id=2568,sp=23798,t=13,eg=1,n="Mighty Intellect",st={INT=22.0}},
     {id=2583,item=19782,sp=24148,t=1,eg=1,cls="WARRIOR",ph=2,n="Presence of Might",st={BLOCK_VALUE=15.0,DEFENSE=4.67,STA=10.0}},
     {id=2584,item=19783,sp=24151,t=1,eg=1,cls="PALADIN",ph=2,n="Syncretist's Sigil",st={DEFENSE=4.67,HEAL=24.0,STA=10.0}},
-    {id=2585,item=19784,sp=24153,t=1,eg=1,cls="ROGUE",ph=2,n="Death's Embrace",st={AP=28.0}},
-    {id=2586,item=19785,sp=24154,t=1,eg=1,cls="HUNTER",ph=2,n="Falcon's Call",st={RAP=24.0,STA=10.0}},
+    {id=2585,item=19784,sp=24153,t=1,eg=1,cls="ROGUE",ph=2,n="Death's Embrace",st={AP=28.0,DODGE=1.0}},
+    {id=2586,item=19785,sp=24154,t=1,eg=1,rl="PHYS",cls="HUNTER",ph=2,n="Falcon's Call",st={HIT=1.0,RAP=24.0,STA=10.0}},
     {id=2587,item=19786,sp=24155,t=1,eg=1,cls="SHAMAN",ph=2,n="Vodouisant's Vigilant Embrace",st={HEAL=13.0,INT=15.0,SP=13.0}},
-    {id=2588,item=19787,sp=24156,t=1,eg=1,cls="MAGE",ph=2,n="Presence of Sight",st={HEAL=18.0,SP=18.0}},
+    {id=2588,item=19787,sp=24156,t=1,eg=1,rl="CASTER",cls="MAGE",ph=2,n="Presence of Sight",st={HEAL=18.0,HIT=1.0,SP=18.0}},
     {id=2589,item=19788,sp=24157,t=1,eg=1,cls="WARLOCK",ph=2,n="Hoodoo Hex",st={HEAL=18.0,SP=18.0,STA=10.0}},
     {id=2590,item=19789,sp=24158,t=1,eg=1,cls="PRIEST",ph=2,n="Prophetic Aura",st={HEAL=24.0,MP5=4.0,STA=10.0}},
     {id=2591,item=19790,sp=24159,t=1,eg=1,cls="DRUID",ph=2,n="Animist's Caress",st={HEAL=24.0,INT=10.0,STA=10.0}},
@@ -144,14 +149,15 @@ EDB.ENCHANTS = {
     {id=2618,sp=19989,t=13,et=1,n="Lesser Agility",st={AGI=9.0}},
     {id=2619,sp=25068,t=4,n="Greater Fire Resistance",st={FIRE_RES=15.0}},
     {id=2620,sp=25069,t=4,n="Greater Nature Resistance",st={NATURE_RES=15.0}},
+    {id=2622,sp=25071,t=4,eg=1,ph=2,n="Dodge",st={DODGE=1.0}},
     {id=2646,sp=27836,t=13,et=1,n="Agility",st={AGI=25.0}},
     {id=2681,item=22635,sp=28162,t=1,eg=1,ph=2,n="Savage Guard",st={NATURE_RES=10.0}},
     {id=2682,item=22636,sp=28164,t=1,eg=1,ph=2,n="Ice Guard",st={FROST_RES=10.0}},
     {id=2683,item=22638,sp=28166,t=1,eg=1,ph=2,n="Shadow Guard",st={SHADOW_RES=10.0}},
     {id=2715,item=23547,sp=29474,t=3,eg=1,ph=2,n="Resilience of the Scourge",st={HEAL=31.0,MP5=5.0}},
     {id=2716,item=23549,sp=29481,t=3,eg=1,ph=2,n="Fortitude of the Scourge",st={STA=16.0}},
-    {id=2717,item=23548,sp=29482,t=3,eg=1,ph=2,n="Might of the Scourge",st={AP=26.0,RAP=26.0}},
-    {id=2721,item=23545,sp=29468,t=3,eg=1,ph=2,n="Power of the Scourge",st={HEAL=15.0,SP=15.0}},
+    {id=2717,item=23548,sp=29482,t=3,eg=1,rl="PHYS",ph=2,n="Might of the Scourge",st={AP=26.0,CRIT=1.0,RAP=26.0}},
+    {id=2721,item=23545,sp=29468,t=3,eg=1,rl="CASTER",ph=2,n="Power of the Scourge",st={CRIT=1.0,HEAL=15.0,SP=15.0}},
     {id=7603,sp=463873,t=13,et=2,eg=1,ph=2,n="Law of Nature",st={HEAL=55.0,SP=30.0}},
     {id=7645,sp=1213613,t=5,eg=1,ph=2,n="Living Stats",st={AGI=4.0,INT=4.0,NATURE_RES=15.0,SPI=4.0,STA=4.0,STR=4.0}},
     {id=7646,sp=1213622,t=7,sc="HOLY",n="Holy Power",st={SP=20.0}},
@@ -163,6 +169,7 @@ EDB.ENCHANTS = {
     {id=7661,sp=1219579,t=13,et=5,n="Enchant Off-Hand - Wisdom",st={INT=6.0,SPI=5.0}},
     {id=7662,sp=1219580,t=13,et=1,n="Spellblasting",st={HEAL=65.0,SP=65.0}},
     {id=7663,sp=1219581,t=13,et=2,n="Excellent Stamina",st={STA=12.0}},
+    {id=7664,sp=1220596,t=13,et=2,eg=1,n="Critical Strike",st={CRIT=1.0}},
     {id=7665,sp=1220624,t=6,n="Greater Spellpower",st={HEAL=16.0,SP=16.0}},
     {id=7667,sp=1219587,t=4,n="Agility",st={AGI=5.0}},
     {id=7940,sp=1231124,t=13,eg=1,ph=2,n="Grand Crusader",st={STR=48.0}},
@@ -194,6 +201,7 @@ EDB.ENCHANTS = {
     {id=8491,item=252488,sp=1254772,t=5,n="Forceful Rugged Armor Kit",st={AP=10.0,ARMOR=40.0,RAP=10.0}},
     {id=8492,item=252487,sp=1254770,t=5,n="Mystic Rugged Armor Kit",st={ARMOR=40.0,HEAL=6.0,SP=6.0}},
     {id=8719,item=279258,sp=1306907,t=5,n="Wild Leather Armor Kit",st={DEFENSE=2.67,STA=10.0}},
+    {id=8720,item=279272,sp=1310308,t=14,eg=1,rl="RANGED",n="SAF-T Ultra Precision Scope",st={CRIT=2.0}},
     {id=8734,sp=13622,t=6,n="Lesser Intellect",st={INT=3.0}},
 }
 
@@ -279,6 +287,7 @@ function EDB.GetSourceHint(rec)
     if low:find('scourge') then return 'Naxxramas (Sapphiron)' end
     if low:find('dawn') then return 'Argent Dawn (Reputation)' end
     if low:find('armor kit') or low:find('patch') then return 'Leatherworking (Armor Kit)' end
+    if low:find('counterweight') then return 'Blacksmithing (Counterweight)' end
     return 'Enchanting'
 end
 
@@ -334,8 +343,14 @@ function EDB.ScoreEnchant(rec, weights, specCfg, mode, slotID, classFile, specKe
             end
         else
             local w = weights[stat] or 0
-            if stat == 'HIT' and slotID == 18 and role ~= 'RANGED_STATSTICK' then
+            if (stat == 'HIT' or stat == 'CRIT') and slotID == 18 and role ~= 'RANGED_STATSTICK' then
                 w = 0 -- Scopes only apply to ranged attacks
+            end
+            if rec.rl and (stat == 'HIT' or stat == 'CRIT' or stat == 'HASTE') then
+                if rec.rl == 'MELEE' and (role == 'CASTER' or role == 'RANGED_STATSTICK') then w = 0 end
+                if rec.rl == 'PHYS' and role == 'CASTER' then w = 0 end
+                if rec.rl == 'RANGED' and role ~= 'RANGED_STATSTICK' then w = 0 end
+                if rec.rl == 'CASTER' and role ~= 'CASTER' then w = 0 end
             end
             if stat == 'SP' and rec.sc then
                 local cf = classFile or GSF.GetPlayerClass()

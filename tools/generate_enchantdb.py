@@ -67,10 +67,24 @@ SPECIAL_ENCHANT_STATS = {
 # Enchant keywords that indicate endgame / expensive (60+) enchants vs budget/leveling enchants
 EXPENSIVE_KEYWORDS = (
     "crusader", "spell power", "healing power", "superior", "mighty", "major",
-    "biznicks", "sniper", "arcanum", "mantle of the dawn", "presence of sight",
+    "biznicks", "sniper", "saf-t", "arcanum", "mantle of the dawn", "presence of sight",
     "prophetic", "falcons", "syncretist", "hoodoo", "vodou", "zandalar",
     "naxxramas", "scourge", "might of the scourge", "power of the scourge",
-    "fortitude of the scourge", "resilience of the scourge",
+    "fortitude of the scourge", "resilience of the scourge", "critical strike",
+)
+
+# Direct 1:1 PseudoStat enum indices from proto/common.proto (already in % units)
+PSEUDO_DIRECT_MAP = {
+    4:  "DODGE",         # PseudoStatDodgePercent
+    5:  "PARRY",         # PseudoStatParryPercent
+    16: "BLOCK_CHANCE",  # PseudoStatBlockPercent
+}
+
+# Role-split PseudoStat groups: (melee_idx, ranged_idx, spell_idx) -> GSF stat key
+PSEUDO_ROLE_GROUPS = (
+    ("HIT",   12, 24, 13),  # MeleeHitPercent, RangedHitPercent, SpellHitPercent
+    ("CRIT",  14, 25, 15),  # MeleeCritPercent, RangedCritPercent, SpellCritPercent
+    ("HASTE", 20, 21, 22),  # MeleeHastePercent, RangedHastePercent, SpellHastePercent
 )
 
 
@@ -117,7 +131,9 @@ def main():
         SCHOOL_IDX = {6: "ARCANE", 7: "FIRE", 8: "FROST", 9: "HOLY", 10: "NATURE", 11: "SHADOW"}
         stats = {}
         school_tag = None
-        raw_stats = (e.get("unitStats") or {}).get("stats") or e.get("stats") or []
+        role_tag = None
+        unit_stats = e.get("unitStats") or {}
+        raw_stats = unit_stats.get("stats") or e.get("stats") or []
         for idx, val in enumerate(raw_stats):
             if val and idx in PROTO_STAT_MAP:
                 sk, div = PROTO_STAT_MAP[idx]
@@ -126,6 +142,31 @@ def main():
                     stats[sk] = round(stats.get(sk, 0.0) + v, 2)
                     if idx in SCHOOL_IDX:
                         school_tag = SCHOOL_IDX[idx]
+
+        # Extract pseudoStats (Arcanum of Rapidity, Minor Haste, Counterweight, Scopes, ZG/Naxx %, Dodge/Block)
+        raw_pseudo = unit_stats.get("pseudoStats") or []
+        for idx, sk in PSEUDO_DIRECT_MAP.items():
+            if idx < len(raw_pseudo) and raw_pseudo[idx]:
+                v = round(float(raw_pseudo[idx]), 2)
+                if v > 0:
+                    stats[sk] = round(stats.get(sk, 0.0) + v, 2)
+
+        for sk, m_idx, r_idx, s_idx in PSEUDO_ROLE_GROUPS:
+            mv = float(raw_pseudo[m_idx]) if m_idx < len(raw_pseudo) and raw_pseudo[m_idx] else 0.0
+            rv = float(raw_pseudo[r_idx]) if r_idx < len(raw_pseudo) and raw_pseudo[r_idx] else 0.0
+            sv = float(raw_pseudo[s_idx]) if s_idx < len(raw_pseudo) and raw_pseudo[s_idx] else 0.0
+            best_v = round(max(mv, rv, sv), 2)
+            if best_v > 0:
+                stats[sk] = round(stats.get(sk, 0.0) + best_v, 2)
+                has_m, has_r, has_s = mv > 0, rv > 0, sv > 0
+                if has_m and not has_r and not has_s:
+                    role_tag = "MELEE"
+                elif has_r and not has_m and not has_s:
+                    role_tag = "RANGED"
+                elif has_s and not has_m and not has_r:
+                    role_tag = "CASTER"
+                elif (has_m or has_r) and not has_s:
+                    role_tag = "PHYS"
 
         if not stats and eid in SPECIAL_ENCHANT_STATS:
             stats = dict(SPECIAL_ENCHANT_STATS[eid])
@@ -150,7 +191,7 @@ def main():
         if eid in (803, 911, 30, 32, 33, 663):
             is_endgame = False
 
-        records.append((eid, item_id, spell_id, stype, etype, clean_name(name), stats, 1 if is_endgame else 0, school_tag, cls_tag, phase))
+        records.append((eid, item_id, spell_id, stype, etype, clean_name(name), stats, 1 if is_endgame else 0, school_tag, cls_tag, phase, role_tag))
 
     lines = [
         "-- GearSimForever: WoW Forever Enchant Database & Dynamic Scorer",
@@ -160,20 +201,21 @@ def main():
         "GSF.EnchantDB = {}",
         "local EDB = GSF.EnchantDB",
         "",
-        "-- Fields: id (effectId), item (itemId), sp (spellId), t (slotType), et (0=any,1=2H,2=Shield,5=Holdable), sc (spell school), cls (class), ph (phase>1), n (name), eg (1=endgame), st (stats)",
+        "-- Fields: id (effectId), item (itemId), sp (spellId), t (slotType), et (0=any,1=2H,2=Shield,5=Holdable), sc (spell school), rl (role mask), cls (class), ph (phase>1), n (name), eg (1=endgame), st (stats)",
         "EDB.ENCHANTS = {",
     ]
 
-    for eid, item_id, spell_id, stype, etype, name, stats, eg, sc, cls, ph in records:
+    for eid, item_id, spell_id, stype, etype, name, stats, eg, sc, cls, ph, rl in records:
         st_parts = ",".join(f"{k}={v}" for k, v in sorted(stats.items()))
         et_part = f",et={etype}" if etype else ""
         it_part = f",item={item_id}" if item_id else ""
         sp_part = f",sp={spell_id}" if spell_id else ""
         eg_part = ",eg=1" if eg else ""
         sc_part = f',sc="{sc}"' if sc else ""
+        rl_part = f',rl="{rl}"' if rl else ""
         cls_part = f',cls="{cls}"' if cls else ""
         ph_part = f",ph={ph}" if ph > 1 else ""
-        lines.append(f'    {{id={eid}{it_part}{sp_part},t={stype}{et_part}{eg_part}{sc_part}{cls_part}{ph_part},n="{lua_escape(name)}",st={{{st_parts}}}}},')
+        lines.append(f'    {{id={eid}{it_part}{sp_part},t={stype}{et_part}{eg_part}{sc_part}{rl_part}{cls_part}{ph_part},n="{lua_escape(name)}",st={{{st_parts}}}}},')
 
     lines.extend([
         "}",
@@ -260,6 +302,7 @@ def main():
         "    if low:find('scourge') then return 'Naxxramas (Sapphiron)' end",
         "    if low:find('dawn') then return 'Argent Dawn (Reputation)' end",
         "    if low:find('armor kit') or low:find('patch') then return 'Leatherworking (Armor Kit)' end",
+        "    if low:find('counterweight') then return 'Blacksmithing (Counterweight)' end",
         "    return 'Enchanting'",
         "end",
         "",
@@ -315,8 +358,14 @@ def main():
         "            end",
         "        else",
         "            local w = weights[stat] or 0",
-        "            if stat == 'HIT' and slotID == 18 and role ~= 'RANGED_STATSTICK' then",
+        "            if (stat == 'HIT' or stat == 'CRIT') and slotID == 18 and role ~= 'RANGED_STATSTICK' then",
         "                w = 0 -- Scopes only apply to ranged attacks",
+        "            end",
+        "            if rec.rl and (stat == 'HIT' or stat == 'CRIT' or stat == 'HASTE') then",
+        "                if rec.rl == 'MELEE' and (role == 'CASTER' or role == 'RANGED_STATSTICK') then w = 0 end",
+        "                if rec.rl == 'PHYS' and role == 'CASTER' then w = 0 end",
+        "                if rec.rl == 'RANGED' and role ~= 'RANGED_STATSTICK' then w = 0 end",
+        "                if rec.rl == 'CASTER' and role ~= 'CASTER' then w = 0 end",
         "            end",
         "            if stat == 'SP' and rec.sc then",
         "                local cf = classFile or GSF.GetPlayerClass()",

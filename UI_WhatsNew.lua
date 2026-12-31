@@ -7,6 +7,29 @@ local UI = GSF.UI
 -- Structured release notes (newest first)
 GSF.CHANGELOG = {
     {
+        version = "1.3.3",
+        date    = "2026-12-31",
+        summary = "WoWSims Forever v1.0.177 weight recalibration (Warrior P1 BiS/APLs, Enhancement & Elemental Shaman, BM Hunter, Fire Mage, Prot Paladin), Rogue Assassination/Combat/Subtlety calibration fix, and QuestieDB v1.1.20 sync.",
+        sections = {
+            {
+                heading = "Improved",
+                color   = "38d6e8",
+                items   = {
+                    "Warrior P1 BiS, APL & Sweeping Strikes Recalibration: Recalibrated Fury Warrior (ST & AoE), Arms Warrior (ST Haste 21.1 to 14.7 & cleaner AoE cleave ratios), 2H Fury (Haste 18.1 to 21.0), and Dungeon Fury / Arms presets against WoWSims Forever v1.0.177.",
+                    "Shaman (Enhancement & Elemental): Updated Enhancement Shaman for Windshaper Skyborne & new P1 gear (ST Haste 29.7 to 33.1, AoE Crit 52.7 to 55.0 & Haste 29.1 to 31.7) and Elemental Shaman for its updated Chain Lightning rotation (ST Haste 15.3 to 11.6).",
+                    "Full-Sweep Alignments & QuestieDB v1.1.20 Sync: Refined Beast Mastery Hunter (ST Haste 27.5 to 24.4), Fire / Arcane / Frost Mage, Protection & Retribution Paladin (plus Shockadin), Survival AoE, Balance Druid, Shadow Priest, and Warlock, plus updated GearDB (6,107 items) with QuestieDB v1.1.20 quest-chain fixes (Open Season & Dawn's Gambit).",
+                },
+            },
+            {
+                heading = "Fixed",
+                color   = "ffd147",
+                items   = {
+                    "Rogue Calibration (Assassination, Combat & Subtlety): Fixed a zero-talent calibration harness bug and aligned Assassination (Crit 22.5 to 28.3, Haste 15.7 to 19.3, AGI 1.95 to 2.06), Combat (AGI 2.25 to 1.96, Crit 22.0 to 23.8), and Subtlety (Crit 20.8 to 22.8, Haste 11.1 to 14.3) to official WoWSims Forever v1.0.177 EP weights.",
+                },
+            },
+        },
+    },
+    {
         version = "1.3.2",
         date    = "2026-12-26",
         summary = "WoWSims Forever v1.0.146 pet-Haste weight recalibration, Phase 1 Raid filter fix (Hyjal Summit & Barrow Deeps), and Arcanum of Rapidity / enchant pseudo-stat support.",

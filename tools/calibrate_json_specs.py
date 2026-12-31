@@ -30,6 +30,10 @@ def fetch_text(repo_path: str) -> str:
 
 def extract_talent_from_presets(repo_path: str, var_name: str) -> str:
     txt = fetch_text(repo_path)
+    # Support both PresetUtils.makePresetTalents('Label', '...') and legacy { talentsString: '...' }
+    m = re.search(rf"{re.escape(var_name)}\s*=\s*PresetUtils\.makePresetTalents\([^,]+,\s*'([^']+)'", txt, re.S)
+    if m:
+        return m.group(1)
     m = re.search(rf"{re.escape(var_name)}.*?talentsString:\s*'([^']+)'", txt, re.S)
     return m.group(1) if m else ""
 
@@ -112,23 +116,29 @@ def build_jobs():
     # ROGUE
     rog_apl = json.loads(fetch_text("ui/specs/rogue/dps/apls/default.apl.json"))
     for sp, t_var, gear_p in [
-        ("COMBAT",        "SinisterTalents", "ui/specs/rogue/dps/gear_sets/sinister/sinister_preraid.gear.json"),
-        ("ASSASSINATION", "MutilateTalents", "ui/specs/rogue/dps/gear_sets/muti/muti_preraid.gear.json"),
-        ("SUBTLETY",      "HemoTalents",     "ui/specs/rogue/dps/gear_sets/hemo/hemo_preraid.gear.json"),
+        ("COMBAT",        "TALENTS_COMBAT_SS",      "ui/specs/rogue/dps/gear_sets/sinister/sinister_preraid.gear.json"),
+        ("ASSASSINATION", "TALENTS_MUTILATE_ASN",   "ui/specs/rogue/dps/gear_sets/muti/muti_preraid.gear.json"),
+        ("SUBTLETY",      "TALENTS_SUB_WITH_SLICE", "ui/specs/rogue/dps/gear_sets/hemo/hemo_preraid.gear.json"),
     ]:
         t = extract_talent_from_presets("ui/specs/rogue/dps/presets.ts", t_var)
         jobs.append(("ROGUE", sp, "melee", "ClassRogue", "RaceHuman", t,
                      json.loads(fetch_text(gear_p)), rog_apl, {"rogue": {"options": {}}}))
 
     # WARRIOR
-    for sp, t_var, gear_p, apl_p in [
-        ("FURY", "FuryTalents", "ui/specs/warrior/dps/gear_sets/prebis_fury.gear.json", "ui/specs/warrior/dps/apls/fury.apl.json"),
-        ("ARMS", "ArmsTalents", "ui/specs/warrior/dps/gear_sets/prebis_arms.gear.json", "ui/specs/warrior/dps/apls/arms.apl.json"),
+    for sp, t_var, gear_p, apl_p, stance in [
+        ("FURY", "FuryTalents", "ui/specs/warrior/dps/gear_sets/prebis_fury.gear.json", "ui/specs/warrior/dps/apls/fury.apl.json", "WarriorStanceBerserker"),
+        ("ARMS", "ArmsTalents", "ui/specs/warrior/dps/gear_sets/prebis_arms.gear.json", "ui/specs/warrior/dps/apls/arms.apl.json", "WarriorStanceBattle"),
     ]:
         t = extract_talent_from_presets("ui/specs/warrior/dps/presets.ts", t_var)
         jobs.append(("WARRIOR", sp, "melee", "ClassWarrior", "RaceHuman", t,
                      json.loads(fetch_text(gear_p)), json.loads(fetch_text(apl_p)),
-                     {"dpsWarrior": {"options": {"classOptions": {"startingRage": 0}}}}))
+                     {"dpsWarrior": {"options": {"classOptions": {
+                         "startingRage": 50,
+                         "queueDelay": 250,
+                         "useBattleShout": True,
+                         "defaultStance": stance,
+                         "stanceSnapshot": True,
+                     }}}}))
 
     return jobs
 
@@ -192,6 +202,8 @@ def run_job(job):
             "encounter": enc,
             "simOptions": {"iterations": 2500, "randomSeed": 42},
         }
+        if role == "melee":
+            base_req["raid"]["parties"][0]["buffs"].setdefault("battleShout", 2)
         try:
             base_dps = run_sim(base_req, f"{cls}_{sp}_{mode_name}_base")
         except Exception as e:

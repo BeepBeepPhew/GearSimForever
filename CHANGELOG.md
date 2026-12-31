@@ -2,6 +2,18 @@
 
 All notable changes to **GearSim Forever** are documented here.
 
+## [1.3.3] — 2026-12-31
+
+### Improved
+- **WoWSims Forever v1.0.177 Full-Sweep Weight Recalibration:** Recalibrated Level 60 180s ST and 45s 3-target AoE weights with fixed-seed 2,500-iteration simulations against WoWSims Forever v1.0.177:
+  - **Warrior (New P1 BiS Sets, Updated APLs & Sweeping Strikes Fix):** Updated **Fury Warrior** (ST AGI 1.76 → 1.58, Hit 26.8 → 24.1, Crit 32.1 → 29.9, Haste 19.9 → 18.2; AoE AGI 2.38 → 1.55, Crit 42.9 → 29.0, Haste 29.3 → 24.8), **Arms Warrior** (ST AGI 1.66 → 1.75, Crit 33.7 → 32.5, Haste 21.1 → 14.7; AoE AGI 1.64 → 1.05, Crit 31.8 → 18.5, Haste 15.7 → 14.5), **2H Fury** preset (Haste 18.1 → 21.0, Crit 34.2 → 34.8), and **Dungeon Fury / Arms** presets.
+  - **Shaman (Windshaper Skyborne, New P1 Gear & Chain Lightning APL):** Updated **Enhancement Shaman** (ST Haste 29.7 → 33.1, Crit 44.1 → 41.7, SP 1.49 → 1.41; AoE AGI 1.80 → 1.96, Crit 52.7 → 55.0, Haste 29.1 → 31.7) and **Elemental Shaman** (ST Haste 15.3 → 11.6, Crit 9.6 → 9.1 after removing Chain Lightning waiting).
+  - **Hunter, Mage, Paladin, Warlock, Priest & Druid Alignments:** Updated **Beast Mastery Hunter** (ST Haste 27.5 → 24.4, Crit 40.7 → 39.7; AoE Haste 22.0 → 22.7), **Fire Mage** (ST Crit 13.2 → 12.1, Hit 15.7 → 14.7 post-Ignite level-multiplier fix), **Arcane & Frost Mage**, **Protection Paladin** (P1 Balanced gear & AoE threat Haste 17.0 → 20.5), **Retribution Paladin** & **Shockadin**, **Survival Hunter** AoE, **Balance Druid** ST, **Shadow Priest** ST, and **Affliction / Demonology / Destruction Warlock**.
+- **QuestieDB v1.1.20 Quest-Chain Sync:** Refreshed **GearDB** (**6,107 named items**) with the latest Forever quest-chain fixes (*Open Season* in Mount Hyjal and *Dawn's Gambit* in Scholomance) and verified **EnchantDB** (**196 scorable enchants**).
+
+### Fixed
+- **Rogue Stat-Weight Calibration (Assassination, Combat & Subtlety):** Fixed a talent-extraction bug in our calibration pipeline that previously simmed Rogue with zero talents, and aligned **Assassination** (ST Crit 22.5 → 28.3, Haste 15.7 → 19.3, AGI 1.95 → 2.06, Hit 26.0 → 28.0; AoE Crit 23.2 → 27.8, Haste 12.0 → 16.0), **Combat** (ST AGI 2.25 → 1.96, Crit 22.0 → 23.8, STR 1.05 → 1.10), and **Subtlety** (ST Crit 20.8 → 22.8, Haste 11.1 → 14.3) with official WoWSims Forever v1.0.177 EP weights.
+
 ## [1.3.2] — 2026-12-26
 
 ### Improved
